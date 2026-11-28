@@ -45,6 +45,7 @@ import os
 import re
 import sys
 import contextlib
+import difflib
 
 sys.dont_write_bytecode = True  # no __pycache__ in the source tree
 
@@ -246,11 +247,21 @@ class _StubModule(type(sys)):
         return _Stub()
 
 
+LOCAL_DIRS = []  # directories of the loaded scripts (sources of verrou)
+
+
 class _StubFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
-    """last finder of sys.meta_path: a module not installed (matplotlib,
-    scipy, paraview...) is replaced by a stub, so that the inventory does not
-    depend on the optional modules installed"""
+    """first finder of sys.meta_path: any module which is neither in the
+    standard library nor in the sources of verrou (numpy, matplotlib, scipy,
+    paraview...) is replaced by a stub, installed or not, so that the
+    inventory does not depend on the optional modules installed (nor on their
+    versions)"""
     def find_spec(self, name, path, target=None):
+        top = name.split(".")[0]
+        if top in sys.builtin_module_names or top in sys.stdlib_module_names \
+                or top in sys.modules and not isinstance(sys.modules[top], _StubModule) \
+                or importlib.machinery.PathFinder.find_spec(top, LOCAL_DIRS) is not None:
+            return None
         return importlib.util.spec_from_loader(name, self)
 
     def create_module(self, spec):
@@ -262,8 +273,9 @@ class _StubFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 def load_script(path):
     sys.path.insert(0, os.path.dirname(path))
+    LOCAL_DIRS.append(os.path.dirname(path))
     if not any(isinstance(f, _StubFinder) for f in sys.meta_path):
-        sys.meta_path.append(_StubFinder())
+        sys.meta_path.insert(0, _StubFinder())
     loader = importlib.machinery.SourceFileLoader("inv_" + re.sub(r"\W", "_", os.path.basename(path)), path)
     spec = importlib.util.spec_from_loader(loader.name, loader)
     module = importlib.util.module_from_spec(spec)
@@ -373,6 +385,7 @@ def python_deprecations():
 
 def generate():
     sys.path.insert(0, os.path.join(SRC, "pyTools"))
+    LOCAL_DIRS.append(os.path.join(SRC, "pyTools"))
     out = io.StringIO()
     w = out.write
     w("# Inventory of the verrou interfaces\n\n")
@@ -449,9 +462,12 @@ def main():
     text = generate()
     if "--check" in sys.argv:
         with open(OUT) as f:
-            if f.read() != text:
-                print("inventory.md is not up to date: run docs/interfaces/gen_inventory.py")
-                return 1
+            current = f.read()
+        if current != text:
+            sys.stdout.writelines(difflib.unified_diff(current.splitlines(True), text.splitlines(True),
+                                                       "inventory.md", "generated"))
+            print("inventory.md is not up to date: run docs/interfaces/gen_inventory.py")
+            return 1
         print("inventory.md up to date")
         return 0
     with open(OUT, "w") as f:
