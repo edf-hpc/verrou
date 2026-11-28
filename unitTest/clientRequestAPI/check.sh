@@ -9,7 +9,7 @@ for prog in ./api ./api_cxx; do
     out=$($prog)
     check "$prog native: version 0" "api_version 0" "$(grep ^api_version <<< "$out")"
     check "$prog native: rounding 0" "rounding 0" "$(grep ^rounding <<< "$out")"
-    out=$(verrou --rounding-mode=upward --vr-seed=42 $prog 2> /dev/null)
+    out=$(valgrind --tool=verrou --rounding-mode=upward --vr-seed=42 $prog 2> verrou.log) || cat verrou.log
     header=$(grep ^VERROU_API_VERSION <<< "$out" | cut -d' ' -f2)
     check "$prog verrou: version of the header" "api_version $header" "$(grep ^api_version <<< "$out")"
     check "$prog verrou: rounding upward (VR_UPWARD=1)" "rounding 1" "$(grep ^rounding <<< "$out")"

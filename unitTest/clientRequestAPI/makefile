@@ -23,4 +23,4 @@ api_cxx: api_cxx.cxx
 	$(CXX) $(FLAGS) -o $@ $<
 
 clean:
-	rm -f api api_cxx
+	rm -f api api_cxx verrou.log
