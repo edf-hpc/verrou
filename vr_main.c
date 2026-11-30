@@ -2110,6 +2110,7 @@ void vr_pre_syscall(ThreadId tid, UInt syscallno,
 #if defined(VGA_amd64)
 #define VR_OPEN_AT_SYSCALLNO 257
 #define VR_WRITE_SYSCALLNO 1
+#define VR_WRITEV_SYSCALLNO 20
 #define VR_OPEN_SYSCALLNO 2
 #define VR_CLOSE_SYSCALLNO 3
 #define VR_CREAT_SYSCALLNO 85
@@ -2119,6 +2120,7 @@ void vr_pre_syscall(ThreadId tid, UInt syscallno,
 
 #define VR_OPEN_AT_SYSCALLNO 56
 #define VR_WRITE_SYSCALLNO 64
+#define VR_WRITEV_SYSCALLNO 66
 #define VR_OPEN_SYSCALLNO 255
 #define VR_CLOSE_SYSCALLNO 57
 #define VR_CREAT_SYSCALLNO 255
@@ -2130,6 +2132,15 @@ static void vr_IOmatch_checkmatch_in_syscall(const HChar* buf, SizeT size){
    VG_(ok_to_discard_translations)=True; //I hope it's allowed to do that (required for stop and start call)
    vr_IOmatch_clr_checkmatch(buf, size);
    VG_(ok_to_discard_translations)=False;
+}
+
+//the bytes written by writev: the kernel takes the buffers in order
+static void vr_IOmatch_checkmatch_in_iovec(const struct vki_iovec* iov, Int iovcnt, SizeT written){
+   for(Int i=0; i<iovcnt && written>0; i++){
+      SizeT size= iov[i].iov_len < written ? iov[i].iov_len : written;
+      vr_IOmatch_checkmatch_in_syscall((const HChar*)iov[i].iov_base, size);
+      written-=size;
+   }
 }
 
 static
@@ -2156,13 +2167,13 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
    }
 
    if(vr.useIOMatchCLR){
-      if((syscallno==VR_WRITE_SYSCALLNO) && (vr.IOMatchFileDescriptor !=-1)){//syscall write
-         int fd=(int)args[0];
-         if(fd==vr.IOMatchFileDescriptor){//sortie standard
-            const HChar* buf=(HChar*)args[1];
-
-            int size=(int)args[2];
-            vr_IOmatch_checkmatch_in_syscall(buf,size);
+      if(((syscallno==VR_WRITE_SYSCALLNO) || (syscallno==VR_WRITEV_SYSCALLNO))
+         && ((int)args[0]==vr.IOMatchFileDescriptor) && !sr_isError(res)){//syscall write or writev (used by the stdio of musl) on the matched output
+         SizeT written=sr_Res(res);
+         if(syscallno==VR_WRITE_SYSCALLNO){
+            vr_IOmatch_checkmatch_in_syscall((const HChar*)args[1], written);
+         }else{
+            vr_IOmatch_checkmatch_in_iovec((const struct vki_iovec*)args[1], (Int)args[2], written);
          }
       }
       if(vr.outputIOMatchFilePattern!=NULL){
