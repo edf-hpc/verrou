@@ -71,7 +71,7 @@ class VgdbTransport(Transport):
                 return str(p)
         return "vgdb"
 
-    def _run(self, args):
+    def _run_vgdb(self, args):
         p = subprocess.run([self.vgdb] + self.vgdb_prefix_option + args,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            universal_newlines=True)
@@ -79,7 +79,7 @@ class VgdbTransport(Transport):
 
     def list_processes(self):
         pids = {}
-        for line in self._run(["-l"]):
+        for line in self._run_vgdb(["-l"]):
             m = re.match(r"^use --pid=(\d+) for \S*?valgrind\s+(.*?)\s*$", line)
             if not m:
                 continue
@@ -102,11 +102,11 @@ class VgdbTransport(Transport):
             if k != 0:
                 args.append("-c")
             args += cmd.split()
-        return self._run(args)
+        return self._run_vgdb(args)
 
     def terminate(self, pid):
         # gdbserver command of Valgrind, not a command of the verrou protocol
-        return self._run(["--pid=" + str(pid), "v.kill"])
+        return self._run_vgdb(["--pid=" + str(pid), "v.kill"])
 
 
 def default_transport(vgdb_prefix=""):
