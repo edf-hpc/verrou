@@ -45,8 +45,9 @@ class Transport:
         raise NotImplementedError
 
     def send(self, pid, commands):
-        """Sends a request (list of protocol commands, executed in order) to
-        the process pid ; returns the reply as a list of lines"""
+        """Sends a request (list of protocol commands, executed in order
+        while the process is stopped) to the process pid ; returns the
+        replies, one by command : list of lists of lines"""
         raise NotImplementedError
 
     def terminate(self, pid):
@@ -71,9 +72,10 @@ class VgdbTransport(Transport):
                 return str(p)
         return "vgdb"
 
-    def _run_vgdb(self, args):
+    def _run_vgdb(self, args, merge_stderr=False):
         p = subprocess.run([self.vgdb] + self.vgdb_prefix_option + args,
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT if merge_stderr else subprocess.PIPE,
                            universal_newlines=True)
         return p.stdout.splitlines()
 
@@ -102,11 +104,38 @@ class VgdbTransport(Transport):
             if k != 0:
                 args.append("-c")
             args += cmd.split()
-        return self._run_vgdb(args)
+        # stderr merged into stdout : the "sending command" lines of vgdb
+        # separate the replies
+        return split_vgdb_output(self._run_vgdb(args, merge_stderr=True), commands)
 
     def terminate(self, pid):
         # gdbserver command of Valgrind, not a command of the verrou protocol
         return self._run_vgdb(["--pid=" + str(pid), "v.kill"])
+
+
+VGDB_SENDING = re.compile(r"^sending command (.*) to pid \d+$")
+
+
+def split_vgdb_output(lines, commands):
+    """Output of vgdb (stdout and stderr merged) for a list of commands ->
+    one reply (list of lines) by command.
+
+    vgdb prints "sending command <cmd> to pid <pid>" on stderr before each
+    command, and waits for the end of the reply (printed on stdout, flushed)
+    before the next command : in a single pipe, these lines are the
+    separators of the replies."""
+    replies = []
+    for line in lines:
+        if VGDB_SENDING.match(line):
+            replies.append([])
+        elif replies:
+            replies[-1].append(line)
+        # lines before the first command (errors of vgdb) are ignored : they
+        # are reported by the exception below when a command is not sent
+    if len(replies) != len(commands):
+        raise RuntimeError("vgdb: %d replies for %d commands:\n%s"
+                           % (len(replies), len(commands), "\n".join(lines)))
+    return replies
 
 
 def default_transport(vgdb_prefix=""):

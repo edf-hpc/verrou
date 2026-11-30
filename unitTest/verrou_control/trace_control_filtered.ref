@@ -65,6 +65,24 @@ PID FILTERED_PID: ./infiniteLoop
 ==FILTERED_PID== `- scal NON_NULL_VALUE 0 ( 0%)
 ==FILTERED_PID==  ---------------------------------------------------------------------
 
+verrou_control --instr-status --hard-instr=start --instr-status
+PID FILTERED_PID: ./infiniteLoop
+--instr-status:
+instrumentation status:
+	soft: ON
+	hard: OFF
+
+--hard-instr=start:
+--FILTERED_PID-- Monitor: instrumentation switched ON
+instrumentation status:
+	soft: ON
+	hard: ON
+
+--instr-status:
+instrumentation status:
+	soft: ON
+	hard: ON
+
 verrou_control --kill
 PID FILTERED_PID: ./infiniteLoop
   OK.

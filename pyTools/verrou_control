@@ -35,20 +35,61 @@ def print_backtrace(backData):
             print("\t%i-  %s"%(index, backTab[nbBack-index-1]))
 
 
+class Ordered(argparse.Action):
+    """Options of the commands stored in the order of the command line :
+    (dest, value) in namespace.ordered"""
+    def __call__(self, parser, namespace, values, option_string=None):
+        ordered = getattr(namespace, "ordered", None) or []
+        namespace.ordered = ordered + [(self.dest, values)]
+
+
+def protocol_commands(dest, value):
+    """Option of the command line -> list of protocol commands"""
+    if dest == "instr_status":
+        return [protocol.status_instrumentation()]
+    if dest == "hard_instr":
+        return [protocol.instrumentation(value == 'start', protocol.HARD)]
+    if dest == "soft_instr":
+        return [protocol.instrumentation(value == 'start', protocol.SOFT)]
+    if dest == "backtrace":
+        return [protocol.status_back()]
+    if dest == "display_counter":
+        return [protocol.display_counter()]
+    if dest == "display_and_reset_counter":
+        return [protocol.display_counter(), protocol.reset_counter()]
+    if dest == "rounding":
+        return [protocol.rounding(value)]
+    if dest == "verbose":
+        return [protocol.verbose(value == 'on')]
+    raise ValueError(dest)
+
+
+def option_name(dest, value):
+    return "--" + dest.replace("_", "-") + ("" if value == [] else "=" + value)
+
+
 def main():
-    ap = argparse.ArgumentParser(prog='verrou_control')
+    ap = argparse.ArgumentParser(prog='verrou_control',
+                                 description="The commands are executed in the order of the command line "
+                                 "(--kill is always the last one).")
     ap.add_argument('targets', nargs='*')
-    ap.add_argument('-b', '--backtrace', action='store_true')
+    ap.add_argument('-b', '--backtrace', action=Ordered, nargs=0)
     ap.add_argument('-k', '--kill', action='store_true')
-    ap.add_argument('--hard-instr', choices=['stop', 'start'])
-    ap.add_argument('--soft-instr', choices=['stop', 'start'])
-    ap.add_argument('--verbose', choices=['on', 'off'])
-    ap.add_argument('-i', '--instr-status', action='store_true')
-    ap.add_argument('-c', '--display-counter', action='store_true')
-    ap.add_argument('-z', '--display-and-reset-counter', action='store_true')
-    ap.add_argument('--rounding', choices=rounding_tool.roundingDetTabWithoutFloatPrefix + rounding_tool.roundingNonDetTabWithoutFloatPrefix)
+    ap.add_argument('--hard-instr', action=Ordered, choices=['stop', 'start'])
+    ap.add_argument('--soft-instr', action=Ordered, choices=['stop', 'start'])
+    ap.add_argument('--verbose', action=Ordered, choices=['on', 'off'])
+    ap.add_argument('-i', '--instr-status', action=Ordered, nargs=0)
+    ap.add_argument('-c', '--display-counter', action=Ordered, nargs=0)
+    ap.add_argument('-z', '--display-and-reset-counter', action=Ordered, nargs=0)
+    ap.add_argument('--rounding', action=Ordered,
+                    choices=rounding_tool.roundingDetTabWithoutFloatPrefix + rounding_tool.roundingNonDetTabWithoutFloatPrefix)
     ap.add_argument('--vgdb-prefix', default='')
     args = ap.parse_args()
+    ordered = getattr(args, "ordered", None) or []
+
+    if ordered == [] and not args.kill:
+        print('undefined command')
+        return 1
 
     transport = verrouControlTransport.default_transport(args.vgdb_prefix)
     processes = transport.list_processes()
@@ -68,46 +109,30 @@ def main():
                     if info['cmdline'].endswith(t):
                         selected.append(pid)
 
-    # requests : lists of protocol commands (None : termination of the process)
-    requests = []
-    if args.kill:
-        requests.append(None)
-    if args.instr_status:
-        requests.append([protocol.status_instrumentation()])
-    if args.hard_instr:
-        requests.append([protocol.instrumentation(args.hard_instr == 'start', protocol.HARD)])
-    if args.soft_instr:
-        requests.append([protocol.instrumentation(args.soft_instr == 'start', protocol.SOFT)])
-    if args.backtrace:
-        requests.append([protocol.status_back()])
-    if args.display_counter:
-        requests.append([protocol.display_counter()])
-    if args.display_and_reset_counter:
-        requests.append([protocol.display_counter(), protocol.reset_counter()])
-    if args.rounding:
-        requests.append([protocol.rounding(args.rounding)])
-    if args.verbose:
-        requests.append([protocol.verbose(args.verbose == 'on')])
-
-    if requests==[]:
-        print('undefined command')
-        return 1
-    if len(requests)!=1:
-        print('support for multiple commands is not yet implemented')
-        return 1
-    request = requests[0]
+    # one request (list of protocol commands) for all the options : one
+    # reply by protocol command, grouped back by option for the display
+    groups = [(dest, value, protocol_commands(dest, value)) for dest, value in ordered]
+    request = [cmd for _, _, cmds in groups for cmd in cmds]
+    with_header = len(groups) + (1 if args.kill else 0) > 1
 
     for pid in sorted(set(selected)):
         print('PID '+str(pid)+": "+ str(processes[pid]["cmdline"]))
-        if request is None:
+        replies = transport.send(pid, request) if request else []
+        k = 0
+        for index, (dest, value, cmds) in enumerate(groups):
+            result = [line for reply in replies[k:k + len(cmds)] for line in reply]
+            k += len(cmds)
+            if with_header:
+                print(("\n" if index else "") + option_name(dest, value) + ":")
+            if dest == "backtrace":
+                print_backtrace(protocol.parse_backtrace(result))
+            else:
+                for line in result: print(line)
+        if args.kill:
+            if with_header:
+                print("\n--kill:")
             transport.terminate(pid)
-            print('  OK.\n')
-            continue
-        result = transport.send(pid, request)
-        if args.backtrace:
-            print_backtrace(protocol.parse_backtrace(result))
-        else:
-            for line in result: print(line)
+            print('  OK.')
         print()
 
     return 0

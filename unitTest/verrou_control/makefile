@@ -49,6 +49,8 @@ $(TRACE) $(TRACE_CONTROL): $(EXEC)
 	${VERROU_CONTROL} --display-and-reset-counter >> $(TRACE_CONTROL)
 	echo "${VERROU_CONTROL} --display-counter"    >> $(TRACE_CONTROL)
 	${VERROU_CONTROL} --display-counter           >> $(TRACE_CONTROL)
+	echo "${VERROU_CONTROL} --instr-status --hard-instr=start --instr-status" >> $(TRACE_CONTROL)
+	${VERROU_CONTROL} --instr-status --hard-instr=start --instr-status >> $(TRACE_CONTROL)
 	echo "${VERROU_CONTROL} --kill"               >> $(TRACE_CONTROL)
 	${VERROU_CONTROL} --kill                      >> $(TRACE_CONTROL)
 

@@ -3,6 +3,7 @@
 running process: commands built and replies parsed."""
 import sys
 import verrouControlProtocol as protocol
+import verrouControlTransport as transport
 
 fail = 0
 
@@ -39,5 +40,22 @@ try:
     check("invalid status reply rejected", False, True)
 except ValueError:
     check("invalid status reply rejected", True, True)
+
+# output of vgdb (stdout and stderr merged) for a request of several commands
+commands = ["status instrumentation", "reset_counter", "status back"]
+output = ["sending command status instrumentation to pid 1234",
+          "instrumentation status:", "\tsoft: ON", "\thard: ON",
+          "sending command reset_counter to pid 1234",
+          "sending command status back to pid 1234",
+          "Thread tid: 1", "\t0x40011D9: main (infiniteLoop.cxx:21)", ""]
+check("split_vgdb_output", transport.split_vgdb_output(output, commands),
+      [["instrumentation status:", "\tsoft: ON", "\thard: ON"], [],
+       ["Thread tid: 1", "\t0x40011D9: main (infiniteLoop.cxx:21)", ""]])
+
+try:
+    transport.split_vgdb_output(["vgdb error: no FIFO found"], commands)
+    check("vgdb error rejected", False, True)
+except RuntimeError:
+    check("vgdb error rejected", True, True)
 
 sys.exit(fail)

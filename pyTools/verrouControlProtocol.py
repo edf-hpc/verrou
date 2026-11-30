@@ -24,8 +24,9 @@
 
 The protocol is independent of the transport which carries it (see
 verrouControlTransport: vgdb monitor commands with the Valgrind engine). A
-request is a list of commands, executed in order by verrou; the reply is the
-text printed by verrou, as a list of lines.
+request is a list of commands, executed in order by verrou while the process is
+stopped; the reply of a command is the text printed by verrou, as a list of
+lines, and a request returns one reply by command.
 
 Commands (handled by vr_handle_monitor_command in vr_clreq.c):
 
@@ -45,7 +46,8 @@ Commands (handled by vr_handle_monitor_command in vr_clreq.c):
           <TAB><frame>          (one line by frame, innermost frame first)
           <empty line>
   display_counter
-      prints the operation counters (in the verrou log, not in the reply).
+      reply: the operation counters (table printed by verrou, lines prefixed
+      with ==<pid>==).
   reset_counter
       resets the operation counters.
   rounding <MODE>
