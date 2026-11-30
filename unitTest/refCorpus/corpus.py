@@ -5,8 +5,9 @@
   corpus.py check [--valgrind CMD] [--jobs N] [--only REGEX] [--keep DIR]
   corpus.py list                                               : list of cases
 
-Each case runs a program of build/ under verrou with a rounding mode and
-options, then normalizes what it produces:
+Each case runs a program of the multi-call binary bin/<arch>/corpus (built by
+make bins, committed) under verrou with a rounding mode and options, then
+normalizes what it produces:
   stdout    : numerical output (%a); complete if it is short, otherwise a
               digest by group of lines (first word: number of lines and
               SHA-256), which points to the faulty group in case of mismatch;
@@ -17,15 +18,17 @@ options, then normalizes what it produces:
 The normalization removes what depends on the execution (pid, paths,
 addresses).
 
-The references depend on the binaries: ref/META records the SHA-256 of their
-code (without debug information), the valgrind and compiler versions. check
-reports different binaries.
+The references (ref/<arch>/) are valid for one binary: ref/<arch>/META records
+its SHA-256 (the build is reproducible), its compiler and libc, the valgrind
+version. check refuses another binary, and skips an architecture without
+binary.
 """
 
 import argparse
 import concurrent.futures
 import hashlib
 import os
+import platform
 import re
 import shlex
 import shutil
@@ -34,8 +37,9 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILD = os.path.join(HERE, "build")
-REF = os.path.join(HERE, "ref")
+ARCH = platform.machine()
+BIN = os.path.join(HERE, "bin", ARCH, "corpus")
+REF = os.path.join(HERE, "ref", ARCH)
 SEED = "42"
 
 # Modes reproducible whatever the thread scheduling: deterministic modes,
@@ -246,7 +250,7 @@ DD_RUN = """#!/bin/bash
 # verrou_dd run script: nearest for the reference (set by verrou_dd),
 # random_det for the samples (seed VERROU_SEED set by verrou_dd)
 export VERROU_ROUNDING_MODE=${VERROU_ROUNDING_MODE:-random_det}
-exec %s --tool=verrou %s 1 > "$1/out" 2> "$1/err"
+exec %s --tool=verrou %s algos 1 > "$1/out" 2> "$1/err"
 """
 
 DD_CMP = """#!/usr/bin/env python3
@@ -294,7 +298,7 @@ def iomatch_log(rep):
 # Execution
 
 def run_vg(valgrind, opts, argv, env_extra, cwd):
-    cmd = shlex.split(valgrind) + ["--tool=verrou"] + opts + [os.path.join(BUILD, argv[0])] + argv[1:]
+    cmd = shlex.split(valgrind) + ["--tool=verrou"] + opts + [BIN] + argv
     env = dict(os.environ)
     env.update(env_extra)
     p = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -323,7 +327,7 @@ def run_case(case, valgrind):
             excl = os.path.join(tmp, "excl")
             with open(excl, "w") as f:
                 for s in case.extra["symbols"]:
-                    f.write("%s\t%s\n" % (s, os.path.join(BUILD, case.argv[0])))
+                    f.write("%s\t%s\n" % (s, BIN))
             out, err = run_vg(valgrind, opts + ["--exclude=" + excl], case.argv, case.env, tmp)
         elif case.kind == "source":
             gsrc = os.path.join(tmp, "gsrc")
@@ -340,7 +344,7 @@ def run_case(case, valgrind):
             out, err = run_vg(valgrind, opts + ["--source=" + src], case.argv, case.env, tmp)
         elif case.kind == "dd":
             run = os.path.join(tmp, "run.sh")
-            open(run, "w").write(DD_RUN % (valgrind, os.path.join(BUILD, case.argv[0])))
+            open(run, "w").write(DD_RUN % (valgrind, BIN))
             cmp = os.path.join(tmp, "cmp.py")
             open(cmp, "w").write(DD_CMP)
             os.chmod(run, 0o755)
@@ -386,23 +390,6 @@ def run_case(case, valgrind):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def code_hash(path):
-    """SHA-256 of a binary without debug information nor build-id: -g records
-    the build directory and the include paths, which differ between checkouts
-    while the code is the same. Raw SHA-256 if objcopy is not available."""
-    fd, tmp = tempfile.mkstemp(prefix="corpus.bin.")
-    os.close(fd)
-    try:
-        r = subprocess.run(["objcopy", "--strip-all", "--remove-section=.note.gnu.build-id", path, tmp],
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        data = open(tmp if r.returncode == 0 else path, "rb").read()
-        return ("" if r.returncode == 0 else "raw ") + hashlib.sha256(data).hexdigest()
-    except OSError:
-        return "raw " + hashlib.sha256(open(path, "rb").read()).hexdigest()
-    finally:
-        os.unlink(tmp)
-
-
 def meta(valgrind):
     def out(cmd):
         try:
@@ -411,10 +398,9 @@ def meta(valgrind):
         except Exception:
             return "?"
     lines = ["valgrind: " + out(shlex.split(valgrind) + ["--version"]),
-             "gcc: " + out(["gcc", "--version"]),
              "seed: " + SEED]
-    for b in sorted(os.listdir(BUILD)):
-        lines.append("binary %s: %s" % (b, code_hash(os.path.join(BUILD, b))))
+    lines += [l.rstrip("\n") for l in open(os.path.join(os.path.dirname(BIN), "BUILD_INFO"))]
+    lines.append("binary: " + hashlib.sha256(open(BIN, "rb").read()).hexdigest())
     return "\n".join(lines) + "\n"
 
 
@@ -431,12 +417,22 @@ def main():
         for c in todo:
             print(c.name)
         return 0
-    if a.action == "check" and os.path.isfile(os.path.join(REF, "META")):
-        ref_bins = [l for l in open(os.path.join(REF, "META")) if l.startswith("binary")]
-        cur_bins = [l + "\n" for l in meta(a.valgrind).splitlines() if l.startswith("binary")]
-        if ref_bins != cur_bins:
-            print("WARNING: binaries differ from the reference ones (ref/META): mismatches may be unrelated "
-                  "to verrou (regenerate the reference with the reference verrou-Valgrind)")
+    if not os.path.isfile(BIN):
+        print("no binary for %s (%s): %s" % (ARCH, os.path.relpath(BIN, HERE),
+                                             "skipped" if a.action == "check" else "run make bins"))
+        return 0 if a.action == "check" else 1
+    if a.action == "check":
+        ref_meta = os.path.join(REF, "META")
+        if not os.path.isfile(ref_meta):
+            print("no reference for %s (%s): run make gen" % (ARCH, os.path.relpath(REF, HERE)))
+            return 1
+        ref_bin = [l for l in open(ref_meta) if l.startswith("binary:")]
+        cur_bin = [l + "\n" for l in meta(a.valgrind).splitlines() if l.startswith("binary:")]
+        if ref_bin != cur_bin:
+            print("%s differs from the binary of the references (%s): regenerate the references "
+                  "(make gen with the reference verrou-Valgrind) and commit both" %
+                  (os.path.relpath(BIN, HERE), os.path.relpath(ref_meta, HERE)))
+            return 1
     nfail = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         futures = {ex.submit(run_case, c, a.valgrind): c for c in todo}
@@ -475,6 +471,7 @@ def main():
             else:
                 print("ok     %s" % c.name)
     if a.action == "gen" and not a.only:
+        os.makedirs(REF, exist_ok=True)
         open(os.path.join(REF, "META"), "w").write(meta(a.valgrind))
     print("%d cases, %d failed" % (len(todo), nfail))
     return 1 if nfail else 0

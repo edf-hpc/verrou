@@ -1,0 +1,2 @@
+compiler: x86_64-linux-gnu-gcc (Debian 14.2.0-19) 14.2.0
+libc: /usr/lib/x86_64-linux-musl/libc.a 1.2.5

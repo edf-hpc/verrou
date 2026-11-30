@@ -6,19 +6,46 @@ version can be compared to it bit for bit in every reproducible mode.
 ## Usage
 
 ```bash
-make                                   # builds the programs (build/)
-make check VALGRIND=valgrind           # compares to ref/ (a few seconds)
-make gen   VALGRIND=valgrind           # regenerates ref/ (reference verrou)
+make check VALGRIND=valgrind           # compares to ref/<arch>/ (nothing is compiled)
+make gen   VALGRIND=valgrind           # regenerates ref/<arch>/ (reference verrou)
+make bins                              # rebuilds bin/<arch>/corpus (musl-gcc)
 make bench VALGRIND=valgrind           # performance bench (about 3 min)
 ./corpus.py list                       # list of cases
 ./corpus.py check --only 'ops\.upward' --keep /tmp/res   # one case, results kept
 ```
 
 As the other tests, the Makefile uses the installed verrou (`env.sh` of the
-installation path, headers in `include/valgrind`). In the source tree, without
-installation:
-`make check VALGRIND=$PWD/../../../vg-in-place VERROU_INC="-I../.. -I../../../include"`
+installation path). In the source tree, without installation:
+`make check VALGRIND=$PWD/../../../vg-in-place`
 (the `verrou_dd_*` tools are then taken from `../../pyTools`).
+
+## Binary
+
+The programs are linked in one multi-call binary, `bin/<arch>/corpus PROGRAM
+[ARGS...]`, committed with the references, so that `check` runs on any
+machine (CI included) without depending on the compiler, the libc or the libm
+of the system:
+
+- statically linked with musl (`musl-gcc`, package `musl-tools`): the libc
+  and the libm are in the binary, and their code is the same whatever the CPU
+  (no ifunc, unlike the static glibc);
+- one binary for all the programs (`main` of each program renamed
+  `main_PROGRAM`, dispatch in `src/corpus_main.c`): the libc is stored once
+  (about 120 kB, 60 kB compressed in git);
+- reproducible build (no build-id, debug paths relative to the top of the
+  valgrind tree, `verrou.h` and `valgrind.h` of the source tree): `make bins`
+  gives the same binary from the same sources and compiler.
+  `bin/<arch>/BUILD_INFO` records the compiler and the libc.
+
+After a change of `src/`: `make bins`, `make gen` with the reference
+verrou-Valgrind, and commit `bin/<arch>/` and `ref/<arch>/` together. `check`
+refuses a binary different from the one of `ref/<arch>/META`, and skips an
+architecture without binary (only `x86_64` for now: `ops.c` uses AVX2).
+
+The libm being in the binary, it is instrumented like the code of the
+program: the automatic exclusion of the libm (`--libm=auto_exclude` detects
+`libm.so`) and the instrumented libm (`--libm=instrumented`, loaded by
+`LD_PRELOAD`) are not covered by the corpus.
 
 `VALGRIND` can be any command accepting `--tool=verrou` followed by verrou
 options: this is how the new version (`verrou` launcher) will be compared
@@ -58,7 +85,7 @@ follow the order of the operations): `random nearness prandom random_instr`;
 this part is specific to verrou-Valgrind, as another engine may draw in
 another order. Seed: `--vr-seed=42`.
 
-## Reference format (`ref/`)
+## Reference format (`ref/<arch>/`)
 
 - `stdout`: complete output when it has at most 200 lines; otherwise a digest
   by group (first word of the line: number of lines and SHA-256), which
@@ -74,22 +101,20 @@ another order. Seed: `--vr-seed=42`.
 - `gen_exclude`, `gen_source`, `source_list`: paths reduced to the file name, sorted lines.
 - `cover`: `symbol  file  line  executions`.
 - `iomatch_log`, `dd_result`: IOMatch log, ddmin (source lines).
-- Programs including `verrou.h` are built with `VERROU_INC` (default: the
-  installation, as the other tests). `verrou.h` uses `vr_RoundingMode` and `Bool` without defining
-  them; `src/clreq.c` documents the calling conventions it relies on.
-- `META`: valgrind and compiler versions, seed, **SHA-256 of the code of the
-  binaries** (without debug information nor build-id, which depend on the
-  build directory).
-  The references are valid for these binaries: `check` warns when the
-  binaries have changed (other compiler, other options). Source line numbers
-  appear in the references: changing `src/algos.c` requires regenerating them.
-- `bench_baseline.csv`: one bench measurement (Haswell i5-4460), not compared
-  automatically. `make gen` erases `ref/`: redo it with
+- `verrou.h` uses `vr_RoundingMode` and `Bool` without defining them;
+  `src/clreq.c` documents the calling conventions it relies on.
+- `META`: valgrind version, seed, compiler and libc of the binary,
+  **SHA-256 of the binary**. The references are valid for this binary only:
+  `check` refuses another one. Source line numbers appear in the
+  references: changing `src/` requires regenerating them.
+- `ref/bench_baseline.csv` (not by architecture): one bench measurement
+  (Haswell i5-4460), not compared automatically; redo it with
   `./bench.sh ref/bench_baseline.csv`.
 
 ## Not covered yet
 
-Instrumented libm (`--libm=instrumented`), `back_cover` traces, other tools
+Instrumented libm (`--libm=instrumented`) and automatic exclusion of the
+libm (static binary), `aarch64` (no binary), `back_cover` traces, other tools
 (`verrou_dd_sym`, `_task`, `_stdout`, `_back`, `post_verrou_dd`,
 `verrou_plot_stat`), `verrou_control`, `--check-cancellation`,
 `--check-max-float`, `mcaquad` backend, client requests `VERROU_DUMP_COVER`,
