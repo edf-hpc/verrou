@@ -1788,8 +1788,8 @@ static void vr_fini(Int exitcode)
 
   vr_freeIncludeSourceList (vr.includeSource);
   vr_freeIncludeSourceList( vr.excludeSourceRead);
-  vr_freeIncludeExcludeTraceList  (vr.includeTrace );
-  vr_freeIncludeExcludeTraceList  (vr.excludeTrace );
+  vr_freeIncludeExcludeTraceSet (&vr.includeTrace);
+  vr_freeIncludeExcludeTraceSet (&vr.excludeTrace);
   VG_(free)(vr.excludeFile);
 }
 

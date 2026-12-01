@@ -12,4 +12,4 @@ excl: excl.c
 	$(CC) -O0 -g -o $@ $<
 
 clean:
-	rm -f excl rules.exclude gen.exclude verrou.log
+	rm -rf excl rules.exclude gen.exclude verrou.log trace trace.include trace.exclude

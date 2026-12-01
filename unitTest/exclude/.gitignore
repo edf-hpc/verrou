@@ -2,3 +2,6 @@ excl
 rules.exclude
 gen.exclude
 verrou.log
+trace/
+trace.include
+trace.exclude

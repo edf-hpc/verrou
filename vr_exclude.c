@@ -58,7 +58,7 @@ void vr_initExcludeSet (Vr_ExcludeSet* set) {
   VG_(memset)(set, 0, sizeof(Vr_ExcludeSet));
 }
 
-static void vr_addExclude (Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname, Bool used, Bool counted) {
+void vr_addExclude (Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname, Bool used, Bool counted) {
   Vr_Exclude * cell = VG_(malloc)("vr.addExclude.1", sizeof(Vr_Exclude));
   cell->fnname  = VG_(strdup)("vr.addExclude.2", fnname);
   cell->objname = VG_(strdup)("vr.addExclude.3", objname);
@@ -93,7 +93,7 @@ vr_findExcludeExact (const Vr_ExcludeSet* set, const HChar * fnname, const HChar
 
 // rule matching the symbol: the exact rules first, then the patterns (* matches
 // any sequence of characters, ? any character), the last added first
-static Vr_Exclude *
+Vr_Exclude *
 vr_findExclude (const Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname) {
   Vr_Exclude * exclude = set->exact[vr_excludeHash(fnname, objname)];
   for ( ; exclude != NULL ; exclude = exclude->nextFind) {

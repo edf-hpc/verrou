@@ -149,15 +149,17 @@ class postConfig(gen_config.gen_config):
             self.failure()
 
         """Basic check : not valid file could sucessed"""
-        if self.trace_file!=None:
+        for traceFile in [self.trace_file, self.trace_file_exclude]:
+            if traceFile==None:
+                continue
             numLine=0
-            for line in (open(self.trace_file)).readlines():
+            for line in (open(traceFile)).readlines():
                 numLine+=1
                 spline=line.strip()
                 if spline.startswith("#") or spline=="":
                     continue
                 if not (" " in spline) and not("\t" in spline):
-                    print("%s is not a valid trace file"%(self.trace_file))
+                    print("%s is not a valid trace file"%(traceFile))
                     print("%s line %i is not valid"%(spline, numLine))
                     self.usageCmd()
                     self.failure()

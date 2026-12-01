@@ -7,6 +7,7 @@ This version is based on Valgrind-3.28.0.
 	- NaN/Inf detection (--check-nan/--check-inf) is now available with all backends (vprec, mcaquad, checkdenorm).
 	- Added the rounding mode random_instr: the direction (upward or downward) of an instruction is drawn during the instrumentation and does not depend on the instrumentation status of the other instructions (with --libm=instrumented: one direction for each function and type).
 	- The exclusion files (--exclude) accept the wildcards * (any sequence of characters) and ? (any character) in the function and object names, anywhere in the name. The rules without wildcard are looked up in a hash table (faster with the long lists of the delta-debugging).
+	- Added --trace-exclude (VERROU_TRACE_EXCLUDE) to remove symbols from the ones selected by --trace, and the option --trace-file-exclude= of post_verrou_dd.
 	- Added the client request VERROU_GET_API_VERSION (version of the client request API, VERROU_API_VERSION in verrou.h).
 	- Added the inventory of the interfaces (docs/interfaces: options, environment variables, client requests, monitor commands, IOMatch keys, python tools, generated from the sources) and the specification of the file formats.
 	- Added verrou_dd_metamodel to build from the cache of any verrou_dd_* an anonymized metamodel of the code (failure probability of the ddmin, interactions, graded and alternative clauses, residual failures, computation time), with optional new samples (--ratio=) and merge of several caches of the same search space.
@@ -29,6 +30,7 @@ This version is based on Valgrind-3.28.0.
 	- Without FMA (--enable-verrou-fma=no), the sign of the rounding error of the multiplication and division is now also correct for large values (Dekker split overflow) and for the float division.
 	- With --unfused=yes, the FMA are no longer perturbed when the instrumentation is stopped with the soft instrumentation (without --float=yes).
 	- New format of the cmd.last file of the delta-debugging caches: a Cwd: line replaces the PWD variable and the arguments of the Cmd: line are quoted for the shell.
+	- The trace files (--trace, --trace-exclude) have the format and the matching of the exclusion files: wildcards * and ? anywhere in the names (a name beginning with * no longer matches every name), comments (#) and empty lines ignored (an empty line ended the reading of the file).
 	- In an exclusion file, a name beginning with * (*foo) no longer matches every name, but only the names ending with foo.
 	- verrou.h can be included without any definition (vr_RoundingMode, Bool) from the program.
 	- VERROU_SET_ROUNDING_MODE and the monitor command rounding accept the name of the rounding mode in lower case (as --rounding-mode=) or upper case.

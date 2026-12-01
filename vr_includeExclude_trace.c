@@ -1,12 +1,13 @@
 
 /*--------------------------------------------------------------------*/
 /*--- Verrou: a FPU instrumentation tool.                          ---*/
-/*--- This file contains code allowing to include some symbols     ---*/
-/*--- for the trace instrumentation.                               ---*/
-/*---                                           vr_include_trace.c ---*/
+/*--- This file contains code allowing to include or exclude some  ---*/
+/*--- symbols for the trace instrumentation.                       ---*/
+/*---                                    vr_includeExclude_trace.c ---*/
 /*--------------------------------------------------------------------*/
 
-/* The code is a fork of vr_exclude.c*/
+/* The rules (FNNAME OBJNAME, wildcards * and ?) are stored and matched as
+   the exclusion rules (vr_exclude.c). */
 
 /*
    This file is part of Verrou, a FPU instrumentation tool.
@@ -37,48 +38,17 @@
 
 #define LINE_SIZEMAX VR_FNNAME_BUFSIZE
 
-static Vr_IncludeExclude_Trace* vr_addIncludeExcludeTrace (Vr_IncludeExclude_Trace* list, const HChar * fnname, const HChar * objname) {
-  Vr_IncludeExclude_Trace * cell = VG_(malloc)("vr.addIncludeExcludeTrace.1", sizeof(Vr_IncludeExclude_Trace));
-  cell->fnname  = VG_(strdup)("vr.addIncludeExcludeTrace.2", fnname);
-  cell->objname = VG_(strdup)("vr.addIncludeExcludeTrace.3", objname);
-  cell->next    = list;
-  return cell;
-}
-
-static Vr_IncludeExclude_Trace * vr_findIncludeExcludeTrace (Vr_IncludeExclude_Trace* list, const HChar * fnname, const HChar * objname) {
-  Vr_IncludeExclude_Trace * include;
-  for (include = list ; include != NULL ; include = include->next) {
-    if (include->fnname[0] != '*'
-        && VG_(strcmp)(include->fnname, fnname) != 0)
-      continue;
-
-    if (include->objname[0] != '*'
-        && VG_(strcmp)(include->objname, objname) != 0)
-      continue;
-
-    return include;
-  }
-
-  return NULL;
-}
-
-void vr_freeIncludeExcludeTraceList (Vr_IncludeExclude_Trace* list) {
-  while (list != NULL) {
-    Vr_IncludeExclude_Trace *next = list->next;
-    VG_(free)(list->fnname);
-    VG_(free)(list->objname);
-    VG_(free)(list);
-    list = next;
-  }
+void vr_freeIncludeExcludeTraceSet (Vr_ExcludeSet* set) {
+  vr_freeExcludeSet(set); // the rules are created used: no warning
 }
 
 
-Vr_IncludeExclude_Trace* vr_loadIncludeExcludeTraceList (Vr_IncludeExclude_Trace * list, const HChar * fname) {
+void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
   VG_(umsg)("Loading inclusion/exclusion trace list from `%s'... ", fname);
   Int fd = VG_(fd_open)(fname,VKI_O_RDONLY, 0);
   if (fd == -1) {
     VG_(umsg)("ERROR (open)\n");
-    return list;
+    return;
   }
 
   SizeT nLine = LINE_SIZEMAX;
@@ -87,6 +57,9 @@ Vr_IncludeExclude_Trace* vr_loadIncludeExcludeTraceList (Vr_IncludeExclude_Trace
 
   while (! VG_(get_line)(fd, &line, &nLine, &lineno)) {
     HChar * c;
+    if (*line == '#' || *line == 0) { // comment or empty line
+      continue;
+    }
 
     // Skip non-blank characters
     for (c = line;
@@ -94,7 +67,7 @@ Vr_IncludeExclude_Trace* vr_loadIncludeExcludeTraceList (Vr_IncludeExclude_Trace
          ++c) {}
     if (*c == 0 || c>line+LINE_SIZEMAX-1) {
       VG_(umsg)("ERROR (parse) :%s \n",line);
-      return list;
+      break;
     }
     *c = 0;
 
@@ -102,14 +75,11 @@ Vr_IncludeExclude_Trace* vr_loadIncludeExcludeTraceList (Vr_IncludeExclude_Trace
     for (++c;
          c<line+LINE_SIZEMAX && *c != 0 && (*c == '\t' || *c == ' ');
          ++c) {}
-    list = vr_addIncludeExcludeTrace (list,
-			       /*fnname=*/ line,
-			       /*objname*/ c);;
+    vr_addExclude (set, /*fnname=*/ line, /*objname*/ c, True /*used*/, True /*counted*/);
   }
   VG_(free)(line);
   VG_(close)(fd);
   VG_(umsg)("OK.\n");
-  return list;
 }
 
 
@@ -121,15 +91,7 @@ Bool vr_includeTraceIRSB (const HChar** fnname, const HChar **objname) {
   if (** objname == 0) {
     return False;
   }
-  // Never exclude functions / objects unless they are explicitly listed
-  Vr_IncludeExclude_Trace *include = vr_findIncludeExcludeTrace (vr.includeTrace, *fnname, *objname);
-  if (include != NULL) {
-     Vr_IncludeExclude_Trace *exclude = vr_findIncludeExcludeTrace (vr.excludeTrace, *fnname, *objname);
-     if(exclude !=NULL){
-        return False;
-     }else{
-        return True;
-     }
-  }
-  return False;
+  // traced: matched by an inclusion rule and by no exclusion rule
+  return vr_findExclude (&vr.includeTrace, *fnname, *objname) != NULL
+    && vr_findExclude (&vr.excludeTrace, *fnname, *objname) == NULL;
 }

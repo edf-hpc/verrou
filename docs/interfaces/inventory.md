@@ -44,6 +44,7 @@ Parsed by `vr_process_clo` (`vr_clo.c`); documented in `vr_clo.txt`.
 | --libm= | auto_exclude manual_exclude instrumented |  | yes |
 | --python= | auto_exclude manual_exclude |  | yes |
 | --trace= | str | VERROU_TRACE | yes |
+| --trace-exclude= | str | VERROU_TRACE_EXCLUDE | **no** |
 | --trace-type= | back_cover bb_cover | VERROU_TRACE_TYPE | yes |
 | --gen-backtrace= | str | VERROU_GEN_BACKTRACE | yes |
 | --exclude-backtrace= | str | VERROU_EXCLUDE_BACKTRACE | yes |
@@ -100,6 +101,7 @@ Read by `vr_env_clo` (`vr_clo.c`), equivalent to the option.
 | VERROU_SEED | --vr-seed |
 | VERROU_SOURCE | --source |
 | VERROU_TRACE | --trace |
+| VERROU_TRACE_EXCLUDE | --trace-exclude |
 | VERROU_TRACE_TYPE | --trace-type |
 | VERROU_UNFUSED | --unfused |
 | VERROU_VPREC_DAZ | --vprec-daz |
@@ -367,6 +369,7 @@ gen_config (environment: POST_*)
 | --trace-bin | POST_TRACE_BIN |
 | --trace-pattern= | POST_TRACE_PATTERN |
 | --trace-file= | POST_TRACE_FILE |
+| --trace-file-exclude= | POST_TRACE_FILE_EXCLUDE |
 | --trace-type= | POST_TRACE_TYPE |
 | --trace-clean-policy= | POST_TRACE_CLEAN_POLICY |
 | --trace-gen-local | POST_TRACE_GEN_LOCAL |

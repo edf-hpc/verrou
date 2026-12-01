@@ -992,6 +992,9 @@ det2
             <term><option><![CDATA[--trace=FILE]]></option></term>
             <listitem><para>
 		Activate the trace module for the symbols specified in <computeroutput> FILE</computeroutput>.
+		The file has the format of the exclusion files (see <xref linkend="vr-opt.exclude"/>):
+		<computeroutput>FNNAME OBJNAME</computeroutput> rules with the wildcards
+		<computeroutput>*</computeroutput> and <computeroutput>?</computeroutput>.
               </para>
 	      <para>This option can be activated with the environment variable <command>VERROU_TRACE</command>.</para>
 	    </listitem>
@@ -1000,7 +1003,7 @@ det2
 	  <varlistentry id="vr.opt.trace_exclude" xreflabel="--trace-exclude">
             <term><option><![CDATA[--trace-exclude=FILE]]></option></term>
             <listitem><para>
-		Deactivate the trace for the symbols specified in <computeroutput> FILE</computeroutput>. It is useful if the option <option>--trace</option> includes too large pattern.
+		Deactivate the trace for the symbols specified in <computeroutput> FILE</computeroutput> (same format as <option>--trace</option>). It is useful if the option <option>--trace</option> includes too large pattern: a symbol is traced when it matches a rule of <option>--trace</option> and no rule of <option>--trace-exclude</option>.
               </para>
 	      <para>This option can be activated with the environment variable <command>VERROU_TRACE_EXCLUDE</command>.</para>
 	    </listitem>

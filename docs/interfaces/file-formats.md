@@ -57,11 +57,17 @@ detection: `--cc-gen-file=` (lines with a cancellation), `--cdi-gen-file=`
 (lines with a denormal input), `--cdo-gen-file=` (lines with a denormal
 output).
 
-## Trace inclusion file (`--trace=`)
+## Trace inclusion and exclusion files (`--trace=`, `--trace-exclude=`)
 
-One line per traced symbol, same fields as the exclusion file:
+One rule per line, same format and matching as the exclusion file (wildcards
+`*` and `?` in both fields, exact lines looked up first):
 
     FNNAME<TAB>OBJNAME
+
+Lines beginning with `#` and empty lines are ignored. A symbol is traced when
+it matches a rule of `--trace=` and no rule of `--trace-exclude=`. A file which
+cannot be opened, or a line without `OBJNAME`, is reported in the log and ends
+the reading of the file (no error).
 
 ## Backtrace files (`--gen-backtrace=`, `--exclude-backtrace=`)
 

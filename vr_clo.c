@@ -139,8 +139,8 @@ void vr_clo_defaults (void) {
   vr.backIgnoreSize=0;
 
   vr.genTrace=False;
-  vr.includeTrace = NULL;
-  vr.excludeTrace = NULL;
+  vr_initExcludeSet(&vr.includeTrace);
+  vr_initExcludeSet(&vr.excludeTrace);
   vr_trace_init0(&(vr.traceBack));
   vr.traceType=VR_BB_COVER;
 
@@ -457,11 +457,11 @@ Bool vr_process_clo (const HChar *arg) {
   }
 
   else if (VG_STR_CLOM  (cloPD, arg, "--trace", str)) {
-    vr.includeTrace = vr_loadIncludeExcludeTraceList(vr.includeTrace, str);
+    vr_loadIncludeExcludeTraceSet(&vr.includeTrace, str);
     vr.genTrace = True;
   }
   else if (VG_STR_CLOM  (cloPD, arg, "--trace-exclude", str)) {
-    vr.excludeTrace = vr_loadIncludeExcludeTraceList(vr.excludeTrace, str);
+    vr_loadIncludeExcludeTraceSet(&vr.excludeTrace, str);
   }
   else if (VG_XACT_CLOM (cloPD, arg, "--trace-type=back_cover", vr.traceType, VR_BACK_COVER)) {
   }

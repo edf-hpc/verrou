@@ -30,7 +30,11 @@ struct Vr_IncludeSource_ {
 };
 
 
+// sets of FNNAME OBJNAME rules: --exclude, --trace and --trace-exclude
 void        vr_initExcludeSet (Vr_ExcludeSet* set);
+void        vr_addExclude (Vr_ExcludeSet* set, const HChar* fnname, const HChar* objname,
+                           Bool used, Bool counted);
+Vr_Exclude* vr_findExclude (const Vr_ExcludeSet* set, const HChar* fnname, const HChar* objname);
 void        vr_freeExcludeSet (Vr_ExcludeSet* set);
 void        vr_dumpExcludeSet (const Vr_ExcludeSet* set, const HChar* filename);
 void        vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar* filename);

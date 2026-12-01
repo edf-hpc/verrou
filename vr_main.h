@@ -210,8 +210,8 @@ typedef struct {
   Bool checkFloatMax;
 
   Bool genTrace;
-  Vr_IncludeExclude_Trace* includeTrace;
-  Vr_IncludeExclude_Trace* excludeTrace;
+  Vr_ExcludeSet includeTrace;
+  Vr_ExcludeSet excludeTrace;
   Vr_Trace_Type traceType;
   Vr_Trace traceBack;
 
