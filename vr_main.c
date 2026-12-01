@@ -1743,7 +1743,7 @@ static void vr_fini(Int exitcode)
 
 
   if (vr.genExcludeBool) {
-    vr_dumpExcludeList(vr.gen_exclude, vr.excludeFile);
+    vr_dumpExcludeSet(&vr.gen_exclude, vr.excludeFile);
   }
 
   if (vr.genIncludeSource) {
@@ -1783,8 +1783,8 @@ static void vr_fini(Int exitcode)
      }
   }
 
-  vr_freeExcludeList (vr.exclude);
-  vr_freeExcludeList (vr.gen_exclude);
+  vr_freeExcludeSet (&vr.exclude);
+  vr_freeExcludeSet (&vr.gen_exclude);
 
   vr_freeIncludeSourceList (vr.includeSource);
   vr_freeIncludeSourceList( vr.excludeSourceRead);
@@ -2021,7 +2021,7 @@ static void vr_post_clo_init(void)
   }
 
   if(vr.excludePython){
-     vr.exclude=vr_addPythonSymbols(vr.exclude);
+     vr_addPythonSymbols(&vr.exclude);
   }
 
   if(vr.genTrace){
@@ -2111,6 +2111,7 @@ void vr_pre_syscall(ThreadId tid, UInt syscallno,
 #if defined(VGA_amd64)
 #define VR_OPEN_AT_SYSCALLNO 257
 #define VR_WRITE_SYSCALLNO 1
+#define VR_WRITEV_SYSCALLNO 20
 #define VR_OPEN_SYSCALLNO 2
 #define VR_CLOSE_SYSCALLNO 3
 #define VR_CREAT_SYSCALLNO 85
@@ -2120,6 +2121,7 @@ void vr_pre_syscall(ThreadId tid, UInt syscallno,
 
 #define VR_OPEN_AT_SYSCALLNO 56
 #define VR_WRITE_SYSCALLNO 64
+#define VR_WRITEV_SYSCALLNO 66
 #define VR_OPEN_SYSCALLNO 255
 #define VR_CLOSE_SYSCALLNO 57
 #define VR_CREAT_SYSCALLNO 255
@@ -2133,6 +2135,17 @@ static void vr_IOmatch_checkmatch_in_syscall(const HChar* buf, SizeT size){
    VG_(ok_to_discard_translations)=False;
 }
 
+//the bytes written by writev: the kernel takes the buffers in order
+static void vr_IOmatch_checkmatch_in_iovec(const struct vki_iovec* iov, Int iovcnt, SizeT written){
+   for(Int i=0; i<iovcnt && written>0; i++){
+      SizeT size= iov[i].iov_len < written ? iov[i].iov_len : written;
+      if(size>0){//empty buffers of the iovec skipped
+         vr_IOmatch_checkmatch_in_syscall((const HChar*)iov[i].iov_base, size);
+         written-=size;
+      }
+   }
+}
+
 static
 void vr_post_syscall(ThreadId tid, UInt syscallno,
                      UWord* args, UInt nArgs, SysRes res){
@@ -2144,12 +2157,12 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
            const HChar* buffer;
            Bool resolved=VG_(resolve_filename)(fd,&buffer);
            if(resolved){
-              vr.exclude=vr_addObjectIfMatchPattern(vr.exclude, buffer);
+              vr_addObjectIfMatchPattern(&vr.exclude, buffer);
            }else{
               if(syscallno==VR_OPEN_AT_SYSCALLNO){
-                 vr.exclude=vr_addObjectIfMatchPattern(vr.exclude, (char*)args[1]);
+                 vr_addObjectIfMatchPattern(&vr.exclude, (char*)args[1]);
               }else{
-                 vr.exclude=vr_addObjectIfMatchPattern(vr.exclude, (char*)args[0]);
+                 vr_addObjectIfMatchPattern(&vr.exclude, (char*)args[0]);
               }
            }
         }
@@ -2157,13 +2170,17 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
    }
 
    if(vr.useIOMatchCLR){
-      if((syscallno==VR_WRITE_SYSCALLNO) && (vr.IOMatchFileDescriptor !=-1)){//syscall write
-         int fd=(int)args[0];
-         if(fd==vr.IOMatchFileDescriptor){//sortie standard
-            const HChar* buf=(HChar*)args[1];
-
-            int size=(int)args[2];
-            vr_IOmatch_checkmatch_in_syscall(buf,size);
+      if(((syscallno==VR_WRITE_SYSCALLNO) || (syscallno==VR_WRITEV_SYSCALLNO))
+         && (vr.IOMatchFileDescriptor !=-1)
+         && ((int)args[0]==vr.IOMatchFileDescriptor) && !sr_isError(res)){//syscall write or writev (used by the stdio of musl) on the matched output
+         //bytes actually written (partial write), not the requested size
+         SizeT written=sr_Res(res);
+         if(written>0){
+            if(syscallno==VR_WRITE_SYSCALLNO){
+               vr_IOmatch_checkmatch_in_syscall((const HChar*)args[1], written);
+            }else{
+               vr_IOmatch_checkmatch_in_iovec((const struct vki_iovec*)args[1], (Int)args[2], written);
+            }
          }
       }
       if(vr.outputIOMatchFilePattern!=NULL){

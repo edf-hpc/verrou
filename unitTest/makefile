@@ -1,6 +1,7 @@
-SUBREPLIST=ddCover checkRounding checkStatRounding checkUCB-vecto check-libM ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython checkVPREC verrou_control
 
-SUBREPLISTPYTHON=ddCover checkStatRounding ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython
+SUBREPLIST=ddCover checkRounding checkStatRounding checkUCB-vecto check-libM ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython checkVPREC verrou_control exclude ddMetamodelTest verrouWrapper refCorpus clientRequestAPI
+
+SUBREPLISTPYTHON=ddCover checkStatRounding ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython ddMetamodelTest
 
 .PHONY: valgrind-test none-test callgrind-test verrou-test python-coverage
 

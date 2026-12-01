@@ -1,0 +1,121 @@
+First seed : 42
+Backend verrou simulating UPWARD rounding mode
+NaN:
+   at nan_div (naninf.c:22)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at nan_sub (naninf.c:23)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
+NaN:
+   at nan_sub (naninf.c:23)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at nan_mul (naninf.c:24)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
+NaN:
+   at nan_mul (naninf.c:24)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
+NaN:
+   at sqrt (in corpus)
+
+NaN:
+   at nan_propagate (naninf.c:26)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at inf_div (naninf.c:27)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at inf_overflow_mul (naninf.c:28)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at inf_rounding_add (naninf.c:29)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
+NaN:
+   at neon_nan (naninf.c:56)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at neon_inf (naninf.c:61)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at neon_fma_nan (naninf.c:66)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
+NaN:
+   at neon_fma_nan (naninf.c:66)
+   by main_naninf (naninf.c:84)
+   by main (corpus_main.c:28)
+
+NaN:
+   at main_naninf (naninf.c:85)
+   by main (corpus_main.c:28)
+
++/-Inf:
+   at main_naninf (naninf.c:86)
+   by main (corpus_main.c:28)
+
+
+ ---------------------------------------------------------------------
+ Operation                            Instruction count
+  `- Precision
+      `- Vectorization          Total             Instrumented
+ ---------------------------------------------------------------------
+ add                        4                        4          (100%)
+  `- dbl                        4                        4      (100%)
+      `- scal                       4                        4  (100%)
+ ---------------------------------------------------------------------
+ sub                        1                        1          (100%)
+  `- dbl                        1                        1      (100%)
+      `- scal                       1                        1  (100%)
+ ---------------------------------------------------------------------
+ mul                        5                        5          (100%)
+  `- flt                        1                        1      (100%)
+      `- scal                       1                        1  (100%)
+  `- dbl                        4                        4      (100%)
+      `- scal                       2                        2  (100%)
+      `- vec2                       2                        2  (100%)
+ ---------------------------------------------------------------------
+ div                        9                        9          (100%)
+  `- flt                        1                        1      (100%)
+      `- scal                       1                        1  (100%)
+  `- dbl                        8                        8      (100%)
+      `- scal                       6                        6  (100%)
+      `- vec2                       2                        2  (100%)
+ ---------------------------------------------------------------------
+ mAdd                       2                        2          (100%)
+  `- dbl                        2                        2      (100%)
+ ---------------------------------------------------------------------
+ sqrt                       1                        1          (100%)
+  `- dbl                        1                        1      (100%)
+      `- scal                       1                        1  (100%)
+ ---------------------------------------------------------------------
+ cmp                        1                        0          (  0%)
+  `- dbl                        1                        0      (  0%)
+      `- scal                       1                        0  (  0%)
+ ---------------------------------------------------------------------
+ conv                       2                        0          (  0%)
+  `- flt=>dbl                   2                        0      (  0%)
+ ---------------------------------------------------------------------
+ERROR SUMMARY: 20 errors from 16 contexts (suppressed: 0 from 0)

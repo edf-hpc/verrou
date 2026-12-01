@@ -31,7 +31,9 @@ import subprocess
 import shutil
 import hashlib
 import copy
+import collections
 import datetime
+import time
 import math
 from pathlib import Path
 
@@ -75,6 +77,7 @@ fileRun="dd.run"
 fileCmp="dd.compare"
 subDirRunPattern=subDirRun+"%i"
 ddReturnFileName="dd.return.value"
+ddTimeFileName="dd.run.time"
 
 def strLenDeltas(deltas):
     if deltas==None:
@@ -141,10 +144,13 @@ class stochTask:
         if self.preRunLambda!=None:
             self.preRunLambda(rundir, env)
         with ddTrace.tracer.task("run", self.dirname.name, i) as traceRes:
+            startTime=time.perf_counter()
             subProcessRun=runCmdAsync([self.runCmd, rundir],
                                       rundir / fileRun,
                                       env)
             traceRes["status"]=getResult(subProcessRun)
+            with open(str(rundir / ddTimeFileName),"w") as f: #run duration used by verrou_dd_metamodel
+                f.write(str(time.perf_counter()-startTime))
         if self.postRunLambda!=None:
             self.postRunLambda(rundir)
         return self.cmpOneSample(i)
@@ -273,10 +279,38 @@ def runMultipleStochTask(stochTaskTab, maxNbPROC):
 
     return returnTab
 
+def removeDeltas(excludes, deltas):
+    """excludes minus deltas, order kept (one occurrence removed by delta, as list.remove without the quadratic cost)"""
+    if len(set(excludes))==len(excludes):
+        deltaSet=set(deltas)
+        return [line for line in excludes if line not in deltaSet]
+    toRemove=collections.Counter(deltas)
+    kept=[]
+    for line in excludes:
+        if toRemove.get(line,0)>0:
+            toRemove[line]-=1
+        else:
+            kept.append(line)
+    return kept
+
+def drawSeeds(seed, nbRun, nbSample=None):
+    """Seeds of the samples of a configuration (seedTab[i] : seed of the i-th sample), None without seed.
+    Shared by the verrou_dd_* tools, post_verrou_dd, verrou_dd_metamodel and verrou_plot_stat : the i-th sample of a
+    configuration receives the same seed. The nbRun first seeds do not depend on nbSample : the extra
+    seeds (nbSample>nbRun, new samples of verrou_dd_metamodel) are drawn after them"""
+    if seed==None:
+        return None
+    import random
+    random.seed(seed)
+    seedTab=random.sample(range(0,2**32-1), nbRun)
+    if nbSample!=None and nbSample>nbRun:
+        seedTab+=random.sample(range(0,2**32-1), nbSample-nbRun)
+    return seedTab
+
 def md5Name(deltas):
-    copyDeltas=copy.copy(deltas)
-    copyDeltas.sort()
-    return hashlib.md5(("".join(["\n"+x for x in copyDeltas])).encode('utf-8')).hexdigest()
+    if len(deltas)==0:
+        return hashlib.md5(b"").hexdigest()
+    return hashlib.md5(("\n"+"\n".join(sorted(deltas))).encode('utf-8')).hexdigest()
 
 
 def prepareOutput(dirname):
@@ -321,6 +355,10 @@ class DDStoch(DD.DD):
     def __init__(self, config,
                  selectBlocAndNumLine=lambda x: (x,0), joinBlocAndNumLine= lambda x,y: x,
                  parseRef=None):
+        """With config.reuseCacheOnly (verrou_dd_metamodel) the object only computes new samples in an existing
+        cache (_testTab) : the cache, the reference, the search space and cmd.last are kept unchanged
+        (no prepareCache, reference, mergeList, saveParam), ddTrace is not initialized (noTracer), the search
+        space is read on demand by getDelta0 and the caller initializes the seeds (initSeed)."""
         DD.DD.__init__(self)
         self.config_=config
         if not  self.config_.get_quiet():
@@ -334,6 +372,10 @@ class DDStoch(DD.DD):
         self.prefix_ = Path.cwd() / self.config_.get_cacheRep()
         self.relPrefix_=self.config_.get_cacheRep()
         self.ref_ = self.prefix_ / "ref"
+        if self.config_.reuseCacheOnly:
+            #post-processing of an existing cache (verrou_dd_metamodel, see the docstring)
+            self.useRddminHeuristic=False
+            return
         self.prepareCache()
         ddTrace.init(self.config_.get_traceFile(), self.config_.get_maxNbPROC())
         prepareOutput(self.ref_)
@@ -351,13 +393,9 @@ class DDStoch(DD.DD):
         import traceback
         traceback.print_stack()
 
-    def initSeed(self):
-        if self.config_.ddSeed!=None:
-            import random
-            random.seed(self.config_.ddSeed)
-            self.seedTab=random.sample(range(0,2**32-1), self.config_.get_nbRUN())
-        else:
-            self.seedTab=None
+    def initSeed(self, nbSample=None):
+        """seedTab[i] : seed of the i-th sample of each configuration (see drawSeeds)"""
+        self.seedTab=drawSeeds(self.config_.ddSeed, self.config_.get_nbRUN(), nbSample)
 
     def symlink(self,src, dst):
         """Create a relative symlink"""
@@ -545,6 +583,7 @@ class DDStoch(DD.DD):
             self.searchSpaceGenerationFailure()
 
         excludeMerged=[]
+        excludeMergedSet=set()
         for excludeFile in listOfExcludeFile:
             lines=None
             if parseRef==None:
@@ -554,12 +593,14 @@ class DDStoch(DD.DD):
                 lines=parseRef(dirname / excludeFile)
 
             for line in lines:
-                if line not in excludeMerged:
+                if line not in excludeMergedSet:
+                    excludeMergedSet.add(line)
                     excludeMerged+=[line]
 
         with open(str(dirname / name), "w" )as f:
             for line in excludeMerged:
                 f.write(line+"\n")
+        self.delta0_=None #the search space is read again by getDelta0
 
 
     def testWithLink(self, deltas, linkname, earlyExit):
@@ -693,7 +734,8 @@ class DDStoch(DD.DD):
 
     def reduceSearchSpace(self, deltas, conf):
         "return the set deltas -conf"
-        return [delta for delta in deltas if delta not in conf] #reduce search space
+        confSet=set(conf)
+        return [delta for delta in deltas if delta not in confSet] #reduce search space
 
     @ddTrace.tracePhase("heuristics")
     def applyRddminWithHeuristics(self,deltas, algo):
@@ -1143,10 +1185,11 @@ class DDStoch(DD.DD):
                 failList.sort(key=lambda x: len(x))
                 #update search space
                 deltasCurrent=self.reduceSearchSpace(deltasCurrent,conf)
+                deltasCurrentSet=set(deltasCurrent)
                 while len(failList)!=0:
                     failConf=failList[0]
                     failList=failList[1:]
-                    if all(x in deltasCurrent for x in  failConf): #check inclusion
+                    if all(x in deltasCurrentSet for x in  failConf): #check inclusion
 
                         testResult=self._test(failConf,nbRun)
                         if testResult!=self.FAIL:
@@ -1171,6 +1214,7 @@ class DDStoch(DD.DD):
                         self.rddminIndex+=1
                         nablaRddmin.append(conf)
                         deltasCurrent=self.reduceSearchSpace(deltasCurrent,conf)
+                        deltasCurrentSet=set(deltasCurrent)
 
                 #end test loop of rddmin
                 testResult=self._test(deltasCurrent,nbRun)
@@ -1236,26 +1280,27 @@ class DDStoch(DD.DD):
 
 
     def getDelta0(self):
-        return self.loadDeltaFileFromRep(self.ref_, True)
+        """Return the search space (a copy : the caller may modify it)"""
+        if getattr(self, "delta0_", None)==None:
+            self.delta0_=self.loadDeltaFileFromRep(self.ref_, True)
+        if self.delta0_==None:
+            return None
+        return list(self.delta0_)
 
 
     def genExcludeIncludeFile(self, dirname, deltas, include=False, exclude=False):
         """Generate the *.exclude and *.include file in dirname rep from deltas"""
-        excludes=self.getDelta0()
         dd=self.getDeltaFileName()
 
         if include:
             with open(str(dirname / (dd+".include")), "w") as f:
-                for d in deltas:
-                    f.write(d+"\n")
+                if len(deltas)!=0:
+                    f.write("\n".join(deltas)+"\n")
 
         if exclude:
+            excludes=removeDeltas(self.getDelta0(), deltas)
             with open(str(dirname / (dd+".exclude")), "w") as f:
-                for d in deltas:
-                    excludes.remove(d)
-
-                for line in excludes:
-                    f.write(line+"\n")
+                f.write("".join(line+"\n" for line in excludes))
 
     def _getSampleNumberToExpectFail(self, deltas):
         nbRun=self.config_.get_nbRUN()

@@ -1,4 +1,4 @@
-# valgrind(1) completion                                   -*- shell-script -*-
+# valgrind(1) and verrou completion                        -*- shell-script -*-
 # adapation from a debian distribution file : /usr/share/bash-completion/completions/valgrind
 
 #modification
@@ -33,6 +33,8 @@ _valgrind()
             return
             ;;
         --tool)
+            # modification: no --tool with the verrou command (verrou only)
+            [[ ${1##*/} == verrou ]] && return
             # Tools seem to be named e.g. like memcheck-amd64-linux from which
             # we want to grab memcheck.
 	    # modification to use valgrind in PATH
@@ -202,6 +204,10 @@ _valgrind()
 	OPTION_LIST=${OPTION_LIST/--vr-instr-vec?--/--}
 	OPTION_LIST=${OPTION_LIST/--source?--/--}
 	OPTION_LIST=${OPTION_LIST//--vr-instr-?--/--}
+	#modification : --tool is not accepted by the verrou command
+	if [[ ${1##*/} == verrou ]]; then
+	    OPTION_LIST=$(printf '%s\n' $OPTION_LIST | command grep -v '^--tool\b')
+	fi
         COMPREPLY=($(compgen -W "${OPTION_LIST}" -- "$cur"))
 	#modification : add option not take into account by parsing
 	COMPREPLY+=($(compgen -W '--vr-instr-flt= --vr-instr-dbl= --vr-instr-vec2= --vr-instr-vec4= --vr-instr-vec8=' -- "$cur"))
@@ -209,6 +215,6 @@ _valgrind()
         return
     fi
 } &&
-    complete -F _valgrind valgrind
+    complete -F _valgrind valgrind verrou
 
 # ex: filetype=sh

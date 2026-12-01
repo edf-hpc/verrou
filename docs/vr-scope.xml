@@ -42,8 +42,14 @@
             <para>each rule of the form <computeroutput>FNNAME OBJNAME</computeroutput>, where
             <computeroutput>FNNAME</computeroutput> is the function name, and
             <computeroutput>OBJNAME</computeroutput> is the symbol name (the name of the executable
-            or the shared library). Either can be replaced by a star
-            (<computeroutput>*</computeroutput>) to match anything. The two columns can be separated
+            or the shared library). Both columns accept the wildcards
+            <computeroutput>*</computeroutput> (any sequence of characters, possibly empty) and
+            <computeroutput>?</computeroutput> (any single character): a star alone matches
+            anything, <computeroutput>compute_*</computeroutput> matches all the functions whose
+            name begins with <computeroutput>compute_</computeroutput>. The wildcards cannot be
+            escaped: a symbol name containing <computeroutput>*</computeroutput> or
+            <computeroutput>?</computeroutput> (Go methods for instance) is matched by its own name,
+            but also by similar names. The two columns can be separated
             by any number of spaces and tabulations (<computeroutput>\t</computeroutput>);</para>
           </listitem>
           <listitem><simpara>each line beginning with a hash (<computeroutput>#</computeroutput>) is
@@ -56,7 +62,9 @@
         in valgrind terminology) whose address matches the
         <computeroutput>FNNAME</computeroutput>/<computeroutput>OBJNAME</computeroutput>
         specification, the whole chunk is left uninstrumented (we may still instrument IRSB to count
-	uninstrumented operations).
+	uninstrumented operations). The rules without wildcard are looked up first: when several
+	rules match a block, the first one found is the one reported as used (with
+	<option>-v</option>).
       </para>
 
       <warning>
@@ -109,6 +117,15 @@ __exp1         *</screen>
 exp      /lib/x86_64-linux-gnu/libm-2.23.so</screen>
             </para>
           </listitem>
+          <listitem>
+            <para>
+              exclude all the functions of the libm whose name begins with
+              <computeroutput>__ieee754_</computeroutput>, whatever the version of the libm:
+              <screen>
+#FNNAME       OBJNAME
+__ieee754_*   */libm*.so*</screen>
+            </para>
+          </listitem>
         </itemizedlist>
       </para>
     </section>
@@ -124,7 +141,7 @@ exp      /lib/x86_64-linux-gnu/libm-2.23.so</screen>
       </para>
 
       <para>For example:<screen>
-<prompt>$</prompt> valgrind --tool=verrou --gen-exclude=all.tex python3
+<prompt>$</prompt> verrou --gen-exclude=all.tex python3
 ==10469== Verrou, Check floating-point rounding errors
 ==10469== Copyright (C) 2014-2019, EDF (F. Fevotte &amp; B. Lathuiliere). 2019-2023, EDF (B. Lathuiliere). 2020-2021, TriScale innov (F. Fevotte)
 ==10469==
@@ -311,7 +328,7 @@ int main () {
 } </programlisting>
 
     This program should be run in Verrou using the following command:
-    <screen>valgrind --tool=verrou --instr-atstart=no <replaceable>program</replaceable></screen>
+    <screen>verrou --instr-atstart=no <replaceable>program</replaceable></screen>
     </para>
     <para>
       The same thing can be achieved interactively (and without the need for a recompilation of the

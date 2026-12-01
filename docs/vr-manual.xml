@@ -6,8 +6,12 @@
   <title>Verrou: a floating-point rounding error checker</title>
 
   <para>
-    To use this tool, you must specify <option>--tool=verrou</option> on the
-    Valgrind command line.
+    To use this tool, run your program with the <command>verrou</command>
+    command, which is equivalent to specifying <option>--tool=verrou</option>
+    on the Valgrind command line: <command>verrou</command> accepts the
+    verrou options and the Valgrind core options. Using the
+    <command>verrou</command> command keeps your scripts independent of the
+    instrumentation engine (future development).
   </para>
 
   <xi:include href="vr-overview.xml"
@@ -1242,9 +1246,19 @@ det2
                       xreflabel="VERROU_SET_ROUNDING_MODE(ROUNDINGMODE)">
           <term><computeroutput>VERROU_SET_ROUNDING_MODE(ROUNDINGMODE)</computeroutput></term>
           <listitem><para>Set the rounding mode to <computeroutput>ROUNDINGMODE</computeroutput>, a string with one of the values accepted by
-	      <option>--rounding-mode</option> (for example <computeroutput>"upward"</computeroutput>).
+	      <option>--rounding-mode</option>, in lower or upper case (for example <computeroutput>"upward"</computeroutput> or
+	      <computeroutput>"UPWARD"</computeroutput>; the deprecated <computeroutput>average</computeroutput> names are not accepted).
 	      An invalid value prints a message and keeps the current rounding mode.
 	      Changing the rounding mode implies a flush of the instrumentation cache.</para></listitem>
+	</varlistentry>
+
+	  <varlistentry id="vr-manual.feat.get_api_version"
+                      xreflabel="VERROU_GET_API_VERSION">
+          <term><computeroutput>VERROU_GET_API_VERSION</computeroutput></term>
+          <listitem><para>Return the version of the client request API of the running verrou: 0 when the program does not run under verrou
+	      (or runs under a verrou older than this request). <computeroutput>VERROU_API_VERSION</computeroutput> is the version of
+	      the <computeroutput>verrou.h</computeroutput> used to compile the program: a request added in version N can be used when
+	      <computeroutput>VERROU_GET_API_VERSION</computeroutput> returns at least N. The existing requests do not change.</para></listitem>
 	</varlistentry>
 
       </variablelist>

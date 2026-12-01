@@ -1,0 +1,9 @@
+dd.line
+dd.sym
+dd.fast.*
+metamodel.line.json
+metamodel.noScipy.json
+out.*
+dd.graded1
+dd.graded2
+__pycache__
