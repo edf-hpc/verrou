@@ -1743,7 +1743,7 @@ static void vr_fini(Int exitcode)
 
 
   if (vr.genExcludeBool) {
-    vr_dumpExcludeList(vr.gen_exclude, vr.excludeFile);
+    vr_dumpExcludeSet(&vr.gen_exclude, vr.excludeFile);
   }
 
   if (vr.genIncludeSource) {
@@ -1783,8 +1783,8 @@ static void vr_fini(Int exitcode)
      }
   }
 
-  vr_freeExcludeList (vr.exclude);
-  vr_freeExcludeList (vr.gen_exclude);
+  vr_freeExcludeSet (&vr.exclude);
+  vr_freeExcludeSet (&vr.gen_exclude);
 
   vr_freeIncludeSourceList (vr.includeSource);
   vr_freeIncludeSourceList( vr.excludeSourceRead);
@@ -2020,7 +2020,7 @@ static void vr_post_clo_init(void)
   }
 
   if(vr.excludePython){
-     vr.exclude=vr_addPythonSymbols(vr.exclude);
+     vr_addPythonSymbols(&vr.exclude);
   }
 
   if(vr.genTrace){
@@ -2143,12 +2143,12 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
            const HChar* buffer;
            Bool resolved=VG_(resolve_filename)(fd,&buffer);
            if(resolved){
-              vr.exclude=vr_addObjectIfMatchPattern(vr.exclude, buffer);
+              vr_addObjectIfMatchPattern(&vr.exclude, buffer);
            }else{
               if(syscallno==VR_OPEN_AT_SYSCALLNO){
-                 vr.exclude=vr_addObjectIfMatchPattern(vr.exclude, (char*)args[1]);
+                 vr_addObjectIfMatchPattern(&vr.exclude, (char*)args[1]);
               }else{
-                 vr.exclude=vr_addObjectIfMatchPattern(vr.exclude, (char*)args[0]);
+                 vr_addObjectIfMatchPattern(&vr.exclude, (char*)args[0]);
               }
            }
         }

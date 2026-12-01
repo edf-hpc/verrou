@@ -117,8 +117,8 @@ void vr_clo_defaults (void) {
   vr.verbose = False;
 
   vr.genExcludeBool = False;
-  vr.exclude = NULL;
-  vr.gen_exclude = NULL;
+  vr_initExcludeSet(&vr.exclude);
+  vr_initExcludeSet(&vr.gen_exclude);
 
   vr.excludeDetect = True;
   vr.loadInterLibm = False;
@@ -436,7 +436,7 @@ Bool vr_process_clo (const HChar *arg) {
   /*   vr.genAbove = VG_(strdup)("vr.process_clo.gen-above", str); */
   /* } */
   else if (VG_STR_CLOM (cloPD, arg, "--exclude", str)) {
-    vr.exclude = vr_loadExcludeList(vr.exclude, str);
+    vr_loadExcludeSet(&vr.exclude, str);
   }
 
   else if (VG_XACT_CLOM (cloPD, arg, "--libm=auto_exclude", vr.excludeDetect,True)) {
