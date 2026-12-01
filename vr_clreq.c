@@ -99,6 +99,10 @@ void vr_set_rounding_mode(const char* modeStr){
 
    if(mode==VR_ENUM_SIZE){
       VG_(umsg)("Invalid mode %s\n", modeStr);
+   }else if(vr.backend!=vr_verrou){
+      // mcaquad, vprec, checkdenorm (--rounding-mode=ftz|daz|dazftz): the
+      // rounding mode is not used by the backend
+      VG_(umsg)("Rounding mode %s ignored: the rounding mode can only be changed with the verrou backend\n", modeStr);
    }else if(mode==VR_RANDOM_INSTR && !vr_randomInstrAvailable()){
       VG_(umsg)("Rounding mode %s not available in this configuration\n", modeStr);
    }else if(mode==VR_FTZ || mode==VR_DAZ || mode==VR_DAZFTZ){

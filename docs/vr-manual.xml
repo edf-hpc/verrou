@@ -1258,7 +1258,8 @@ det2
 	      <computeroutput>"UPWARD"</computeroutput>; the deprecated <computeroutput>average</computeroutput> names are not accepted).
 	      An invalid value prints a message and keeps the current rounding mode. The modes <computeroutput>ftz</computeroutput>,
 	      <computeroutput>daz</computeroutput> and <computeroutput>dazftz</computeroutput> are refused the same way: they are only
-	      available with <option>--rounding-mode</option> (checkdenorm backend selected at the start).
+	      available with <option>--rounding-mode</option> (checkdenorm backend selected at the start). With another backend
+	      than verrou (mcaquad, vprec, checkdenorm), the change of rounding mode is refused the same way.
 	      Changing the rounding mode implies a flush of the instrumentation cache.</para></listitem>
 	</varlistentry>
 
