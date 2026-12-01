@@ -54,6 +54,7 @@ void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
   SizeT nLine = LINE_SIZEMAX;
   HChar *line = VG_(malloc)("vr.loadIncludeExcludeTrace.1", nLine*sizeof(HChar));
   Int lineno = 0;
+  Bool parseError = False;
 
   while (! VG_(get_line)(fd, &line, &nLine, &lineno)) {
     HChar * c;
@@ -66,7 +67,8 @@ void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
          c<line+LINE_SIZEMAX && *c != 0 && *c != '\t' && *c != ' ';
          ++c) {}
     if (*c == 0 || c>line+LINE_SIZEMAX-1) {
-      VG_(umsg)("ERROR (parse) :%s \n",line);
+      VG_(umsg)("ERROR (parse, line %d) : %s : the following lines are ignored\n", lineno, line);
+      parseError = True;
       break;
     }
     *c = 0;
@@ -79,7 +81,9 @@ void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
   }
   VG_(free)(line);
   VG_(close)(fd);
-  VG_(umsg)("OK.\n");
+  if (!parseError) {
+    VG_(umsg)("OK.\n");
+  }
 }
 
 

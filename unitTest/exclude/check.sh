@@ -46,6 +46,21 @@ for f in compute_a compute_b other_c; do
 done
 check "generated rules"      "excl excl excl"    "$(cat gen.exclude)"
 
+# a libm function listed by the user (counted rule) is still excluded by the
+# automatic rule of the libm (not counted): the counters do not change
+LIBM=$(ldd $PROG | awk '/libm\./{print $3}' | xargs readlink -f)
+counters() { grep -E "^==[0-9]+==  (add|mul|sub|div) " verrou.log | sed 's/^==[0-9]*==//'; }
+printf "# none\n" > rules.exclude
+$VALGRIND --tool=verrou --exclude=rules.exclude $PROG > /dev/null 2> verrou.log
+ref=$(counters)
+printf "sin\t%s\n*\t%s\n" "$LIBM" "$LIBM" > rules.exclude
+$VALGRIND --tool=verrou --exclude=rules.exclude $PROG > /dev/null 2> verrou.log
+if [ -n "$ref" ] && [ "$(counters)" == "$ref" ]; then
+    echo "OK  libm rules of the user: libm not counted"
+else
+    echo "KO  libm rules of the user: counters changed"; echo "$ref"; counters; status=1
+fi
+
 # trace (--trace, --trace-exclude): same format and matching as --exclude;
 # expected: the functions of excl traced (trace_bb_info files)
 check_trace() {

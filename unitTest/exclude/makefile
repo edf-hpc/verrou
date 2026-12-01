@@ -9,7 +9,7 @@ check: excl
 	VALGRIND="$(VALGRIND)" ./check.sh
 
 excl: excl.c
-	$(CC) -O0 -g -o $@ $<
+	$(CC) -O0 -g -o $@ $< -lm
 
 clean:
 	rm -rf excl rules.exclude gen.exclude verrou.log trace trace.include trace.exclude

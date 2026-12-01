@@ -36,9 +36,10 @@ empty) and `?` (any single character), anywhere in the field:
 `*<TAB>/usr/lib/x86_64-linux-gnu/libm.so.6` excludes the whole libm,
 `compute_*<TAB>*` the functions whose name begins with `compute_`. The
 wildcards cannot be escaped: a name containing `*` or `?` also matches similar
-names. The lines without wildcard are looked up first: when several lines
-match, the first one found is reported as used (message `Using exclusion
-rule`, printed unless `-q`). With `--gen-exclude=`, the
+names. When several rules match, the automatic rules of `--libm=auto_exclude`
+and `--python=auto_exclude` come first (their operations are not counted),
+then the lines without wildcard, then the patterns; the first one found is
+reported as used (message `Using exclusion rule`, printed unless `-q`). With `--gen-exclude=`, the
 file lists every symbol which executed a floating-point operation (one line
 per symbol and object, order not specified).
 

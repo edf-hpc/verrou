@@ -62,8 +62,10 @@
         in valgrind terminology) whose address matches the
         <computeroutput>FNNAME</computeroutput>/<computeroutput>OBJNAME</computeroutput>
         specification, the whole chunk is left uninstrumented (we may still instrument IRSB to count
-	uninstrumented operations). The rules without wildcard are looked up first: when several
-	rules match a block, the first one found is the one reported as used (message
+	uninstrumented operations). When several rules match a block, the automatic rules of
+	<option>--libm=auto_exclude</option> and <option>--python=auto_exclude</option> come first (their
+	operations are not counted), then the rules without wildcard, then the patterns: the first one
+	found is the one reported as used (message
 	<computeroutput>Using exclusion rule</computeroutput>, not printed with <option>-q</option>).
       </para>
 

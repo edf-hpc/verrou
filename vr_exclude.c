@@ -77,12 +77,10 @@ void vr_addExclude (Vr_ExcludeSet* set, const HChar * fnname, const HChar * objn
   }
 }
 
-// rule whose fnname and objname are exactly the given strings (no wildcard
-// interpretation): generated list, duplicates of the automatic rules
+// first rule of a chain (nextFind) whose fnname and objname are exactly the
+// given strings
 static Vr_Exclude *
-vr_findExcludeExact (const Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname) {
-  Vr_Exclude * exclude = vr_isPattern(fnname) || vr_isPattern(objname) ?
-    set->patterns : set->exact[vr_excludeHash(fnname, objname)];
+vr_findInChain (Vr_Exclude * exclude, const HChar * fnname, const HChar * objname) {
   for ( ; exclude != NULL ; exclude = exclude->nextFind) {
     if (VG_(strcmp)(exclude->fnname, fnname) == 0
         && VG_(strcmp)(exclude->objname, objname) == 0)
@@ -91,22 +89,38 @@ vr_findExcludeExact (const Vr_ExcludeSet* set, const HChar * fnname, const HChar
   return NULL;
 }
 
-// rule matching the symbol: the exact rules first, then the patterns (* matches
-// any sequence of characters, ? any character), the last added first
+// rule whose fnname and objname are exactly the given strings (no wildcard
+// interpretation): generated list, duplicates of the automatic rules
+static Vr_Exclude *
+vr_findExcludeExact (const Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname) {
+  return vr_findInChain(vr_isPattern(fnname) || vr_isPattern(objname) ?
+                        set->patterns : set->exact[vr_excludeHash(fnname, objname)],
+                        fnname, objname);
+}
+
+// rule matching the symbol (in the patterns, * matches any sequence of
+// characters, ? any character). Priority: the automatic rules (not counted:
+// --libm=auto_exclude, --python=auto_exclude), then the exact rules, then the
+// patterns, the last added first. The automatic rules are added after the
+// rules of the user: with the priority by order of the former list, they
+// already came first.
 Vr_Exclude *
 vr_findExclude (const Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname) {
-  Vr_Exclude * exclude = set->exact[vr_excludeHash(fnname, objname)];
-  for ( ; exclude != NULL ; exclude = exclude->nextFind) {
-    if (VG_(strcmp)(exclude->fnname, fnname) == 0
-        && VG_(strcmp)(exclude->objname, objname) == 0)
-      return exclude;
-  }
+  Vr_Exclude * exact = vr_findInChain(set->exact[vr_excludeHash(fnname, objname)], fnname, objname);
+  if (exact != NULL && !exact->counted)
+    return exact;
+  Vr_Exclude * firstPattern = NULL;
+  Vr_Exclude * exclude;
   for (exclude = set->patterns ; exclude != NULL ; exclude = exclude->nextFind) {
     if (VG_(string_match)(exclude->fnname, fnname)
-        && VG_(string_match)(exclude->objname, objname))
-      return exclude;
+        && VG_(string_match)(exclude->objname, objname)) {
+      if (!exclude->counted)
+        return exclude;
+      if (firstPattern == NULL)
+        firstPattern = exclude;
+    }
   }
-  return NULL;
+  return exact != NULL ? exact : firstPattern;
 }
 
 void vr_freeExcludeSet (Vr_ExcludeSet* set) {
@@ -220,8 +234,9 @@ void vr_addObjectIfMatchPattern(Vr_ExcludeSet* set, const HChar* objName){
   const HChar star[]="*";
   for(int i=0; i< LIB_NB_PATTERN; i++){
     if( VG_(string_match)(libPattern[i],objName)){
-       if(vr_findExcludeExact(set, star, objName)!=NULL){
-          return; // object opened again
+       Vr_Exclude* existing=vr_findExcludeExact(set, star, objName);
+       if(existing!=NULL && !existing->counted){
+          return; // object opened again (an equal rule of the user is counted: the automatic one is added)
        }
        if(VG_(clo_verbosity) >0){
           VG_(umsg)("EXCLUDE DETECTED: %s\n",objName);
