@@ -3,36 +3,36 @@ Backend verrou simulating UPWARD rounding mode
 New seed : 7
 New seed : 7
 New seed : 8
-Entering deterministic section <pid-dependent>: det_kernel (clreq.c:35)
-Leaving deterministic section: det_kernel (clreq.c:37)
-Entering deterministic section <pid-dependent>: det_kernel (clreq.c:35)
-Leaving deterministic section: det_kernel (clreq.c:37)
+Entering deterministic section <pid-dependent>: det_kernel (clreq.c:36)
+Leaving deterministic section: det_kernel (clreq.c:38)
+Entering deterministic section <pid-dependent>: det_kernel (clreq.c:36)
+Leaving deterministic section: det_kernel (clreq.c:38)
  ---------------------------------------------------------------------
  Operation                            Instruction count
   `- Precision
       `- Vectorization          Total             Instrumented
  ---------------------------------------------------------------------
- add                    32013                    26000          ( 81%)
-  `- dbl                    32013                    26000      ( 81%)
+ add                    30013                    24000          ( 80%)
+  `- dbl                    30013                    24000      ( 80%)
       `- scal                      13                        0  (  0%)
-      `- llo                    32000                    26000  ( 81%)
+      `- llo                    30000                    24000  ( 80%)
  ---------------------------------------------------------------------
  sub                      182                        0          (  0%)
   `- dbl                      182                        0      (  0%)
       `- scal                     182                        0  (  0%)
  ---------------------------------------------------------------------
- mul                    16198                    13013          ( 80%)
-  `- dbl                    16198                    13013      ( 80%)
+ mul                    15197                    12012          ( 79%)
+  `- dbl                    15197                    12012      ( 79%)
       `- scal                     182                        0  (  0%)
-      `- llo                    16016                    13013  ( 81%)
+      `- llo                    15015                    12012  ( 80%)
  ---------------------------------------------------------------------
- div                    16000                    13000          ( 81%)
-  `- dbl                    16000                    13000      ( 81%)
-      `- llo                    16000                    13000  ( 81%)
+ div                    15000                    12000          ( 80%)
+  `- dbl                    15000                    12000      ( 80%)
+      `- llo                    15000                    12000  ( 80%)
  ---------------------------------------------------------------------
- cmp                      210                        0          (  0%)
-  `- dbl                      210                        0      (  0%)
-      `- scal                     210                        0  (  0%)
+ cmp                      209                        0          (  0%)
+  `- dbl                      209                        0      (  0%)
+      `- scal                     209                        0  (  0%)
  ---------------------------------------------------------------------
  conv                     195                        0          (  0%)
   `- flt=>dbl                  13                        0      (  0%)
@@ -46,27 +46,27 @@ Warning : verrou need to be compiled with --enable-verrou-profiling-exact to use
   `- Precision
       `- Vectorization          Total             Instrumented
  ---------------------------------------------------------------------
- add                    32013                    26000          ( 81%)
-  `- dbl                    32013                    26000      ( 81%)
+ add                    30013                    24000          ( 80%)
+  `- dbl                    30013                    24000      ( 80%)
       `- scal                      13                        0  (  0%)
-      `- llo                    32000                    26000  ( 81%)
+      `- llo                    30000                    24000  ( 80%)
  ---------------------------------------------------------------------
  sub                      182                        0          (  0%)
   `- dbl                      182                        0      (  0%)
       `- scal                     182                        0  (  0%)
  ---------------------------------------------------------------------
- mul                    16198                    13013          ( 80%)
-  `- dbl                    16198                    13013      ( 80%)
+ mul                    15197                    12012          ( 79%)
+  `- dbl                    15197                    12012      ( 79%)
       `- scal                     182                        0  (  0%)
-      `- llo                    16016                    13013  ( 81%)
+      `- llo                    15015                    12012  ( 80%)
  ---------------------------------------------------------------------
- div                    16000                    13000          ( 81%)
-  `- dbl                    16000                    13000      ( 81%)
-      `- llo                    16000                    13000  ( 81%)
+ div                    15000                    12000          ( 80%)
+  `- dbl                    15000                    12000      ( 80%)
+      `- llo                    15000                    12000  ( 80%)
  ---------------------------------------------------------------------
- cmp                      210                        0          (  0%)
-  `- dbl                      210                        0      (  0%)
-      `- scal                     210                        0  (  0%)
+ cmp                      209                        0          (  0%)
+  `- dbl                      209                        0      (  0%)
+      `- scal                     209                        0  (  0%)
  ---------------------------------------------------------------------
  conv                     195                        0          (  0%)
   `- flt=>dbl                  13                        0      (  0%)

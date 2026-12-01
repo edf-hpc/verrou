@@ -11,7 +11,7 @@ get_seed after set_seed(7): 7
 random seed 7                kernel=0x1.96636ca797606p+5 instrumented=20005 not_instrumented=8422 rounding=5
 random seed 7 again          kernel=0x1.96636ca797606p+5 instrumented=24006 not_instrumented=8482 rounding=5
 random seed 8                kernel=0x1.96636ca797607p+5 instrumented=28007 not_instrumented=8542 rounding=5
-deterministic section: same result twice=1, differs from outside=1
-random_det                   kernel=0x1.96636ca7975ffp+5 instrumented=44011 not_instrumented=8604 rounding=6
-prandom_update_value 0.25    kernel=0x1.96636ca7975ffp+5 instrumented=48012 not_instrumented=8664 rounding=6
-nearest                      kernel=0x1.96636ca797627p+5 instrumented=52013 not_instrumented=8724 rounding=0
+deterministic section: same result twice=1
+random_det                   kernel=0x1.96636ca7975ffp+5 instrumented=40010 not_instrumented=8603 rounding=6
+prandom_update_value 0.25    kernel=0x1.96636ca7975ffp+5 instrumented=44011 not_instrumented=8663 rounding=6
+nearest                      kernel=0x1.96636ca797627p+5 instrumented=48012 not_instrumented=8723 rounding=0

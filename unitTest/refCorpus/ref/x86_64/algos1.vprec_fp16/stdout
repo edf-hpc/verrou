@@ -12,4 +12,4 @@ thread 0 res 9 -0x1.8e4p+2
 thread 0 res 10 -0x1.878p+4
 thread 0 res 11 0x1.fc8p+1
 thread 0 res 12 0x1.0ap+1
-thread 0 res 13 -nan
+thread 0 res 13 nan

@@ -77,6 +77,14 @@ class Case:
         self.env = env or {}
         self.extra = extra or {}
 
+    def native_nan(self):
+        """The sign of the NaN results is the native one: verrou backend in nearest
+        or native mode (operations kept in the IR). Otherwise the NaN produced from
+        two NaN operands is computed by the compiled backend: its sign depends on
+        the compiler which built verrou (IEEE 754 does not specify it)."""
+        return not any(o.startswith("--backend=") for o in self.opts) \
+            and ("--rounding-mode=nearest" in self.opts or "--rounding-mode=native" in self.opts)
+
 
 def cases():
     res = []
@@ -131,7 +139,9 @@ def cases():
 PID_PREFIX = re.compile(r"^==\d+== ?")
 
 
-def digest_stdout(text):
+def digest_stdout(text, native_nan=True):
+    if not native_nan:
+        text = re.sub(r"-nan\b", "nan", text)
     lines = text.splitlines()
     if len(lines) <= FULL_STDOUT_MAX:
         return "full %d\n" % len(lines) + "".join(l + "\n" for l in lines)
@@ -369,7 +379,7 @@ def run_case(case, valgrind):
                               case.env, tmp)
             files["cdi_gen"] = norm_paths(open(cdi).read())
             files["cdo_gen"] = norm_paths(open(cdo).read())
-            files["stdout"] = digest_stdout(out)
+            files["stdout"] = digest_stdout(out, case.native_nan())
             files["log"] = log(err)
             return files
         elif case.kind == "iomatch":
@@ -380,10 +390,10 @@ def run_case(case, valgrind):
         else:  # "run" and "log"
             out, err = run_vg(valgrind, opts, case.argv, case.env, tmp)
         if case.kind == "log":
-            files["stdout"] = digest_stdout(out)
+            files["stdout"] = digest_stdout(out, case.native_nan())
             files["log"] = log(err)
         elif case.kind != "artefacts":
-            files["stdout"] = digest_stdout(out)
+            files["stdout"] = digest_stdout(out, case.native_nan())
             files["counters"] = counters(err)
         else:
             files["counters"] = counters(err)

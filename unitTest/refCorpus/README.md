@@ -92,7 +92,11 @@ another order. Seed: `--vr-seed=42`.
 - `stdout`: complete output when it has at most 200 lines; otherwise a digest
   by group (first word of the line: number of lines and SHA-256), which
   points to the faulty operation (`dadd`, `avx_fmadd`...). The complete outputs
-  can be regenerated with the reference verrou-Valgrind.
+  can be regenerated with the reference verrou-Valgrind. The sign of the NaN
+  (`-nan`) is kept only with the verrou backend in `nearest` or `native` mode
+  (operations kept in the IR, native NaN). Otherwise the NaN computed from two
+  NaN operands by the compiled backend depends on the compiler which built
+  verrou (operand order), and `-nan` is replaced by `nan`.
 - `counters`: operation counters table of the log, without pid or path.
 - `log` (client requests, NaN/Inf, denormals): verrou log after the header,
   i.e. errors with their backtrace (without address), messages, counters

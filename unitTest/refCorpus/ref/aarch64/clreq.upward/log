@@ -3,34 +3,34 @@ Backend verrou simulating UPWARD rounding mode
 New seed : 7
 New seed : 7
 New seed : 8
-Entering deterministic section <pid-dependent>: det_kernel (clreq.c:35)
-Leaving deterministic section: det_kernel (clreq.c:37)
-Entering deterministic section <pid-dependent>: det_kernel (clreq.c:35)
-Leaving deterministic section: det_kernel (clreq.c:37)
+Entering deterministic section <pid-dependent>: det_kernel (clreq.c:36)
+Leaving deterministic section: det_kernel (clreq.c:38)
+Entering deterministic section <pid-dependent>: det_kernel (clreq.c:36)
+Leaving deterministic section: det_kernel (clreq.c:38)
  ---------------------------------------------------------------------
  Operation                            Instruction count
   `- Precision
       `- Vectorization          Total             Instrumented
  ---------------------------------------------------------------------
- add                    32000                    28000          ( 87%)
-  `- dbl                    32000                    28000      ( 87%)
-      `- scal                   32000                    28000  ( 87%)
+ add                    30000                    26000          ( 87%)
+  `- dbl                    30000                    26000      ( 87%)
+      `- scal                   30000                    26000  ( 87%)
  ---------------------------------------------------------------------
  sub                      169                      143          ( 85%)
   `- flt                      169                      143      ( 85%)
       `- scal                     169                      143  ( 85%)
  ---------------------------------------------------------------------
- mul                    16016                    14014          ( 87%)
-  `- dbl                    16016                    14014      ( 87%)
-      `- scal                   16016                    14014  ( 87%)
+ mul                    15015                    13013          ( 87%)
+  `- dbl                    15015                    13013      ( 87%)
+      `- scal                   15015                    13013  ( 87%)
  ---------------------------------------------------------------------
- div                    16000                    14000          ( 87%)
-  `- dbl                    16000                    14000      ( 87%)
-      `- scal                   16000                    14000  ( 87%)
+ div                    15000                    13000          ( 87%)
+  `- dbl                    15000                    13000      ( 87%)
+      `- scal                   15000                    13000  ( 87%)
  ---------------------------------------------------------------------
- cmp                        2                        0          (  0%)
-  `- dbl                        2                        0      (  0%)
-      `- scal                       2                        0  (  0%)
+ cmp                        1                        0          (  0%)
+  `- dbl                        1                        0      (  0%)
+      `- scal                       1                        0  (  0%)
  ---------------------------------------------------------------------
 Warning : verrou need to be compiled with --enable-verrou-profiling-exact to use the client request VERROU_PRINT_PROFILING_EXACT;
 
@@ -39,24 +39,24 @@ Warning : verrou need to be compiled with --enable-verrou-profiling-exact to use
   `- Precision
       `- Vectorization          Total             Instrumented
  ---------------------------------------------------------------------
- add                    32000                    28000          ( 87%)
-  `- dbl                    32000                    28000      ( 87%)
-      `- scal                   32000                    28000  ( 87%)
+ add                    30000                    26000          ( 87%)
+  `- dbl                    30000                    26000      ( 87%)
+      `- scal                   30000                    26000  ( 87%)
  ---------------------------------------------------------------------
  sub                      169                      143          ( 85%)
   `- flt                      169                      143      ( 85%)
       `- scal                     169                      143  ( 85%)
  ---------------------------------------------------------------------
- mul                    16016                    14014          ( 87%)
-  `- dbl                    16016                    14014      ( 87%)
-      `- scal                   16016                    14014  ( 87%)
+ mul                    15015                    13013          ( 87%)
+  `- dbl                    15015                    13013      ( 87%)
+      `- scal                   15015                    13013  ( 87%)
  ---------------------------------------------------------------------
- div                    16000                    14000          ( 87%)
-  `- dbl                    16000                    14000      ( 87%)
-      `- scal                   16000                    14000  ( 87%)
+ div                    15000                    13000          ( 87%)
+  `- dbl                    15000                    13000      ( 87%)
+      `- scal                   15000                    13000  ( 87%)
  ---------------------------------------------------------------------
- cmp                        2                        0          (  0%)
-  `- dbl                        2                        0      (  0%)
-      `- scal                       2                        0  (  0%)
+ cmp                        1                        0          (  0%)
+  `- dbl                        1                        0      (  0%)
+      `- scal                       1                        0  (  0%)
  ---------------------------------------------------------------------
 ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

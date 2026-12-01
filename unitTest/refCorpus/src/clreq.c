@@ -29,7 +29,8 @@ static double kernel(void)
 /* Deterministic section: the seed is derived from the call site of the
  * request and from the pid (vr_deterministic_section_hash), so the result
  * differs between runs but is the same each time the section is entered in
- * a run: the reference records this property, not the value. */
+ * a run: the reference records this property, not the value (nor whether it
+ * differs from the result outside the section: they may be equal by chance). */
 static double det_kernel(void)
 {
     VERROU_START_DETERMINISTIC(0);
@@ -73,8 +74,8 @@ int main(void)
     VERROU_SET_SEED(8);
     step("random seed 8");
     /* deterministic sections */
-    double d1 = det_kernel(), d2 = det_kernel(), d3 = kernel();
-    printf("deterministic section: same result twice=%d, differs from outside=%d\n", d1 == d2, d1 != d3);
+    double d1 = det_kernel(), d2 = det_kernel();
+    printf("deterministic section: same result twice=%d\n", d1 == d2);
     VERROU_SET_ROUNDING_MODE("RANDOM_DET");
     step("random_det");
     /* prandom */
