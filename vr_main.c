@@ -2138,8 +2138,10 @@ static void vr_IOmatch_checkmatch_in_syscall(const HChar* buf, SizeT size){
 static void vr_IOmatch_checkmatch_in_iovec(const struct vki_iovec* iov, Int iovcnt, SizeT written){
    for(Int i=0; i<iovcnt && written>0; i++){
       SizeT size= iov[i].iov_len < written ? iov[i].iov_len : written;
-      vr_IOmatch_checkmatch_in_syscall((const HChar*)iov[i].iov_base, size);
-      written-=size;
+      if(size>0){//empty buffers of the iovec skipped
+         vr_IOmatch_checkmatch_in_syscall((const HChar*)iov[i].iov_base, size);
+         written-=size;
+      }
    }
 }
 
