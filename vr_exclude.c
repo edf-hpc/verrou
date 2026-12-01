@@ -41,35 +41,76 @@
 #define UNAMED_FUNCTION_VERROU "unamed_function_verrou"
 #define UNAMED_OBJECT_VERROU "unamed_object_verrou"
 
-static Vr_Exclude* vr_addExclude (Vr_Exclude* list, const HChar * fnname, const HChar * objname, Bool used, Bool counted) {
+static Bool vr_isPattern (const HChar* str) {
+  return VG_(strchr)(str, '*') != NULL || VG_(strchr)(str, '?') != NULL;
+}
+
+static UInt vr_excludeHash (const HChar* fnname, const HChar* objname) {
+  UInt h = 2166136261u; // FNV-1a on fnname, tab, objname
+  const HChar* s;
+  for (s = fnname; *s != 0; s++) h = (h ^ (UChar)*s) * 16777619u;
+  h = (h ^ (UChar)'\t') * 16777619u;
+  for (s = objname; *s != 0; s++) h = (h ^ (UChar)*s) * 16777619u;
+  return h % VR_EXCLUDE_HASH_SIZE;
+}
+
+void vr_initExcludeSet (Vr_ExcludeSet* set) {
+  VG_(memset)(set, 0, sizeof(Vr_ExcludeSet));
+}
+
+static void vr_addExclude (Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname, Bool used, Bool counted) {
   Vr_Exclude * cell = VG_(malloc)("vr.addExclude.1", sizeof(Vr_Exclude));
   cell->fnname  = VG_(strdup)("vr.addExclude.2", fnname);
   cell->objname = VG_(strdup)("vr.addExclude.3", objname);
   cell->used    = used;
   cell->counted = counted;
-  cell->next    = list;
-  return cell;
+  cell->pattern = vr_isPattern(fnname) || vr_isPattern(objname);
+  cell->next    = set->all;
+  set->all      = cell;
+  if (cell->pattern) {
+    cell->nextFind = set->patterns;
+    set->patterns  = cell;
+  } else {
+    UInt h = vr_excludeHash(fnname, objname);
+    cell->nextFind = set->exact[h];
+    set->exact[h]  = cell;
+  }
 }
 
+// rule whose fnname and objname are exactly the given strings (no wildcard
+// interpretation): generated list, duplicates of the automatic rules
 static Vr_Exclude *
-vr_findExclude (Vr_Exclude* list, const HChar * fnname, const HChar * objname) {
-  Vr_Exclude * exclude;
-  for (exclude = list ; exclude != NULL ; exclude = exclude->next) {
-    if (exclude->fnname[0] != '*'
-	&& VG_(strcmp)(exclude->fnname, fnname) != 0)
-      continue;
-
-    if (exclude->objname[0] != '*'
-	&& VG_(strcmp)(exclude->objname, objname) != 0)
-      continue;
-
-    return exclude;
+vr_findExcludeExact (const Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname) {
+  Vr_Exclude * exclude = vr_isPattern(fnname) || vr_isPattern(objname) ?
+    set->patterns : set->exact[vr_excludeHash(fnname, objname)];
+  for ( ; exclude != NULL ; exclude = exclude->nextFind) {
+    if (VG_(strcmp)(exclude->fnname, fnname) == 0
+        && VG_(strcmp)(exclude->objname, objname) == 0)
+      return exclude;
   }
-
   return NULL;
 }
 
-void vr_freeExcludeList (Vr_Exclude* list) {
+// rule matching the symbol: the exact rules first, then the patterns (* matches
+// any sequence of characters, ? any character), the last added first
+static Vr_Exclude *
+vr_findExclude (const Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname) {
+  Vr_Exclude * exclude = set->exact[vr_excludeHash(fnname, objname)];
+  for ( ; exclude != NULL ; exclude = exclude->nextFind) {
+    if (VG_(strcmp)(exclude->fnname, fnname) == 0
+        && VG_(strcmp)(exclude->objname, objname) == 0)
+      return exclude;
+  }
+  for (exclude = set->patterns ; exclude != NULL ; exclude = exclude->nextFind) {
+    if (VG_(string_match)(exclude->fnname, fnname)
+        && VG_(string_match)(exclude->objname, objname))
+      return exclude;
+  }
+  return NULL;
+}
+
+void vr_freeExcludeSet (Vr_ExcludeSet* set) {
+  Vr_Exclude* list = set->all;
   while (list != NULL) {
     if(!list->used && (VG_(clo_verbosity) >0)){
         VG_(umsg)("Warning exclude unused: %s\t%s\n", list->fnname,  list->objname );
@@ -80,10 +121,11 @@ void vr_freeExcludeList (Vr_Exclude* list) {
     VG_(free)(list);
     list = next;
   }
+  vr_initExcludeSet(set);
 }
 
 void
-vr_dumpExcludeList (Vr_Exclude* list, const HChar* fname) {
+vr_dumpExcludeSet (const Vr_ExcludeSet* set, const HChar* fname) {
   Int fd = VG_(fd_open)(fname,
 			VKI_O_CREAT|VKI_O_TRUNC|VKI_O_WRONLY,
 			VKI_S_IRUSR|VKI_S_IWUSR|VKI_S_IRGRP|VKI_S_IWGRP);
@@ -96,19 +138,20 @@ vr_dumpExcludeList (Vr_Exclude* list, const HChar* fname) {
   }
 
   Vr_Exclude * exclude;
-  for (exclude = list ; exclude != NULL ; exclude = exclude->next) {
+  for (exclude = set->all ; exclude != NULL ; exclude = exclude->next) {
     VG_(write)(fd, exclude->fnname, VG_(strlen)(exclude->fnname));
     VG_(write)(fd, "\t", 1);
     VG_(write)(fd, exclude->objname, VG_(strlen)(exclude->objname));
     VG_(write)(fd, "\n", 1);
   }
+
   VG_(close)(fd);
   if(VG_(clo_verbosity) >0){
      VG_(umsg)("OK.\n");
   }
 }
 
-Vr_Exclude * vr_loadExcludeList (Vr_Exclude * list, const HChar * fname) {
+void vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar * fname) {
   if (VG_(clo_verbosity) >0){
      VG_(umsg)("Loading exclusions list from `%s'... ", fname);
   }
@@ -143,12 +186,12 @@ Vr_Exclude * vr_loadExcludeList (Vr_Exclude * list, const HChar * fname) {
 	 c<line+LINE_SIZEMAX && *c != 0 && (*c == '\t' || *c == ' ');
 	 ++c) {}
 
-    list = vr_addExclude (list,
-			  line, /*fnname=*/
-			  c,/*objname*/
-			  False,/*used*/
-			  True /*counted*/
-			  );
+    vr_addExclude (set,
+		   line, /*fnname=*/
+		   c,/*objname*/
+		   False,/*used*/
+		   True /*counted*/
+		   );
   }
 
   VG_(free)(line);
@@ -156,11 +199,10 @@ Vr_Exclude * vr_loadExcludeList (Vr_Exclude * list, const HChar * fname) {
   if (VG_(clo_verbosity) >0){
      VG_(umsg)("OK.\n");
   }
-  return list;
 }
 
 
-Vr_Exclude * vr_addObjectIfMatchPattern(Vr_Exclude * list, const HChar* objName){
+void vr_addObjectIfMatchPattern(Vr_ExcludeSet* set, const HChar* objName){
   static const HChar libmPattern1[]="*libm.so*";
   static const HChar libmPattern2[]="*libm-*.so*";
   static const HChar libumathPattern[]="*umath.cpython*.so*";
@@ -178,31 +220,32 @@ Vr_Exclude * vr_addObjectIfMatchPattern(Vr_Exclude * list, const HChar* objName)
   const HChar star[]="*";
   for(int i=0; i< LIB_NB_PATTERN; i++){
     if( VG_(string_match)(libPattern[i],objName)){
+       if(vr_findExcludeExact(set, star, objName)!=NULL){
+          return; // object opened again
+       }
        if(VG_(clo_verbosity) >0){
           VG_(umsg)("EXCLUDE DETECTED: %s\n",objName);
        }
-       return vr_addExclude (list, star, objName,False,False);
+       vr_addExclude (set, star, objName,False,False);
+       return;
     }
   }
-  return list;
 }
 
-Vr_Exclude * vr_addPythonSymbols(Vr_Exclude * list){
-   Vr_Exclude * res=list;
+void vr_addPythonSymbols(Vr_ExcludeSet* set){
    const HChar star[]="*";
    //With True False : the symbol are silently excluded
-   res=vr_addExclude (res, "_Py_dg_dtoa", star, True, False);
-   res=vr_addExclude (res, "_Py_dg_dtoa.cold", star, True, False);
-   res=vr_addExclude (res, "_Py_dg_strtod", star, True, False);
-   res=vr_addExclude (res, "_Py_HashDouble", star, True, False);
-   res=vr_addExclude (res, "PyLong_FromDouble", star, True, False);
-   res=vr_addExclude (res, "PyLong_FromString", star, True, False);
-   res=vr_addExclude (res, "PyByteArray_Resize", star, True, False);
-   res=vr_addExclude (res, "_PyTime_AsSecondsDouble",star,True,False);
-   res=vr_addExclude (res, "PyTime_AsSecondsDouble", star, True,False);
-   res=vr_addExclude (res, "_Py_hashtable_set",star,True,False);
-   res=vr_addExclude (res, "hashtable_rehash.lto_priv.0",star,True,False);
-   return res;
+   vr_addExclude (set, "_Py_dg_dtoa", star, True, False);
+   vr_addExclude (set, "_Py_dg_dtoa.cold", star, True, False);
+   vr_addExclude (set, "_Py_dg_strtod", star, True, False);
+   vr_addExclude (set, "_Py_HashDouble", star, True, False);
+   vr_addExclude (set, "PyLong_FromDouble", star, True, False);
+   vr_addExclude (set, "PyLong_FromString", star, True, False);
+   vr_addExclude (set, "PyByteArray_Resize", star, True, False);
+   vr_addExclude (set, "_PyTime_AsSecondsDouble",star,True,False);
+   vr_addExclude (set, "PyTime_AsSecondsDouble", star, True,False);
+   vr_addExclude (set, "_Py_hashtable_set",star,True,False);
+   vr_addExclude (set, "hashtable_rehash.lto_priv.0",star,True,False);
 }
 
 
@@ -210,7 +253,7 @@ Vr_Exclude * vr_addPythonSymbols(Vr_Exclude * list){
 Bool vr_excludeIRSB (const HChar** fnnamePtr, const HChar **objnamePtr, Bool* counted) {
 
   // Never exclude functions / objects unless they are explicitly listed
-  Vr_Exclude *exclude = vr_findExclude (vr.exclude, *fnnamePtr, *objnamePtr);
+  Vr_Exclude *exclude = vr_findExclude (&vr.exclude, *fnnamePtr, *objnamePtr);
   if (exclude == NULL) {
     if(counted !=NULL){
       *counted=True;
@@ -237,10 +280,10 @@ void
 vr_excludeIRSB_generate (const HChar** fnnamePtr, const HChar **objnamePtr) {
 
   // Never exclude functions / objects unless they are explicitly listed
-  Vr_Exclude *exclude = vr_findExclude (vr.gen_exclude, *fnnamePtr, *objnamePtr);
+  Vr_Exclude *exclude = vr_findExcludeExact (&vr.gen_exclude, *fnnamePtr, *objnamePtr);
   if(exclude==NULL){
-    vr.gen_exclude = vr_addExclude (vr.gen_exclude, *fnnamePtr, *objnamePtr,
-				    True , True/* Normally not used */);
+    vr_addExclude (&vr.gen_exclude, *fnnamePtr, *objnamePtr,
+		   True , True/* Normally not used */);
   }
 }
 

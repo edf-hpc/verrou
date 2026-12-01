@@ -157,8 +157,8 @@ typedef struct {
   Bool genExcludeBool;
   HChar * excludeFile;
   //  HChar * genAbove;
-  Vr_Exclude * exclude;
-  Vr_Exclude * gen_exclude;
+  Vr_ExcludeSet exclude;
+  Vr_ExcludeSet gen_exclude;
   Bool excludeDetect;
   Bool loadInterLibm;
   Bool excludePython;

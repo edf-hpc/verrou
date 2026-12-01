@@ -6,6 +6,7 @@ This version is based on Valgrind-3.28.0.
 	- Added the verrou command, equivalent to valgrind --tool=verrou (verrou options and valgrind core options): scripts using it stay independent of the instrumentation engine. The documentation and the examples use it.
 	- NaN/Inf detection (--check-nan/--check-inf) is now available with all backends (vprec, mcaquad, checkdenorm).
 	- Added the rounding mode random_instr: the direction (upward or downward) of an instruction is drawn during the instrumentation and does not depend on the instrumentation status of the other instructions (with --libm=instrumented: one direction for each function and type).
+	- The exclusion files (--exclude) accept the wildcards * (any sequence of characters) and ? (any character) in the function and object names, anywhere in the name. The rules without wildcard are looked up in a hash table (faster with the long lists of the delta-debugging).
 	- Added verrou_dd_metamodel to build from the cache of any verrou_dd_* an anonymized metamodel of the code (failure probability of the ddmin, interactions, graded and alternative clauses, residual failures, computation time), with optional new samples (--ratio=) and merge of several caches of the same search space.
 
 ### Changed
@@ -25,6 +26,7 @@ This version is based on Valgrind-3.28.0.
 	- Without FMA (--enable-verrou-fma=no), the sign of the rounding error of the multiplication and division is now also correct for large values (Dekker split overflow) and for the float division.
 	- With --unfused=yes, the FMA are no longer perturbed when the instrumentation is stopped with the soft instrumentation (without --float=yes).
 	- New format of the cmd.last file of the delta-debugging caches: a Cwd: line replaces the PWD variable and the arguments of the Cmd: line are quoted for the shell.
+	- In an exclusion file, a name beginning with * (*foo) no longer matches every name, but only the names ending with foo.
 	- post_verrou_dd no longer loops forever when the delta-debugging was run without any VERROU_* variable in the environment.
 
 ---
