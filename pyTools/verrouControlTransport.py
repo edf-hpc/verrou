@@ -113,7 +113,7 @@ class VgdbTransport(Transport):
         return self._run_vgdb(["--pid=" + str(pid), "v.kill"])
 
 
-VGDB_SENDING = re.compile(r"^sending command (.*) to pid \d+$")
+VGDB_SENDING = re.compile(r"sending command (.*) to pid \d+$")
 
 
 def split_vgdb_output(lines, commands):
@@ -123,10 +123,15 @@ def split_vgdb_output(lines, commands):
     vgdb prints "sending command <cmd> to pid <pid>" on stderr before each
     command, and waits for the end of the reply (printed on stdout, flushed)
     before the next command : in a single pipe, these lines are the
-    separators of the replies."""
+    separators of the replies. A reply which does not end with a new line
+    is followed by the separator on the same line: the separator of the next
+    expected command is also searched at the end of a line."""
     replies = []
     for line in lines:
-        if VGDB_SENDING.match(line):
+        m = VGDB_SENDING.search(line)
+        if m and len(replies) < len(commands) and m.group(1) == commands[len(replies)]:
+            if m.start() > 0 and replies:
+                replies[-1].append(line[:m.start()])
             replies.append([])
         elif replies:
             replies[-1].append(line)

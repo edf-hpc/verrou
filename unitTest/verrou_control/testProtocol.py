@@ -52,6 +52,14 @@ check("split_vgdb_output", transport.split_vgdb_output(output, commands),
       [["instrumentation status:", "\tsoft: ON", "\thard: ON"], [],
        ["Thread tid: 1", "\t0x40011D9: main (infiniteLoop.cxx:21)", ""]])
 
+# reply without end of line: the separator of the next command is on the same line
+commands = ["rounding UPWARD", "display_counter"]
+output = ["sending command rounding UPWARD to pid 1234",
+          "==1234== New rounding mode: UPWARDsending command display_counter to pid 1234",
+          "==1234== counters"]
+check("split_vgdb_output, reply without end of line", transport.split_vgdb_output(output, commands),
+      [["==1234== New rounding mode: UPWARD"], ["==1234== counters"]])
+
 try:
     transport.split_vgdb_output(["vgdb error: no FIFO found"], commands)
     check("vgdb error rejected", False, True)
