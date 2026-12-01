@@ -81,8 +81,11 @@ def main():
     ap.add_argument('-i', '--instr-status', action=Ordered, nargs=0)
     ap.add_argument('-c', '--display-counter', action=Ordered, nargs=0)
     ap.add_argument('-z', '--display-and-reset-counter', action=Ordered, nargs=0)
+    # ftz, daz and dazftz: only with --rounding-mode= (checkdenorm backend
+    # selected at the start), refused by verrou at runtime
     ap.add_argument('--rounding', action=Ordered,
-                    choices=rounding_tool.roundingDetTabWithoutFloatPrefix + rounding_tool.roundingNonDetTabWithoutFloatPrefix)
+                    choices=[r for r in rounding_tool.roundingDetTabWithoutFloatPrefix + rounding_tool.roundingNonDetTabWithoutFloatPrefix
+                             if r not in ("ftz", "daz", "dazftz")])
     ap.add_argument('--vgdb-prefix', default='')
     args = ap.parse_args()
     ordered = getattr(args, "ordered", None) or []

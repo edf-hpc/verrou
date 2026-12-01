@@ -178,7 +178,7 @@ static bool verrou_rounding_name_equal(char const*const roundingStr, const char*
 
 // roundingStr : display name (UPWARD) or --rounding-mode= name (upward), the
 // case ignored. The --rounding-mode= names which differ from the display names
-// are listed below.
+// are listed below (not the deprecated average* names).
 enum vr_RoundingMode verrou_rounding_mode_enum(char const*const roundingStr){
   for(int i=0 ; i< (int)VR_ENUM_SIZE; i++){
     if(verrou_rounding_name_equal(roundingStr, verrou_rounding_mode_name((enum vr_RoundingMode)i))){
@@ -187,10 +187,6 @@ enum vr_RoundingMode verrou_rounding_mode_enum(char const*const roundingStr){
   }
   static const struct { const char* name; enum vr_RoundingMode mode; } aliases[]={
     {"DAZFTZ", VR_DAZFTZ},
-    {"AVERAGE", VR_NEARNESS},
-    {"AVERAGE_DET", VR_NEARNESS_DET},
-    {"AVERAGE_COMDET", VR_NEARNESS_COMDET},
-    {"AVERAGE_SCOMDET", VR_NEARNESS_SCOMDET},
   };
   for(unsigned i=0 ; i< sizeof(aliases)/sizeof(aliases[0]); i++){
     if(verrou_rounding_name_equal(roundingStr, aliases[i].name)){

@@ -128,7 +128,7 @@
 	  </varlistentry>
 
 	  <varlistentry>
-	    <term><option><![CDATA[--rounding=<nearest|upward|downward|toward_zero|away_zero|farthest|float|ftz|daz|dazftz|native|random|random_det|random_comdet|nearness|nearness_det|nearness_comdet|prandom|prandom_det|prandom_comdet|random_scomdet|nearness_scomdet|random_instr|sr_monotonic|sr_smonotonic>]]></option></term>
+	    <term><option><![CDATA[--rounding=<nearest|upward|downward|toward_zero|away_zero|farthest|float|native|random|random_det|random_comdet|nearness|nearness_det|nearness_comdet|prandom|prandom_det|prandom_comdet|random_scomdet|nearness_scomdet|random_instr|sr_monotonic|sr_smonotonic>]]></option></term>
 	    <listitem>
 	      <para>Switch the rounding mode.</para>
 	    </listitem>
@@ -1256,7 +1256,9 @@ det2
           <listitem><para>Set the rounding mode to <computeroutput>ROUNDINGMODE</computeroutput>, a string with one of the values accepted by
 	      <option>--rounding-mode</option>, in lower or upper case (for example <computeroutput>"upward"</computeroutput> or
 	      <computeroutput>"UPWARD"</computeroutput>; the deprecated <computeroutput>average</computeroutput> names are not accepted).
-	      An invalid value prints a message and keeps the current rounding mode.
+	      An invalid value prints a message and keeps the current rounding mode. The modes <computeroutput>ftz</computeroutput>,
+	      <computeroutput>daz</computeroutput> and <computeroutput>dazftz</computeroutput> are refused the same way: they are only
+	      available with <option>--rounding-mode</option> (checkdenorm backend selected at the start).
 	      Changing the rounding mode implies a flush of the instrumentation cache.</para></listitem>
 	</varlistentry>
 
