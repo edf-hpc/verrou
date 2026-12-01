@@ -1,0 +1,9 @@
+full 8
+out_div        0x1.5555555555554p-1024
+out_mul        0x1p-1023
+out_sub        0x1p-1023
+in_add         0x1p-1023
+in_mul_normal  0x1.7e43c8800759cp-28
+fout_div       0x1.555558p-128
+neon_out       0x1.7p-1021
+phase          0x1.2aa4f4a405bd7p-21

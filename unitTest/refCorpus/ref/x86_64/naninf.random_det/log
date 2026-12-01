@@ -1,78 +1,78 @@
 First seed : 42
 Backend verrou simulating RANDOM_DET rounding mode
 NaN:
-   at nan_div (naninf.c:15)
-   by main_naninf (naninf.c:57)
+   at nan_div (naninf.c:22)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at nan_sub (naninf.c:16)
-   by main_naninf (naninf.c:57)
+   at nan_sub (naninf.c:23)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at nan_sub (naninf.c:16)
-   by main_naninf (naninf.c:57)
+   at nan_sub (naninf.c:23)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at nan_mul (naninf.c:17)
-   by main_naninf (naninf.c:57)
+   at nan_mul (naninf.c:24)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at nan_mul (naninf.c:17)
-   by main_naninf (naninf.c:57)
+   at nan_mul (naninf.c:24)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at nan_sqrt (naninf.c:18)
+   at nan_sqrt (naninf.c:25)
    by ???
-   by main_naninf (naninf.c:57)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at nan_propagate (naninf.c:19)
-   by main_naninf (naninf.c:57)
+   at nan_propagate (naninf.c:26)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at inf_div (naninf.c:20)
-   by main_naninf (naninf.c:57)
+   at inf_div (naninf.c:27)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at inf_overflow_mul (naninf.c:21)
-   by main_naninf (naninf.c:57)
+   at inf_overflow_mul (naninf.c:28)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at sse_nan (naninf.c:28)
-   by main_naninf (naninf.c:57)
+   at sse_nan (naninf.c:36)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at avx_inf (naninf.c:34)
-   by main_naninf (naninf.c:57)
+   at avx_inf (naninf.c:42)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at avx_fma_nan (naninf.c:40)
-   by main_naninf (naninf.c:57)
+   at avx_fma_nan (naninf.c:48)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at avx_fma_nan (naninf.c:40)
-   by main_naninf (naninf.c:57)
+   at avx_fma_nan (naninf.c:48)
+   by main_naninf (naninf.c:84)
    by main (corpus_main.c:28)
 
 NaN:
-   at main_naninf (naninf.c:58)
+   at main_naninf (naninf.c:85)
    by ???
    by main (corpus_main.c:28)
 
 +/-Inf:
-   at main_naninf (naninf.c:59)
+   at main_naninf (naninf.c:86)
    by ???
    by main (corpus_main.c:28)
 

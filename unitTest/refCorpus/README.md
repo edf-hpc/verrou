@@ -40,7 +40,9 @@ of the system:
 After a change of `src/`: `make bins`, `make gen` with the reference
 verrou-Valgrind, and commit `bin/<arch>/` and `ref/<arch>/` together. `check`
 refuses a binary different from the one of `ref/<arch>/META`, and skips an
-architecture without binary (only `x86_64` for now: `ops.c` uses AVX2).
+architecture without binary. Binaries: `x86_64` (packed operations with SSE,
+AVX2 and FMA) and `aarch64` (NEON); the aarch64 binary and references are
+generated on an aarch64 machine (or a qemu-system-aarch64 virtual machine).
 
 The libm being in the binary, it is instrumented like the code of the
 program: the automatic exclusion of the libm (`--libm=auto_exclude` detects
@@ -55,10 +57,10 @@ to the corpus.
 
 | Program | What it exercises |
 |---|---|
-| `src/ops.c` | All the instrumented operations: add, sub, mul, div, sqrt, FMA, conversions; float and double scalars, SSE (2 doubles, 4 floats) and AVX (4 doubles, 8 floats) packed. Special values (±0, denormals, `DBL_MAX`, infinities, exact cases) and fixed pseudo-random values, including cancellations. 18,816 results |
+| `src/ops.c` | All the instrumented operations: add, sub, mul, div, sqrt, FMA, conversions; float and double scalars, packed: SSE (2 doubles, 4 floats) and AVX (4 doubles, 8 floats) on x86_64, NEON (2 doubles, 4 floats) on aarch64. Special values (±0, denormals, `DBL_MAX`, infinities, exact cases) and fixed pseudo-random values, including cancellations. 18,816 results on x86_64 |
 | `src/algos.c` | Common algorithms: naive and compensated sums, vectorized dot product, axpy, Horner, Muller recurrence, Newton, Gauss on a Hilbert matrix, 2D stencil, libm calls. 1 or 4 threads |
 | `src/clreq.c` | Client requests of `verrou.h`: hard and soft start/stop, rounding mode set by the program, seed, deterministic sections, prandom, instrumentation queries, counters and messages in the log |
-| `src/naninf.c` | NaN and Inf produced by scalar, SSE, AVX and FMA operations, one function per case |
+| `src/naninf.c` | NaN and Inf produced by scalar, packed (SSE and AVX, or NEON) and FMA operations, one function per case |
 | `src/denorm.c` | Denormals produced or read by scalar and packed operations; denormal counters printed and reset by client requests |
 
 Each result is printed exactly (`%a`).
@@ -114,7 +116,7 @@ another order. Seed: `--vr-seed=42`.
 ## Not covered yet
 
 Instrumented libm (`--libm=instrumented`) and automatic exclusion of the
-libm (static binary), `aarch64` (no binary), `back_cover` traces, other tools
+libm (static binary), `back_cover` traces, other tools
 (`verrou_dd_sym`, `_task`, `_stdout`, `_back`, `post_verrou_dd`,
 `verrou_plot_stat`), `verrou_control`, `--check-cancellation`,
 `--check-max-float`, `mcaquad` backend, client requests `VERROU_DUMP_COVER`,

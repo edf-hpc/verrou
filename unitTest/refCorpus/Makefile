@@ -27,7 +27,8 @@ MUSLCC ?= musl-gcc
 TOP := $(abspath ../../..)
 REPRO = -g -ffile-prefix-map=$(TOP)=.
 VERROU_INC = -I../.. -I../../../include
-AVX = -mavx2 -mfma
+# packed operations: AVX2 and FMA on x86_64, NEON (always available) on aarch64
+AVX = $(if $(filter x86_64,$(ARCH)),-mavx2 -mfma)
 
 CFLAGS_ops = -O1 $(AVX) -ffp-contract=off
 CFLAGS_algos = -O2 $(AVX)

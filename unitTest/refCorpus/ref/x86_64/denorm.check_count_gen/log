@@ -1,46 +1,46 @@
 First seed : 42
 Denorm Output:  (div dbl)
-   at main_denorm (denorm.c:40)
+   at main_denorm (denorm.c:59)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (mul dbl)
-   at main_denorm (denorm.c:41)
+   at main_denorm (denorm.c:60)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (sub dbl)
-   at main_denorm (denorm.c:42)
+   at main_denorm (denorm.c:61)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 2)
-   at main_denorm (denorm.c:43)
+   at main_denorm (denorm.c:62)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (add dbl)
-   at main_denorm (denorm.c:43)
+   at main_denorm (denorm.c:62)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (mul dbl 1)
-   at main_denorm (denorm.c:44)
+   at main_denorm (denorm.c:63)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (div flt)
-   at main_denorm (denorm.c:45)
+   at main_denorm (denorm.c:64)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (mul dbl)
-   at main_denorm (denorm.c:46)
+   at main_denorm (denorm.c:65)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 1)
-   at main_denorm (denorm.c:46)
+   at main_denorm (denorm.c:65)
    by ???
    by main (corpus_main.c:28)
 
@@ -58,63 +58,63 @@ op-type                Total        denorm. Input       denorm. Output
   `-dbl                    1              0(  0%)              1(100%)
  ---------------------------------------------------------------------
 Denorm Output:  (div dbl)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (mul dbl)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 2)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by main (corpus_main.c:28)
 
 Denorm Output:  (add dbl)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by main (corpus_main.c:28)
 
 Denorm Output:  (sub dbl)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 2)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 2)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (add dbl)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 1)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by main (corpus_main.c:28)
 
 Denorm Input:  (mul dbl 1)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (div flt)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Output:  (mul dbl)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 
 Denorm Input:  (add dbl 1)
-   at main_denorm (denorm.c:34)
+   at main_denorm (denorm.c:53)
    by ???
    by main (corpus_main.c:28)
 

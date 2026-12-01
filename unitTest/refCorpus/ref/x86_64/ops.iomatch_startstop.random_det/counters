@@ -69,7 +69,7 @@ NaN:
    by 0x4011EC: main (corpus_main.c:28)
 
 +/-Inf:
-   at 0x401768: main_ops (ops.c:150)
+   at 0x401768: main_ops (ops.c:195)
    by 0x4011EC: main (corpus_main.c:28)
 
 +/-Inf:

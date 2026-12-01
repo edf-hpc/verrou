@@ -3,10 +3,17 @@
  * Each result is printed exactly (%a): the output only depends on the
  * rounding mode, it is a bitwise reference.
  *
- * Build: -O1 -mavx2 -mfma -ffp-contract=off (no implicit contraction:
- * every FMA of the corpus is explicit). */
+ * Build: -O1 -ffp-contract=off (no implicit contraction: every FMA of the
+ * corpus is explicit), with -mavx2 -mfma on x86_64. Packed operations: SSE
+ * and AVX on x86_64, NEON (128 bits) on aarch64. */
 #include <float.h>
+#if defined(__x86_64__)
 #include <immintrin.h>
+#elif defined(__aarch64__)
+#include <arm_neon.h>
+#else
+#error "unsupported architecture"
+#endif
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -66,6 +73,7 @@ static void scalar_float(int k, float a, float b, float c)
     pf("fcvti", k, (float)(i * 1000003)); /* int32 -> float, rounded */
 }
 
+#if defined(__x86_64__)
 static void packed(int k, const double *a, const double *b, const double *c)
 {
     double r[4];
@@ -122,6 +130,43 @@ static void packed(int k, const double *a, const double *b, const double *c)
     for (int l = 0; l < 8; l++)
         pf("avx_sqrtps", 8 * k + l, rf[l]);
 }
+#elif defined(__aarch64__)
+static void pd2(const char *op, int k, float64x2_t x)
+{
+    pd(op, 2 * k, vgetq_lane_f64(x, 0)), pd(op, 2 * k + 1, vgetq_lane_f64(x, 1));
+}
+static void pf4(const char *op, int k, float32x4_t x)
+{
+    float rf[4];
+    vst1q_f32(rf, x);
+    for (int l = 0; l < 4; l++)
+        pf(op, 4 * k + l, rf[l]);
+}
+
+static void packed(int k, const double *a, const double *b, const double *c)
+{
+    /* 2 doubles: lanes 0-1 and 2-3 of a, b, c */
+    for (int h = 0; h < 2; h++) {
+        int kh = 2 * k + h;
+        float64x2_t xa = vld1q_f64(a + 2 * h), xb = vld1q_f64(b + 2 * h), xc = vld1q_f64(c + 2 * h);
+        pd2("neon_addpd", kh, vaddq_f64(xa, xb));
+        pd2("neon_subpd", kh, vsubq_f64(xa, xb));
+        pd2("neon_mulpd", kh, vmulq_f64(xa, xb));
+        pd2("neon_divpd", kh, vdivq_f64(xa, xb));
+        pd2("neon_sqrtpd", kh, vsqrtq_f64(vabsq_f64(xa)));
+        pd2("neon_fmapd", kh, vfmaq_f64(xc, xa, xb));  /* c + a * b */
+        pd2("neon_fmspd", kh, vfmsq_f64(xc, xa, xb));  /* c - a * b */
+    }
+    /* 4 floats */
+    float32x4_t fa = vcombine_f32(vcvt_f32_f64(vld1q_f64(a)), vcvt_f32_f64(vld1q_f64(c)));
+    float32x4_t fb = vcombine_f32(vcvt_f32_f64(vld1q_f64(b)), vcvt_f32_f64(vld1q_f64(a + 2)));
+    pf4("neon_addps", k, vaddq_f32(fa, fb));
+    pf4("neon_divps", k, vdivq_f32(fa, fb));
+    pf4("neon_mulps", k, vmulq_f32(fa, fb));
+    pf4("neon_fmaps", k, vfmaq_f32(fa, fa, fb));  /* a + a * b */
+    pf4("neon_sqrtps", k, vsqrtq_f32(vabsq_f32(fa)));
+}
+#endif
 
 int main(void)
 {
