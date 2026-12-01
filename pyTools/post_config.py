@@ -147,6 +147,8 @@ class postConfig(gen_config.gen_config):
         if self.trace_file !=None and (self.trace_pattern!=[] or self.trace_bin):
             print("--trace_file is incompatible with trace_pattern and trace_bin option")
             self.failure()
+        if self.trace_file_exclude!=None and not self.get_trace():
+            print("Warning: --trace-file-exclude is ignored without trace (--trace-file, --trace-pattern or --trace-bin)")
 
         """Basic check : not valid file could sucessed"""
         for traceFile in [self.trace_file, self.trace_file_exclude]:

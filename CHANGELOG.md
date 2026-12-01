@@ -13,7 +13,7 @@ This version is based on Valgrind-3.28.0.
 	- Added verrou_dd_metamodel to build from the cache of any verrou_dd_* an anonymized metamodel of the code (failure probability of the ddmin, interactions, graded and alternative clauses, residual failures, computation time), with optional new samples (--ratio=) and merge of several caches of the same search space.
 
 ### Changed
-	- verrou_control: the control protocol (commands and replies, specified in pyTools/verrouControlProtocol.py) is separated from its transport (pyTools/verrouControlTransport.py: vgdb with the Valgrind engine); several commands can be given in one call (executed in the order of the command line, --kill always last, in one request: the process is stopped once).
+	- verrou_control: the control protocol (commands and replies, specified in pyTools/verrouControlProtocol.py) is separated from its transport (pyTools/verrouControlTransport.py: vgdb with the Valgrind engine); several commands can be given in one call (executed in the order of the command line, --kill always last, in one request: the process is stopped once). A process which cannot be reached is reported and the other ones are handled (return code 1).
 	- NaN/Inf detection is selected during the instrumentation: no cost anymore with --check-nan=no --check-inf=no.
 	- NaN/Inf detection is done after the backend call with all the backends: with --unfused=yes only the final result of a FMA is checked.
 	- The nearest operators are inlined in the instrumentation wrappers (about 10% faster).
@@ -33,7 +33,8 @@ This version is based on Valgrind-3.28.0.
 	- The trace files (--trace, --trace-exclude) have the format and the matching of the exclusion files: wildcards * and ? anywhere in the names (a name beginning with * no longer matches every name), comments (#) and empty lines ignored (an empty line ended the reading of the file).
 	- In an exclusion file, a name beginning with * (*foo) no longer matches every name, but only the names ending with foo.
 	- verrou.h can be included without any definition (vr_RoundingMode, Bool) from the program.
-	- VERROU_SET_ROUNDING_MODE and the monitor command rounding accept the name of the rounding mode in lower case (as --rounding-mode=) or upper case.
+	- VERROU_SET_ROUNDING_MODE and the monitor command rounding accept the name of the rounding mode in lower case (as --rounding-mode=, including dazftz and the average* aliases) or upper case. The modes ftz, daz and dazftz are refused at runtime with a message (they are only available with --rounding-mode=): switching to them aborted valgrind.
+	- An unknown verrou client request (request of a newer verrou.h) returns 0, as the requests without value: VERROU_GET_API_VERSION returns 0 under a verrou older than the request in the next versions.
 	- The environment variables of libverrouTask are prefixed by VERROU_ (VERROU_TASK_LIST, VERROU_GENERATE_TASK_LIST...); the former names are deprecated.
 	- post_verrou_dd no longer loops forever when the delta-debugging was run without any VERROU_* variable in the environment.
 

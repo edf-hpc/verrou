@@ -159,25 +159,42 @@ const char*  verrou_rounding_mode_name (enum vr_RoundingMode mode) {
 }
 
 
-// roundingStr : display name (UPWARD) or --rounding-mode= name (upward) : the
-// comparison ignores the case (ASCII, no libc in the Valgrind tool)
+// comparison ignoring the case of roundingStr (ASCII, no libc in the Valgrind
+// tool) with a name in capitals
+static bool verrou_rounding_name_equal(char const*const roundingStr, const char* name){
+  for(int j=0;  ; j++){
+    char c=roundingStr[j];
+    if(c>='a' && c<='z'){
+      c=(char)(c-'a'+'A');
+    }
+    if(c != name[j]){
+      return false;
+    }
+    if(c==0){
+      return true;
+    }
+  }
+}
+
+// roundingStr : display name (UPWARD) or --rounding-mode= name (upward), the
+// case ignored. The --rounding-mode= names which differ from the display names
+// are listed below.
 enum vr_RoundingMode verrou_rounding_mode_enum(char const*const roundingStr){
   for(int i=0 ; i< (int)VR_ENUM_SIZE; i++){
-    const char* toCmp=verrou_rounding_mode_name((enum vr_RoundingMode)i);
-    for(int j=0;  ; j++){
-      if(roundingStr[j]==0 && toCmp[j]==0){
-	return (enum vr_RoundingMode)i;
-      }
-      if(roundingStr[j]==0 || toCmp[j]==0){
-        break;
-      }
-      char c=roundingStr[j];
-      if(c>='a' && c<='z'){
-        c=(char)(c-'a'+'A');
-      }
-      if(c != toCmp[j]){
-	break;
-      }
+    if(verrou_rounding_name_equal(roundingStr, verrou_rounding_mode_name((enum vr_RoundingMode)i))){
+      return (enum vr_RoundingMode)i;
+    }
+  }
+  static const struct { const char* name; enum vr_RoundingMode mode; } aliases[]={
+    {"DAZFTZ", VR_DAZFTZ},
+    {"AVERAGE", VR_NEARNESS},
+    {"AVERAGE_DET", VR_NEARNESS_DET},
+    {"AVERAGE_COMDET", VR_NEARNESS_COMDET},
+    {"AVERAGE_SCOMDET", VR_NEARNESS_SCOMDET},
+  };
+  for(unsigned i=0 ; i< sizeof(aliases)/sizeof(aliases[0]); i++){
+    if(verrou_rounding_name_equal(roundingStr, aliases[i].name)){
+      return aliases[i].mode;
     }
   }
   return (enum vr_RoundingMode)VR_ENUM_SIZE;

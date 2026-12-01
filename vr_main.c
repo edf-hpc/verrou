@@ -2024,6 +2024,10 @@ static void vr_post_clo_init(void)
      vr_addPythonSymbols(&vr.exclude);
   }
 
+  if(!vr.genTrace && vr.excludeTrace.all!=NULL){
+     VG_(umsg)("Warning: --trace-exclude is ignored without --trace\n");
+  }
+
   if(vr.genTrace){
      if(vr.traceType==VR_BB_COVER){
         vr_traceBB_initialize(vr.outputTraceRep);

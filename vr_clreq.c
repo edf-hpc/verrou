@@ -101,6 +101,9 @@ void vr_set_rounding_mode(const char* modeStr){
       VG_(umsg)("Invalid mode %s\n", modeStr);
    }else if(mode==VR_RANDOM_INSTR && !vr_randomInstrAvailable()){
       VG_(umsg)("Rounding mode %s not available in this configuration\n", modeStr);
+   }else if(mode==VR_FTZ || mode==VR_DAZ || mode==VR_DAZFTZ){
+      // checkdenorm backend, selected at the start
+      VG_(umsg)("Rounding mode %s only available with --rounding-mode=\n", modeStr);
    }else{
       if(mode!=vr.roundingMode){
          vr.roundingMode=mode;
@@ -414,6 +417,9 @@ Bool vr_handle_client_request (ThreadId tid, UWord *args, UWord *ret) {
       && VG_USERREQ__GDB_MONITOR_COMMAND != args[0])
     return False;
 
+  // 0 for the requests without value and for the unknown ones (requests of a
+  // newer verrou.h): VERROU_GET_API_VERSION relies on it
+  *ret = 0;
   switch (args[0]) {
   case VR_USERREQ__START_INSTRUMENTATION:
      vr_set_instrument_state ("Client Request", True, True);

@@ -42,14 +42,17 @@
 /* Version of the client request API defined by this file. It is incremented
    when a request is added (the existing requests are frozen, see below).
    VERROU_GET_API_VERSION returns the version of the running verrou: 0 when
-   the program does not run under verrou, or runs under a verrou older than
-   the request (version 1). */
+   the program does not run under verrou. Under a verrou older than the
+   request (version 1), the returned value is undefined (these versions do not
+   set the value of an unknown request); from version 1, an unknown request
+   returns 0. */
 #define VERROU_API_VERSION 1
 
 /* The macros only use standard types: in a client program, this file needs
    no definition from the user (Bool is an unsigned char, a rounding mode an
    int: the value of enum vr_RoundingMode of interflop_verrou.h, which is the
-   type of the rounding mode when interflop_verrou.h is included before). */
+   type of the rounding mode when interflop_verrou.h is included, before or
+   after this file). */
 #ifndef __PUB_TOOL_BASICS_H
 #include <stdint.h>
 #endif

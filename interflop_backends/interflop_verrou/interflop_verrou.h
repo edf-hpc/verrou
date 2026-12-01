@@ -73,6 +73,13 @@ enum vr_RoundingMode {
     VR_ENUM_SIZE
   };
 
+  // verrou.h included before: its rounding mode requests return this enum
+  // (the macro is expanded where the request is used)
+#ifdef VERROU_ROUNDING_MODE_TYPE
+#undef VERROU_ROUNDING_MODE_TYPE
+#define VERROU_ROUNDING_MODE_TYPE enum vr_RoundingMode
+#endif
+
 
 
   // Hash used to draw the direction of the rounding mode random_instr

@@ -51,8 +51,9 @@ Commands (handled by vr_handle_monitor_command in vr_clreq.c):
   reset_counter
       resets the operation counters.
   rounding <MODE>
-      switches the rounding mode. MODE is the display name of the mode, in
-      capitals (NEAREST, UPWARD, RANDOM_DET...), not the --rounding-mode= name.
+      switches the rounding mode. MODE is the display name of the mode
+      (NEAREST, UPWARD, RANDOM_DET...) or its --rounding-mode= name (nearest,
+      dazftz, average...), the case is ignored.
   verbose on|off
       switches the verbose messages.
 

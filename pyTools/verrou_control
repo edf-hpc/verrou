@@ -115,9 +115,17 @@ def main():
     request = [cmd for _, _, cmds in groups for cmd in cmds]
     with_header = len(groups) + (1 if args.kill else 0) > 1
 
+    status = 0
     for pid in sorted(set(selected)):
         print('PID '+str(pid)+": "+ str(processes[pid]["cmdline"]))
-        replies = transport.send(pid, request) if request else []
+        try:
+            replies = transport.send(pid, request) if request else []
+        except RuntimeError as e:
+            # process ended or not reachable : the other processes are handled
+            print("  error: " + str(e).strip(), file=sys.stderr)
+            status = 1
+            print()
+            continue
         k = 0
         for index, (dest, value, cmds) in enumerate(groups):
             result = [line for reply in replies[k:k + len(cmds)] for line in reply]
@@ -135,7 +143,7 @@ def main():
             print('  OK.')
         print()
 
-    return 0
+    return status
 
 
 if __name__ == '__main__':
