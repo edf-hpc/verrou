@@ -46,7 +46,10 @@
 	<para  id="verrou_control.description">By default, verrou_control acts on all programs run by the
 	current user under verrou.  It is possible to limit the actions to
 	specified verrou runs by providing a list of pids or program names as
-	argument. verrou_control is highly inspirated from callgrind_control (you may see similarities in documentation and working principle).</para>
+	argument. verrou_control is highly inspirated from callgrind_control (you may see similarities in documentation and working principle).
+	Several options can be given in one call: they are executed in the order of the command line, in one request
+	(the program is stopped once), <option>--kill</option> always last. When a program cannot be reached (ended, or
+	its gdbserver busy), an error is printed, the other programs are handled and the return code is 1.</para>
       </simplesect>
       <simplesect>
 	<title>Options</title>
@@ -843,6 +846,8 @@ det2
             <listitem><para>Symbols listed
                 in <computeroutput>FILE</computeroutput> will be
                 left <link linkend="vr-manual.feat.exclude">uninstrumented</link>.
+                Each line is a <computeroutput>FNNAME OBJNAME</computeroutput> rule; both fields accept the
+                wildcards <computeroutput>*</computeroutput> and <computeroutput>?</computeroutput>.
               </para>
 	      <para>This option can be activated with the environment variable <command>VERROU_EXCLUDE</command>.</para>
             </listitem>
@@ -1258,8 +1263,9 @@ det2
 	  <varlistentry id="vr-manual.feat.get_api_version"
                       xreflabel="VERROU_GET_API_VERSION">
           <term><computeroutput>VERROU_GET_API_VERSION</computeroutput></term>
-          <listitem><para>Return the version of the client request API of the running verrou: 0 when the program does not run under verrou
-	      (or runs under a verrou older than this request). <computeroutput>VERROU_API_VERSION</computeroutput> is the version of
+          <listitem><para>Return the version of the client request API of the running verrou: 0 when the program does not run under verrou.
+	      Under a verrou older than this request, the returned value is undefined (these versions do not set the value of an
+	      unknown request); from this version, a request unknown to the running verrou returns 0. <computeroutput>VERROU_API_VERSION</computeroutput> is the version of
 	      the <computeroutput>verrou.h</computeroutput> used to compile the program: a request added in version N can be used when
 	      <computeroutput>VERROU_GET_API_VERSION</computeroutput> returns at least N. The existing requests do not change.</para></listitem>
 	</varlistentry>

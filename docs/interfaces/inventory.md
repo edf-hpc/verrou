@@ -44,7 +44,7 @@ Parsed by `vr_process_clo` (`vr_clo.c`); documented in `vr_clo.txt`.
 | --libm= | auto_exclude manual_exclude instrumented |  | yes |
 | --python= | auto_exclude manual_exclude |  | yes |
 | --trace= | str | VERROU_TRACE | yes |
-| --trace-exclude= | str | VERROU_TRACE_EXCLUDE | **no** |
+| --trace-exclude= | str | VERROU_TRACE_EXCLUDE | yes |
 | --trace-type= | back_cover bb_cover | VERROU_TRACE_TYPE | yes |
 | --gen-backtrace= | str | VERROU_GEN_BACKTRACE | yes |
 | --exclude-backtrace= | str | VERROU_EXCLUDE_BACKTRACE | yes |

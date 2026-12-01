@@ -63,8 +63,8 @@
         <computeroutput>FNNAME</computeroutput>/<computeroutput>OBJNAME</computeroutput>
         specification, the whole chunk is left uninstrumented (we may still instrument IRSB to count
 	uninstrumented operations). The rules without wildcard are looked up first: when several
-	rules match a block, the first one found is the one reported as used (with
-	<option>-v</option>).
+	rules match a block, the first one found is the one reported as used (message
+	<computeroutput>Using exclusion rule</computeroutput>, not printed with <option>-q</option>).
       </para>
 
       <warning>

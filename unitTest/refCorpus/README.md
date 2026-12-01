@@ -57,7 +57,7 @@ to the corpus.
 
 | Program | What it exercises |
 |---|---|
-| `src/ops.c` | All the instrumented operations: add, sub, mul, div, sqrt, FMA, conversions; float and double scalars, packed: SSE (2 doubles, 4 floats) and AVX (4 doubles, 8 floats) on x86_64, NEON (2 doubles, 4 floats) on aarch64. Special values (±0, denormals, `DBL_MAX`, infinities, exact cases) and fixed pseudo-random values, including cancellations. 18,816 results on x86_64 |
+| `src/ops.c` | All the instrumented operations: add, sub, mul, div, sqrt, FMA, conversions; float and double scalars, packed: SSE (2 doubles, 4 floats) and AVX (4 doubles, 8 floats) on x86_64, NEON (2 doubles, 4 floats) on aarch64. Special values (±0, denormals, `DBL_MAX`, exact cases; infinities and NaN produced by overflows and invalid operations) and fixed pseudo-random values, including cancellations. 18,816 results on x86_64 |
 | `src/algos.c` | Common algorithms: naive and compensated sums, vectorized dot product, axpy, Horner, Muller recurrence, Newton, Gauss on a Hilbert matrix, 2D stencil, libm calls. 1 or 4 threads |
 | `src/clreq.c` | Client requests of `verrou.h`: hard and soft start/stop, rounding mode set by the program, seed, deterministic sections, prandom, instrumentation queries, counters and messages in the log |
 | `src/naninf.c` | NaN and Inf produced by scalar, packed (SSE and AVX, or NEON) and FMA operations, one function per case |

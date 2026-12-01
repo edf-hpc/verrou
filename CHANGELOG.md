@@ -30,7 +30,7 @@ This version is based on Valgrind-3.28.0.
 	- Without FMA (--enable-verrou-fma=no), the sign of the rounding error of the multiplication and division is now also correct for large values (Dekker split overflow) and for the float division.
 	- With --unfused=yes, the FMA are no longer perturbed when the instrumentation is stopped with the soft instrumentation (without --float=yes).
 	- New format of the cmd.last file of the delta-debugging caches: a Cwd: line replaces the PWD variable and the arguments of the Cmd: line are quoted for the shell.
-	- The trace files (--trace, --trace-exclude) have the format and the matching of the exclusion files: wildcards * and ? anywhere in the names (a name beginning with * no longer matches every name), comments (#) and empty lines ignored (an empty line ended the reading of the file).
+	- The trace files (--trace, --trace-exclude) have the format and the matching of the exclusion files: wildcards * and ? anywhere in the names (a name beginning with * no longer matches every name), comments (#) and empty lines ignored (a comment on the last line, without end of line, was read as a rule).
 	- In an exclusion file, a name beginning with * (*foo) no longer matches every name, but only the names ending with foo.
 	- verrou.h can be included without any definition (vr_RoundingMode, Bool) from the program.
 	- VERROU_SET_ROUNDING_MODE and the monitor command rounding accept the name of the rounding mode in lower case (as --rounding-mode=, including dazftz and the average* aliases) or upper case. The modes ftz, daz and dazftz are refused at runtime with a message (they are only available with --rounding-mode=): switching to them aborted valgrind.

@@ -15,9 +15,9 @@ With verrou: compiled with verrou (vgpreload_verrou library) and loaded by the v
 In standalone: make will produce the file interlibmath.so
 
 ## How to use in standalone
-VERROU_LIBM_ROUNDING_MODE=random LD_PRELOAD='PATH'/interlibmath.so. /myProg
+VERROU_LIBM_ROUNDING_MODE=random LD_PRELOAD='PATH'/interlibmath.so ./myProg
 or 
-VERROU_ROUNDING_MODE=random LD_PRELOAD='PATH'/interlibmath.so. /myProg
+VERROU_ROUNDING_MODE=random LD_PRELOAD='PATH'/interlibmath.so ./myProg
 
 If both  VERROU_LIBM_ROUNDING_MODE and VERROU_ROUNDING_MODE are set, interlibmath take into account VERROU_LIBM_ROUNDING_MODE.
 

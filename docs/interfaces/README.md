@@ -21,8 +21,10 @@ The client requests are frozen: their numbers (order of the enum
 `Vg_VerrouClientRequest`), their arguments and the values they return do not
 change; a new request is added at the end of the enum, and increments
 `VERROU_API_VERSION`. `VERROU_GET_API_VERSION` returns the version of the
-running verrou (0 without verrou, or with a verrou older than version 1), so
-that a program can check that a request exists before using it. The values of
+running verrou (0 without verrou), so that a program can check that a request
+exists before using it. Under a verrou older than version 1, the value is
+undefined (these versions do not set the value of an unknown request); from
+version 1, a request unknown to the running verrou returns 0. The values of
 enum `vr_RoundingMode` (returned by `VERROU_GET_ROUNDING`) are part of the
 ABI: a new rounding mode is added at the end.
 

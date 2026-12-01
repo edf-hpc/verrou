@@ -518,8 +518,8 @@ static VgFile* openOutputIOMatchFile(const HChar * fileName, const HChar * fileN
         sizeFilename=VG_(snprintf)(strFilename, sizeof(strFilename), "%s",fileName);
      }else{
         if(fileName[0]=='/'){
-           VG_(umsg)("incompatible option --output-expect-rep with abspath : %s", fileName);
-           VG_(tool_panic)("incompatible option --output-expect-rep with abspath");
+           VG_(umsg)("incompatible option --output-IOmatch-rep with abspath : %s\n", fileName);
+           VG_(tool_panic)("incompatible option --output-IOmatch-rep with abspath");
         }
         sizeFilename=VG_(snprintf)(strFilename, sizeof(strFilename), "%s/%s", vr.outputIOMatchRep, fileName);
      }

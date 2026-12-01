@@ -37,7 +37,8 @@ empty) and `?` (any single character), anywhere in the field:
 `compute_*<TAB>*` the functions whose name begins with `compute_`. The
 wildcards cannot be escaped: a name containing `*` or `?` also matches similar
 names. The lines without wildcard are looked up first: when several lines
-match, the first one found is reported as used (`-v`). With `--gen-exclude=`, the
+match, the first one found is reported as used (message `Using exclusion
+rule`, printed unless `-q`). With `--gen-exclude=`, the
 file lists every symbol which executed a floating-point operation (one line
 per symbol and object, order not specified).
 
@@ -144,7 +145,8 @@ contains:
   the two last fields: the line contains a floating-point operation, a
   floating-point comparison.
 
-The symbols traced are those of `--trace=`. **Engine dependent**: as
+The symbols traced (`bb_cover` and `back_cover`) are those which match a rule
+of `--trace=` and no rule of `--trace-exclude=`. **Engine dependent**: as
 `back_cover`.
 
 ## IOMatch script (`--IOmatch-clr=`) and output (`--output-IOmatch-rep=`)
@@ -156,8 +158,10 @@ The script is a sequence of lines `KEY: VALUE` (the keys are listed in
 The log of the matches is `SCRIPT.log-%p` (`SCRIPT`: path of the script), or
 `REP/IOMatch.log-%p` with `--output-IOmatch-rep=REP`. With `dump-stdout:` /
 `dump-filtered-stdout:`, the copy of the output (filtered output) is
-`SCRIPT.stdout-%p` (`SCRIPT.filtered.stdout-%p`), or the file name given as
-value of the key, relative to `REP` if given. The log is a text file for the user: its content is not specified.
+`SCRIPT.stdout-%p` (`SCRIPT.filtered.stdout-%p`), `REP/IOMatch.stdout-%p`
+(`REP/IOMatch.filtered.stdout-%p`) with `--output-IOmatch-rep=REP`, or the
+file name given as value of the key, relative to `REP` if given (an absolute
+name is then refused). The log is a text file for the user: its content is not specified.
 
 ## Delta-debugging cache (`verrou_dd_*`)
 
@@ -167,7 +171,7 @@ or `--rep=`) contains:
 - `cmd.last`: the parameters of the last search (the previous one is renamed
   `cmd.MM-DD-YYYY_HHhMMmSSs`):
 
-      ENV <path of the tool>:
+      ENV <name of the tool, as typed (argv[0])>:
       <TAB>VAR=VALUE                    (one line per VERROU_DD_* / INTERFLOP_DD_* variable)
       ENV VERROU:
       <TAB>VAR=VALUE                    (one line per VERROU_* variable)

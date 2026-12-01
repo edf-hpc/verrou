@@ -3,17 +3,17 @@
  * the values returned by the requests are printed. The messages verrou
  * writes in its log are part of the reference too.
  *
- * verrou.h uses the types vr_RoundingMode and Bool (a Valgrind internal
- * type) without defining them: they are defined here.
- * VERROU_SET_ROUNDING_MODE takes the display name of the mode (a string in
- * capitals, "UPWARD", not the "upward" of --rounding-mode=; an integer
- * crashes valgrind), while VERROU_GET_ROUNDING returns the value of enum
- * vr_RoundingMode (interflop_verrou.h), not exported by verrou.h. */
+ * verrou.h needs no definition from the program. VERROU_SET_ROUNDING_MODE
+ * takes the name of the mode, a string (an integer crashes valgrind): the
+ * display name ("UPWARD", used below) or the --rounding-mode= name
+ * ("upward"), the case ignored. VERROU_GET_ROUNDING returns the value of enum
+ * vr_RoundingMode (interflop_verrou.h), an int when interflop_verrou.h is not
+ * included. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-typedef int vr_RoundingMode;
-typedef unsigned char Bool;
+/* verrou.h of the source tree (-I../.. in the Makefile), self-contained */
+
 #include "verrou.h"
 
 static volatile double vin = 0.1;

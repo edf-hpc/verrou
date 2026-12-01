@@ -241,7 +241,8 @@
           VERROU_INSTR_ATSTART_SOFT.\n\
 \n\
       --exclude=FILE\n\
-          Symbols listed in FILE will be left uninstrumented.\n\
+          Symbols listed in FILE will be left uninstrumented. Each line is a\n\
+          FNNAME OBJNAME rule; both fields accept the wildcards * and ?.\n\
 \n\
           This option can be activated with the environment variable\n\
           VERROU_EXCLUDE.\n\
@@ -360,10 +361,21 @@
 \n\
     Coverage generation\n\
       --trace=FILE\n\
-          Activate the trace module for the symbols specified in FILE.\n\
+          Activate the trace module for the symbols specified in FILE. The\n\
+          file has the format of the exclusion files (see --exclude): FNNAME\n\
+          OBJNAME rules with the wildcards * and ?.\n\
 \n\
           This option can be activated with the environment variable\n\
           VERROU_TRACE.\n\
+\n\
+      --trace-exclude=FILE\n\
+          Deactivate the trace for the symbols specified in FILE (same format\n\
+          as --trace). It is useful if the option --trace includes too large\n\
+          pattern: a symbol is traced when it matches a rule of --trace and\n\
+          no rule of --trace-exclude.\n\
+\n\
+          This option can be activated with the environment variable\n\
+          VERROU_TRACE_EXCLUDE.\n\
 \n\
       --trace-type=<bb_cover|back_cover> [default=bb_cover]\n\
           Select the trace type bb_cover for Basic Blocks Coverage or\n\

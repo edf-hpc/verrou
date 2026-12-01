@@ -25,8 +25,9 @@
       <screen><cmdsynopsis><command>verrou</command><arg choice="opt"><replaceable>verrou options</replaceable></arg><arg choice="req"><replaceable>program</replaceable></arg><arg choice="opt"><replaceable>program options</replaceable></arg></cmdsynopsis></screen>
       The <command>verrou</command> command is equivalent to
       <command>valgrind --tool=verrou</command>: it accepts the verrou options and the Valgrind core
-      options. It runs the <command>valgrind</command> installed next to it, or the one given by the
-      <computeroutput>VERROU_VALGRIND</computeroutput> environment variable.
+      options. It runs the <command>valgrind</command> given by the
+      <computeroutput>VERROU_VALGRIND</computeroutput> environment variable, otherwise the one installed
+      next to it, otherwise the one found in the <computeroutput>PATH</computeroutput>.
     </para>
 
     <para>For example:<screen>
