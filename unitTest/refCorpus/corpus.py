@@ -206,6 +206,8 @@ def log(stderr):
         l = re.sub(r"^(Entering deterministic section )\d+:", r"\1<pid-dependent>:", l)
         l = BACKQUOTED_PATH.sub(lambda mm: "`" + os.path.basename(mm.group(1)) + "'", l)
         l = re.sub(r"(EXCLUDE DETECTED: |\t)/\S+/", r"\1", l)
+        # frame without debug information: object file of the function
+        l = re.sub(r"\(in /\S+/([^/)]+)\)", r"(in \1)", l)
         out.append(l.rstrip())
     while out and out[0] == "":
         out.pop(0)

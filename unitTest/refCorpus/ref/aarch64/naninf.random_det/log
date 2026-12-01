@@ -26,7 +26,7 @@ NaN:
    by main (corpus_main.c:28)
 
 NaN:
-   at sqrt (in /home/dev/vr/valgrind+verrou/verrou/unitTest/refCorpus/bin/aarch64/corpus)
+   at sqrt (in corpus)
 
 NaN:
    at nan_propagate (naninf.c:26)
