@@ -1,0 +1,6 @@
+#! /bin/sh
+
+# Keeps only the final count of the IOMatch keys (match pattern count)
+dir=`dirname $0`
+$dir/../../tests/filter_stderr_basic |
+perl -ne 'if (/^match pattern count/) { $keep=1; print; next } if ($keep && /^\t/) { print; next } $keep=0;'

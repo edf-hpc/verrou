@@ -1,0 +1,4 @@
+prog: iomatch-file
+vgopts: --IOmatch-clr=iomatch-nomatch.script --IOmatch-file-pattern=*.res
+stderr_filter: filter_iomatch_count
+cleanup: rm -f iomatch-file.res iomatch-nomatch.script.log-*

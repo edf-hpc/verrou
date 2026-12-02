@@ -1,0 +1,3 @@
+match pattern count
+	1 : IOMatch close
+	1 : IOMatch open*

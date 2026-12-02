@@ -1011,6 +1011,14 @@ void vr_IOmatch_clr_init (const HChar * fileName) {
   VR_(free)(vr_IOmatch_CmdLine);
   VR_(close)(vr.IOMatchCLRFileInput);
 
+  // the permutable section (if declared: vr_reorgBegin < vr_reorgEnd) must
+  // be made of match keys of the script
+  if(vr_reorgBegin < vr_reorgEnd && vr_reorgEnd >= vr_nbMatch){
+     VR_(umsg)("vr_IOmatchCLR: permutable-bmatch-indexes %lu %lu: only %lu bmatch/cmatch keys\n",
+               vr_reorgBegin, vr_reorgEnd, vr_nbMatch);
+     VR_(tool_panic)("vr_IOmatchCLR: vr_reorgEnd>=vr_nbMatch\n");
+  }
+
   vr_IOmatch_apply_clr("init", True);
 }
 
@@ -1163,9 +1171,6 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
           if(previousMatchIndex==-1){
              Bool matchFound=False;
              Bool needToBreak=False;
-             if(vr_reorgEnd >=vr_nbMatch){
-                VR_(tool_panic)("vr_IOmatchCLR: vr_reorgEnd>=vr_nbMatch\n");
-             }
              for(SizeT matchIndex=0; matchIndex< vr_nbMatch; matchIndex++){
                 SizeT matchIndexReorg=matchIndex;
                 if( (vr_reorgBegin <= matchIndex) &&  (matchIndex <= vr_reorgEnd)){
