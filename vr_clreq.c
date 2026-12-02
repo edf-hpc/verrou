@@ -375,7 +375,7 @@ static Bool vr_handle_monitor_help (void) {
 
 static Bool vr_handle_monitor_command (HChar * req) {
     HChar * wcmd;
-    HChar s[VG_(strlen(req)) + 1];
+    HChar s[VR_(strlen)(req) + 1];
     HChar *ssaveptr;
 
     VR_(strcpy)(s, req);

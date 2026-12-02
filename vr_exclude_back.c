@@ -462,7 +462,7 @@ static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const 
    HChar *line = VR_(malloc)("vr.loadBackExcludes.1", nLine*sizeof(HChar));
    Int lineno = 0;
 
-   while (! VG_(get_line (fd, &line, &nLine, &lineno))) {
+   while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {
      if( *line== '#'){ //Workaround : VR_(get_line) can return a comment line for the last line without \n */
         continue;
      }

@@ -66,7 +66,6 @@
 
 #include "vr_trace_back.h"
 
-#define VR_FNNAME_BUFSIZE 4096
 
 typedef enum vr_backend_name{vr_verrou,vr_mcaquad,vr_vprec,vr_checkdenorm} vr_backend_name_t;
 

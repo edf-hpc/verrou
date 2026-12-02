@@ -38,8 +38,10 @@
    implementation is selected at compile time, without function pointer:
    - by default (tool Valgrind), VR_(name) is VG_(name) itself: no cost,
      same behaviour ;
-   - other implementations (native tests of the core, DynamoRIO frontend)
-     will define the same names (vr_sys_<name>) in this file.
+   - with VR_SYS_NATIVE, the libc (vr_sys_native.h, vr_sys_native.c):
+     native tests of the core, with the sanitizers ;
+   - other implementations (DynamoRIO frontend) will define the same names
+     (vr_sys_<name>).
 
    The services of the instrumentation engine itself (stack traces, debug
    information, error manager, translations, threads, gdbserver) are not
@@ -54,6 +56,10 @@
 #define __VR_SYS_H
 
 #define VR_(name) vr_sys_##name
+
+#if defined(VR_SYS_NATIVE)
+#include "vr_sys_native.h"
+#else
 
 #include "pub_tool_basics.h"
 #include "pub_tool_vki.h"
@@ -157,5 +163,7 @@ static inline Int vr_sys_dup2(Int oldfd, Int newfd) {
    SysRes res = VG_(dup2)(oldfd, newfd);
    return sr_isError(res) ? -1 : (Int)sr_Res(res);
 }
+
+#endif /* VR_SYS_NATIVE */
 
 #endif /* __VR_SYS_H */

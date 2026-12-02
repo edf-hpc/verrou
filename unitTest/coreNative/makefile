@@ -1,0 +1,24 @@
+# Native tests of the core of verrou: the sources which only use the
+# system services of vr_sys.h are compiled with the libc (VR_SYS_NATIVE)
+# and the sanitizers, impossible inside Valgrind. No installed verrou needed.
+
+SRC=../..
+CORE_SRC=$(SRC)/vr_sys_native.c $(SRC)/vr_exclude.c
+CORE_HDR=$(SRC)/vr_sys.h $(SRC)/vr_sys_native.h $(SRC)/vr_exclude.h
+SANITIZE=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+CFLAGS=-std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Werror $(SANITIZE) -DVR_SYS_NATIVE -I$(SRC)
+
+TESTS=test_sys test_exclude
+
+.PHONY: check clean
+
+check: $(TESTS)
+	@for t in $(TESTS) ; do \
+		ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./$$t || exit 1 ; \
+	done
+
+test_%: test_%.c test_common.h $(CORE_SRC) $(CORE_HDR)
+	$(CC) $(CFLAGS) -o $@ $< $(CORE_SRC)
+
+clean:
+	rm -rf $(TESTS) tmp_coreNative

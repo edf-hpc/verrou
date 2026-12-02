@@ -387,7 +387,7 @@ static VG_REGPARM(0) void vr_updatep_prandom (void) {
 
 void vr_generate_exclude_source(const char* functionName, int line, const char* fileName, const char* object ){
    if(vr.genExcludeBool){
-    vr_excludeIRSB_generate (&functionName, &object);
+    vr_excludeIRSB_generate (&vr.gen_exclude, &functionName, &object);
    }
    if(vr.genIncludeSource){
      vr_includeSource_generate (&vr.gen_includeSource, functionName, fileName, line);
@@ -398,7 +398,7 @@ Bool vr_clrIsInstrumented(const char* functionName, int line, const char* fileNa
   if(vr.verbose){
     VG_(umsg)("function Name: %s\tline: %d\tfileName: %s\tobject: %s\n",functionName, line, fileName, object);
   }
-  Bool excludeIrsb=vr_excludeIRSB (&functionName, &object, NULL);
+  Bool excludeIrsb=vr_excludeIRSB (&vr.exclude, &functionName, &object, NULL);
    if(excludeIrsb){
       return False;
    }
@@ -1576,7 +1576,7 @@ IRSB* vr_instrument ( VgCallbackClosure* closure,
   /*End of recuperation*/
 
   Bool countIrsb=True;
-  Bool excludeIrsb=vr_excludeIRSB (fnnamePtr, objnamePtr,&countIrsb);
+  Bool excludeIrsb=vr_excludeIRSB (&vr.exclude, fnnamePtr, objnamePtr,&countIrsb);
   //if (excludeIrsb && !genIRSBTrace){
   //    return sbIn;
   //  }
@@ -1701,7 +1701,7 @@ IRSB* vr_instrument ( VgCallbackClosure* closure,
 			   *fnnamePtr,*filenamePtr,*linenumPtr);
 
   if(vr.genExcludeBool && !excludeIrsb &&doIRSBFContainFloatMod){
-    vr_excludeIRSB_generate (fnnamePtr, objnamePtr);
+    vr_excludeIRSB_generate (&vr.gen_exclude, fnnamePtr, objnamePtr);
   }
   return sbOut;
 }

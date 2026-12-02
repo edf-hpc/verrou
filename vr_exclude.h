@@ -1,5 +1,10 @@
 #pragma once
 
+#include "vr_sys.h"
+
+// Size of the buffers of function names (and of the lines of the rule files)
+#define VR_FNNAME_BUFSIZE 4096
+
 typedef struct Vr_Exclude_ Vr_Exclude;
 struct Vr_Exclude_ {
   HChar*      fnname;
@@ -40,10 +45,10 @@ void        vr_dumpExcludeSet (const Vr_ExcludeSet* set, const HChar* filename);
 void        vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar* filename);
 void        vr_addObjectIfMatchPattern(Vr_ExcludeSet* set, const HChar* objName);
 void        vr_addPythonSymbols(Vr_ExcludeSet* set);
-Bool        vr_excludeIRSB(const HChar** fnname, const HChar** objname, Bool* counted);
+Bool        vr_excludeIRSB(Vr_ExcludeSet* set, const HChar** fnname, const HChar** objname, Bool* counted);
 
 
-void        vr_excludeIRSB_generate(const HChar** fnname, const HChar** objname);
+void        vr_excludeIRSB_generate(Vr_ExcludeSet* set, const HChar** fnname, const HChar** objname);
 
 void vr_freeIncludeSourceList (Vr_IncludeSource* list);
 void vr_dumpIncludeSourceList (Vr_IncludeSource* list, const HChar* fname);

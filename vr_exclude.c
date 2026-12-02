@@ -31,10 +31,8 @@
    The GNU General Public License is contained in the file COPYING.
 */
 
-#include "vr_main.h"
+#include "vr_sys.h"
 #include "vr_exclude.h"
-
-#include "pub_tool_seqmatch.h"
 
 #define LINE_SIZEMAX VR_FNNAME_BUFSIZE
 
@@ -179,7 +177,7 @@ void vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar * fname) {
   HChar *line = VR_(malloc)("vr.loadExcludes.1", nLine*sizeof(HChar));
   Int lineno = 0;
 
-  while (! VG_(get_line (fd, &line, &nLine, &lineno))) {
+  while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {
     if( *line== '#'){ //Workaround : VR_(get_line) can return a comment line for the last line without \n
        continue;
     }
@@ -265,10 +263,10 @@ void vr_addPythonSymbols(Vr_ExcludeSet* set){
 
 
 
-Bool vr_excludeIRSB (const HChar** fnnamePtr, const HChar **objnamePtr, Bool* counted) {
+Bool vr_excludeIRSB (Vr_ExcludeSet* set, const HChar** fnnamePtr, const HChar **objnamePtr, Bool* counted) {
 
   // Never exclude functions / objects unless they are explicitly listed
-  Vr_Exclude *exclude = vr_findExclude (&vr.exclude, *fnnamePtr, *objnamePtr);
+  Vr_Exclude *exclude = vr_findExclude (set, *fnnamePtr, *objnamePtr);
   if (exclude == NULL) {
     if(counted !=NULL){
       *counted=True;
@@ -292,12 +290,12 @@ Bool vr_excludeIRSB (const HChar** fnnamePtr, const HChar **objnamePtr, Bool* co
 
 
 void
-vr_excludeIRSB_generate (const HChar** fnnamePtr, const HChar **objnamePtr) {
+vr_excludeIRSB_generate (Vr_ExcludeSet* set, const HChar** fnnamePtr, const HChar **objnamePtr) {
 
   // Never exclude functions / objects unless they are explicitly listed
-  Vr_Exclude *exclude = vr_findExcludeExact (&vr.gen_exclude, *fnnamePtr, *objnamePtr);
+  Vr_Exclude *exclude = vr_findExcludeExact (set, *fnnamePtr, *objnamePtr);
   if(exclude==NULL){
-    vr_addExclude (&vr.gen_exclude, *fnnamePtr, *objnamePtr,
+    vr_addExclude (set, *fnnamePtr, *objnamePtr,
 		   True , True/* Normally not used */);
   }
 }
@@ -392,7 +390,7 @@ vr_loadIncludeSourceList (Vr_IncludeSource * list, const HChar * fname) {
   HChar *line = VR_(malloc)("vr.loadIncludeSources.1", nLine*sizeof(HChar));
   Int lineno = 0;
 
-  while (! VG_(get_line (fd, &line, &nLine, &lineno))) {
+  while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {
     if( *line== '#'){//Workaround : VR_(get_line) can return a comment line for the last line without \n
        continue;
     }
