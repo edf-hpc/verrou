@@ -255,6 +255,7 @@ UInt vr_dumpCov(void);
 
 #include "vr_clo.h"
 #include "vr_IOMatch_clr.h"
+#include "vr_events.h"
 
 
 #endif /*ndef __VR_MAIN_H*/

@@ -1,0 +1,29 @@
+#pragma once
+
+/* Events of the application, independent of the instrumentation engine.
+
+   The frontend observes the application (system calls, loaded modules)
+   and calls these functions; the core decides what to do with them
+   (automatic exclusions, IOMatch). With the Valgrind tool, the events come
+   from the system call wrapper (vr_post_syscall in vr_main.c), only for
+   successful calls (except close):
+   - vr_on_module_load: file opened by open or openat (Valgrind has no
+     module event; the patterns of the automatic exclusions only match
+     shared objects), with its resolved name when available ;
+   - vr_on_open: file opened by open, openat or creat, with the name given
+     by the application ;
+   - vr_on_write: bytes actually written by write, and by each buffer of
+     writev (in order, empty buffers skipped) ;
+   - vr_on_close: descriptor closed (even if close fails: Linux releases
+     the descriptor anyway).
+
+   The IOMatch events may stop or start the instrumentation: the frontend
+   must allow it while they run (Valgrind: discard of translations during
+   a system call). */
+
+#include "vr_sys.h"
+
+void vr_on_module_load (const HChar* path);
+void vr_on_open (Int fd, const HChar* path);
+void vr_on_write (Int fd, const HChar* buf, SizeT size);
+void vr_on_close (Int fd);

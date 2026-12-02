@@ -121,6 +121,7 @@ VERROU_SOURCES_COMMON = \
 	vr_includeExclude_trace.c \
 	vr_exclude_back.c \
 	vr_IOMatch_clr.c\
+	vr_events.c\
 	interflop_backends/backend_mcaquad/common/tinymt64.c\
 	interflop_backends/interflop_verrou/interflop_verrou.cxx\
 	interflop_backends/backend_checkcancellation/interflop_checkcancellation.cxx\

@@ -2133,94 +2133,56 @@ void vr_pre_syscall(ThreadId tid, UInt syscallno,
 #error "Unknown arch : syscallno need to be defined"
 #endif
 
-static void vr_IOmatch_checkmatch_in_syscall(const HChar* buf, SizeT size){
-   VG_(ok_to_discard_translations)=True; //I hope it's allowed to do that (required for stop and start call)
-   vr_IOmatch_clr_checkmatch(buf, size);
-   VG_(ok_to_discard_translations)=False;
-}
+// The IOMatch events may stop or start the instrumentation, which discards
+// translations: allowed during a system call only through this flag
+#define VR_IOMATCH_EVENT(call) do {                 \
+      VG_(ok_to_discard_translations)=True;         \
+      call;                                         \
+      VG_(ok_to_discard_translations)=False;        \
+   } while (0)
 
-//the bytes written by writev: the kernel takes the buffers in order
-static void vr_IOmatch_checkmatch_in_iovec(const struct vki_iovec* iov, Int iovcnt, SizeT written){
-   for(Int i=0; i<iovcnt && written>0; i++){
-      SizeT size= iov[i].iov_len < written ? iov[i].iov_len : written;
-      if(size>0){//empty buffers of the iovec skipped
-         vr_IOmatch_checkmatch_in_syscall((const HChar*)iov[i].iov_base, size);
-         written-=size;
-      }
-   }
-}
-
+// System calls -> events of the core (vr_events.h)
 static
 void vr_post_syscall(ThreadId tid, UInt syscallno,
                      UWord* args, UInt nArgs, SysRes res){
-   if(vr.excludeDetect){
-      //   if(syscallno==VR_OPEN_AT_SYSCALLNO){//openat
-      if( (syscallno==VR_OPEN_AT_SYSCALLNO) || (syscallno==VR_OPEN_SYSCALLNO)){//syscall openat open
-        SizeT fd= sr_Res(res);
-        if(fd>0){
-           const HChar* buffer;
-           Bool resolved=VG_(resolve_filename)(fd,&buffer);
-           if(resolved){
-              vr_addObjectIfMatchPattern(&vr.exclude, buffer);
-           }else{
-              if(syscallno==VR_OPEN_AT_SYSCALLNO){
-                 vr_addObjectIfMatchPattern(&vr.exclude, (char*)args[1]);
-              }else{
-                 vr_addObjectIfMatchPattern(&vr.exclude, (char*)args[0]);
-              }
-           }
-        }
+   Bool ok= !sr_isError(res);
+   Bool isOpen= (syscallno==VR_OPEN_AT_SYSCALLNO) || (syscallno==VR_OPEN_SYSCALLNO);
+   // name given by the application
+   const HChar* path= (syscallno==VR_OPEN_AT_SYSCALLNO) ? (const HChar*)args[1] : (const HChar*)args[0];
+
+   if(ok && isOpen && vr.excludeDetect){
+      Int fd= (Int)sr_Res(res);
+      if(fd>0){
+         const HChar* resolved;
+         vr_on_module_load(VG_(resolve_filename)(fd,&resolved) ? resolved : path);
       }
    }
 
-   if(vr.useIOMatchCLR){
-      if(((syscallno==VR_WRITE_SYSCALLNO) || (syscallno==VR_WRITEV_SYSCALLNO))
-         && (vr.IOMatchFileDescriptor !=-1)
-         && ((int)args[0]==vr.IOMatchFileDescriptor) && !sr_isError(res)){//syscall write or writev (used by the stdio of musl) on the matched output
-         //bytes actually written (partial write), not the requested size
-         SizeT written=sr_Res(res);
-         if(written>0){
-            if(syscallno==VR_WRITE_SYSCALLNO){
-               vr_IOmatch_checkmatch_in_syscall((const HChar*)args[1], written);
-            }else{
-               vr_IOmatch_checkmatch_in_iovec((const struct vki_iovec*)args[1], (Int)args[2], written);
-            }
+   if(!vr.useIOMatchCLR){
+      return;
+   }
+   if(ok && (isOpen || (syscallno==VR_CREAT_SYSCALLNO))){
+      VR_IOMATCH_EVENT(vr_on_open((Int)sr_Res(res), path));
+   }
+   if(ok && (syscallno==VR_WRITE_SYSCALLNO)){
+      //bytes actually written (partial write), not the requested size
+      VR_IOMATCH_EVENT(vr_on_write((Int)args[0], (const HChar*)args[1], sr_Res(res)));
+   }
+   if(ok && (syscallno==VR_WRITEV_SYSCALLNO)){ // used by the stdio of musl
+      //the bytes written by writev: the kernel takes the buffers in order
+      const struct vki_iovec* iov= (const struct vki_iovec*)args[1];
+      Int iovcnt= (Int)args[2];
+      SizeT written= sr_Res(res);
+      for(Int i=0; i<iovcnt && written>0; i++){
+         SizeT size= iov[i].iov_len < written ? iov[i].iov_len : written;
+         if(size>0){//empty buffers of the iovec skipped
+            VR_IOMATCH_EVENT(vr_on_write((Int)args[0], (const HChar*)iov[i].iov_base, size));
+            written-=size;
          }
       }
-      if(vr.outputIOMatchFilePattern!=NULL){
-         if( !sr_isError(res) && ((syscallno==VR_OPEN_AT_SYSCALLNO) || (syscallno==VR_OPEN_SYSCALLNO) || (syscallno==VR_CREAT_SYSCALLNO))){//syscall openat open creat
-	  SizeT fd= sr_Res(res);;
-	  char* filenameParam=NULL;
-	  if(syscallno == VR_OPEN_AT_SYSCALLNO){//openat
-	    filenameParam=(char*) args[1];
-	  }
-	  if( (syscallno==VR_OPEN_SYSCALLNO) || (syscallno==VR_CREAT_SYSCALLNO)){//open creat
-	    filenameParam=(char*) args[0];
-	  }
-
-	  if(VG_(string_match)(vr.outputIOMatchFilePattern,filenameParam)){
-	    if(vr.IOMatchFileDescriptor==-1){
-	      vr.IOMatchFileDescriptor=fd;
-	      HChar openMsg[512];
-	      UInt size=VG_(snprintf)(openMsg,512, "IOMatch open filename: %s\n", filenameParam);
-	      vr_IOmatch_checkmatch_in_syscall(openMsg, size);
-	    }else{
-	      VG_(umsg)("%s match several opened files : %s\n", vr.outputIOMatchFilePattern, filenameParam);
-	      VG_(tool_panic)("match several opened files");
-	    }
-	  }
-	  //VG_(umsg)("%s do not match %s\n", filename, vr.outputIOMatchFilePattern );
-	}
-
-	if(syscallno==VR_CLOSE_SYSCALLNO){//syscall close
-	  int fd=(int)args[0];
-	  if(fd==vr.IOMatchFileDescriptor ){
-	    vr.IOMatchFileDescriptor=-1;//retour à la sortie standard.
-	    HChar openMsg[]="IOMatch close\n";
-	    vr_IOmatch_checkmatch_in_syscall(openMsg, sizeof(openMsg)-1);
-	  }
-	}
-      }
+   }
+   if(syscallno==VR_CLOSE_SYSCALLNO){
+      VR_IOMATCH_EVENT(vr_on_close((Int)args[0]));
    }
 }
 
