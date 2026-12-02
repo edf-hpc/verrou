@@ -87,9 +87,10 @@ noinst_PROGRAMS += verrou-@VGCONF_ARCH_SEC@-@VGCONF_OS@
 endif
 
 
-VR_GENERATED_FILE=vr_gen_iop_is_instrumented.h vr_gen_iop_switch.h vr_gen_wrappers.h vr_gen_select_verrou.h vr_gen_select_backends.h vr_gen_operator_tables.h
+VR_GENERATED_FILE=vr_gen_iop_is_instrumented.h vr_gen_iop_switch.h vr_gen_wrappers.h vr_gen_select_verrou.h vr_gen_select_backends.h vr_gen_operator_tables.h vr_gen_clo.h
 # code generation frontend
 vr_main.c: ${VR_GENERATED_FILE}
+vr_clo.c: vr_gen_clo.h
 
 .PHONY: clean_generated
 clean: clean_generated
@@ -111,6 +112,8 @@ vr_gen_select_verrou.h: generateSelection.py generateOperatorNames.py
 	./generateSelection.py
 vr_gen_select_backends.h: generateSelection.py generateOperatorNames.py
 	./generateSelection.py
+vr_gen_clo.h: generateClo.py vr_clo_table.py
+	./generateClo.py
 
 VERROU_SOURCES_COMMON = \
 	vr_main.c	\
