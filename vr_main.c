@@ -1916,6 +1916,9 @@ static void vr_post_clo_init(void)
    mcaquad_set_seed(vr.firstSeed);
 #endif
 
+   // seed by thread: the main thread of the application is the thread 1 of Valgrind
+   vr_seed_init(1);
+
 #ifdef USE_VERROU_VPREC
    //init interflop
    interflop_set_handler("malloc", _interflop_valgrind_malloc);
@@ -2188,6 +2191,36 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
    }
 }
 
+// Threads and fork -> events of the core (vr_events.h)
+static void vr_thread_create (ThreadId parent, ThreadId child) {
+   // Valgrind also announces the main thread (no parent): it is the thread
+   // given to vr_seed_init, not a created thread
+   if (parent == VG_INVALID_THREADID) {
+      return;
+   }
+   vr_on_thread_create(parent, child);
+}
+
+static void vr_start_client_code (ThreadId tid, ULong blocks_dispatched) {
+   vr_on_thread_run(tid);
+}
+
+static void vr_thread_exit (ThreadId tid) {
+   vr_on_thread_exit(tid);
+}
+
+static void vr_fork_pre (ThreadId tid) {
+   vr_on_fork_pre();
+}
+
+static void vr_fork_child (ThreadId tid) {
+   if(vr_on_fork_child(tid)){ // the instrumentation depends on the seed (random_instr)
+      VG_(ok_to_discard_translations)=True;
+      VG_(discard_translations_safely)( (Addr)0x1000, ~(SizeT)0xfff, "verrou");
+      VG_(ok_to_discard_translations)=False;
+   }
+}
+
 static void vr_pre_clo_init(void)
 {
    VG_(details_name)            ("Verrou");
@@ -2233,6 +2266,11 @@ static void vr_pre_clo_init(void)
 
    VG_(needs_syscall_wrapper)(vr_pre_syscall,
                               vr_post_syscall);
+
+   VG_(track_pre_thread_ll_create)(vr_thread_create);
+   VG_(track_start_client_code)(vr_start_client_code);
+   VG_(track_pre_thread_ll_exit)(vr_thread_exit);
+   VG_(atfork)(vr_fork_pre, NULL, vr_fork_child);
 
    vr_clo_defaults();
 }

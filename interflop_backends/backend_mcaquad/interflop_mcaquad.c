@@ -93,6 +93,23 @@ void mcaquad_set_seed (unsigned int seed) {
   mcaquadrandom_seed = tinymt64_generate_uint64(&random_state);
 }
 
+unsigned int mcaquad_rand_state_size (void) {
+  return sizeof(tinymt64_t);
+}
+
+void mcaquad_rand_state_save (void* state) {
+  *(tinymt64_t*)state = random_state;
+}
+
+void mcaquad_rand_state_restore (const void* state) {
+  random_state = *(const tinymt64_t*)state;
+}
+
+void mcaquad_set_thread_seed (unsigned long long seed) {
+  uint64_t seed64 = (uint64_t)seed;
+  _mca_set_seed(&seed64, 1);
+}
+
 void mcaquad_set_random_seed (void) {
   _mca_set_seed(&mcaquadrandom_seed,1);
 }

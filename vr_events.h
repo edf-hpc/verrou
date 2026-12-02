@@ -27,3 +27,19 @@ void vr_on_module_load (const HChar* path);
 void vr_on_open (Int fd, const HChar* path);
 void vr_on_write (Int fd, const HChar* buf, SizeT size);
 void vr_on_close (Int fd);
+
+/* Threads and processes (seed of the random generators, vr_seed.h):
+   - vr_on_thread_create: thread childTid created by parentTid (Valgrind:
+     before the creation) ;
+   - vr_on_thread_run: thread tid runs the code of the application (Valgrind:
+     start of each time slice) ;
+   - vr_on_thread_exit: thread tid ends ;
+   - vr_on_fork_pre: before a fork, in the parent ;
+   - vr_on_fork_child: in the child of a fork, in the thread tid which called
+     it. Returns True if the frontend must discard its translations (they
+     depend on the seed: --rounding-mode=random_instr). */
+void vr_on_thread_create (UInt parentTid, UInt childTid);
+void vr_on_thread_run (UInt tid);
+void vr_on_thread_exit (UInt tid);
+void vr_on_fork_pre (void);
+Bool vr_on_fork_child (UInt tid);

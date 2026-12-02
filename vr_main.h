@@ -155,6 +155,8 @@ typedef struct {
   Bool verbose;
 
   ULong firstSeed;
+  Bool seedForkReset;    // --vr-seed-fork=reset (new seed in the child of a fork)
+  Bool seedPerThread;    // --vr-seed-thread=per-thread
 
   Bool genExcludeBool;
   HChar * excludeFile;
@@ -257,6 +259,7 @@ UInt vr_dumpCov(void);
 #include "vr_clo.h"
 #include "vr_IOMatch_clr.h"
 #include "vr_events.h"
+#include "vr_seed.h"
 
 
 #endif /*ndef __VR_MAIN_H*/

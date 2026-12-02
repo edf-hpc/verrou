@@ -594,6 +594,46 @@ det2
             </listitem>
           </varlistentry>
 
+          <varlistentry id="vr-opt.seed-fork" xreflabel="--vr-seed-fork">
+            <term><option><![CDATA[--vr-seed-fork=<reset|keep> [default=reset]]]></option></term>
+            <listitem>
+              <para>Seed of the child of a <computeroutput>fork</computeroutput> without
+              <computeroutput>exec</computeroutput> (for example the workers of the
+              python <computeroutput>multiprocessing</computeroutput> module).
+              With <option>reset</option>, the child gets a new seed, mix of the seed of
+              the parent and of the number of the fork in the parent (1, 2...): the
+              child does not draw the same random numbers as its parent, and an
+              execution with the same seed gives the same results. The new seed is
+              printed with <option>-v</option>. With <option>keep</option>, the child
+              keeps the state of the generators of its parent (behavior of the former
+              versions).</para>
+              <para>In the child, the names of the files written at the end of the
+              process (<option>--gen-exclude</option>, <option>--gen-source</option>,
+              <option>--cc-gen-file</option>, <option>--cdi-gen-file</option>,
+              <option>--cdo-gen-file</option>) are expanded again: <computeroutput>%p</computeroutput>
+              is the pid of the child.</para>
+	      <para>This option can be activated with the environment variable <command>VERROU_SEED_FORK</command>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry id="vr-opt.seed-thread" xreflabel="--vr-seed-thread">
+            <term><option><![CDATA[--vr-seed-thread=<per-thread|shared> [default=per-thread]]]></option></term>
+            <listitem>
+              <para>With <option>per-thread</option>, each thread has its own random
+              generators, seeded by a mix of the seed of the process and of the rank of
+              creation of the thread (the main thread keeps the seed of the process: a
+              single-threaded program draws the same numbers with both values). With
+              the same seed, the results do not depend on the scheduling of the
+              threads, as long as the work of each thread is deterministic and the
+              threads are created in the same order. With <option>shared</option>, all
+              the threads draw in the same generators (behavior of the former
+              versions): the results depend on the scheduling.</para>
+              <para>The deterministic rounding modes ([p]random_[com]det,
+              nearness_[com]det...) do not depend on this option.</para>
+	      <para>This option can be activated with the environment variable <command>VERROU_SEED_THREAD</command>.</para>
+            </listitem>
+          </varlistentry>
+
 
 	  <varlistentry id="vr-manual.feat.updatepfunc" xreflabel="--prandom-update">
             <term><option><![CDATA[--prandom-update=<func|none> [default=none]]]></option></term>
@@ -1247,7 +1287,9 @@ det2
                       xreflabel="VERROU_SET_SEED(SEED)">
           <term><computeroutput>VERROU_SET_SEED(SEED)</computeroutput></term>
           <listitem><para>Set the seed of the pseudo-random number generator to the integer <computeroutput>SEED</computeroutput>
-	      (same effect as <option>--vr-seed=SEED</option>, applied at the client request location).</para></listitem>
+	      (same effect as <option>--vr-seed=SEED</option>, applied at the client request location: with
+	      <option>--vr-seed-thread=per-thread</option>, the generators of all the threads are seeded again
+	      from <computeroutput>SEED</computeroutput> and their rank).</para></listitem>
 	</varlistentry>
 
 	  <varlistentry id="vr-manual.feat.set_rounding_mode"

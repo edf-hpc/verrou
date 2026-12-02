@@ -19,3 +19,10 @@ HChar* vr_expand_file_name (const HChar* option_name, const HChar* format);
 /* Output directory given by an option: created with its parents (mkdir -p)
    if it does not exist, error of the user if it is impossible. */
 void vr_make_dir (const HChar* option_name, const HChar* path);
+
+/* Name of a file written at the end of the process: *name is set to the
+   expansion of format, and expanded again in the child of a fork without
+   exec (vr_expand_after_fork), so that %p is the pid of the child. A second
+   call with the same name replaces the first one. */
+void vr_expand_output_file_name (HChar** name, const HChar* option_name, const HChar* format);
+void vr_expand_after_fork (void);

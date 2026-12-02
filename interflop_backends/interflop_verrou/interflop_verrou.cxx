@@ -234,6 +234,35 @@ void verrou_seed_restore_state (void) {
   vr_rand_copy_state(&vr_rand_save, &vr_rand);
 }
 
+unsigned int verrou_rand_state_size (void) {
+  return sizeof(Vr_Rand);
+}
+
+void verrou_rand_state_save (void* state) {
+  vr_rand_copy_state(&vr_rand, (Vr_Rand*)state);
+}
+
+// seed_ (deterministic modes) and p (prandom) stay those of the process
+void verrou_rand_state_restore (const void* state) {
+  const uint64_t seed = vr_rand.seed_;
+  const double p = vr_rand.p;
+  vr_rand_copy_state((const Vr_Rand*)state, &vr_rand);
+  vr_rand.seed_ = seed;
+  vr_rand.p = p;
+}
+
+// only the generators: seed_ (deterministic modes) and p (prandom) kept
+void verrou_set_thread_seed (unsigned long long seed) {
+  vr_rand.count_ = 0;
+  tinymt64_init(&(vr_rand.gen_), seed);
+#ifdef USE_XOSHIRO
+  init_xoshiro128_state(vr_rand.rng128_, seed);
+  init_xoroshiro128_state(vr_rand.rng128r_, seed);
+  init_xoshiro256_state(vr_rand.rng256_, seed);
+#endif
+  vr_rand.current_ = vr_rand_next (&vr_rand);
+}
+
 void verrou_updatep_prandom (void) {
   const double p=tinymt64_generate_double(&(vr_rand.gen_) );
   vr_rand.p=p;

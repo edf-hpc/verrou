@@ -170,6 +170,40 @@
           This option can be activated with the environment variable\n\
           VERROU_SEED.\n\
 \n\
+      --vr-seed-fork=<reset|keep> [default=reset]\n\
+          Seed of the child of a fork without exec (for example the workers\n\
+          of the python multiprocessing module). With reset, the child gets a\n\
+          new seed, mix of the seed of the parent and of the number of the\n\
+          fork in the parent (1, 2...): the child does not draw the same\n\
+          random numbers as its parent, and an execution with the same seed\n\
+          gives the same results. The new seed is printed with -v. With keep,\n\
+          the child keeps the state of the generators of its parent (behavior\n\
+          of the former versions).\n\
+\n\
+          In the child, the names of the files written at the end of the\n\
+          process (--gen-exclude, --gen-source, --cc-gen-file, --cdi-gen-file,\n\
+          --cdo-gen-file) are expanded again: %p is the pid of the child.\n\
+\n\
+          This option can be activated with the environment variable\n\
+          VERROU_SEED_FORK.\n\
+\n\
+      --vr-seed-thread=<per-thread|shared> [default=per-thread]\n\
+          With per-thread, each thread has its own random generators, seeded\n\
+          by a mix of the seed of the process and of the rank of creation of\n\
+          the thread (the main thread keeps the seed of the process: a\n\
+          single-threaded program draws the same numbers with both values).\n\
+          With the same seed, the results do not depend on the scheduling of\n\
+          the threads, as long as the work of each thread is deterministic\n\
+          and the threads are created in the same order. With shared, all the\n\
+          threads draw in the same generators (behavior of the former\n\
+          versions): the results depend on the scheduling.\n\
+\n\
+          The deterministic rounding modes ([p]random_[com]det,\n\
+          nearness_[com]det...) do not depend on this option.\n\
+\n\
+          This option can be activated with the environment variable\n\
+          VERROU_SEED_THREAD.\n\
+\n\
       --prandom-update=<func|none> [default=none]\n\
           With this option the p-value of the prandom[|det|comdet] rounding\n\
           modes is updated (with an uniform random selection between 0 and 1)\n\

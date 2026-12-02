@@ -31,6 +31,7 @@
 
 #include "vr_main.h"
 #include "vr_events.h"
+#include "vr_seed.h"
 
 // Automatic exclusions (--libm=auto_exclude, ...)
 void vr_on_module_load (const HChar* path) {
@@ -73,4 +74,26 @@ void vr_on_close (Int fd) {
       HChar closeMsg[] = "IOMatch close\n";
       vr_IOmatch_clr_checkmatch(closeMsg, sizeof(closeMsg) - 1);
    }
+}
+
+void vr_on_thread_create (UInt parentTid, UInt childTid) {
+   vr_seed_thread_create(parentTid, childTid);
+}
+
+void vr_on_thread_run (UInt tid) {
+   vr_seed_thread_run(tid);
+}
+
+void vr_on_thread_exit (UInt tid) {
+   vr_seed_thread_exit(tid);
+}
+
+void vr_on_fork_pre (void) {
+   vr_seed_fork_pre();
+}
+
+// the files written at the end get the pid of the child (%p)
+Bool vr_on_fork_child (UInt tid) {
+   vr_expand_after_fork();
+   return vr_seed_fork_child(tid);
 }

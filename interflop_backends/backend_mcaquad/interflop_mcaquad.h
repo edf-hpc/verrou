@@ -76,6 +76,13 @@ extern "C" {
   void mcaquad_set_seed (unsigned int seed);
   void mcaquad_set_random_seed (void);
 
+  // random generator of the threads (one state per thread, swapped by the
+  // frontend)
+  unsigned int mcaquad_rand_state_size (void);
+  void mcaquad_rand_state_save (void* state);
+  void mcaquad_rand_state_restore (const void* state);
+  void mcaquad_set_thread_seed (unsigned long long seed);
+
    //void verrou_set_cancellation_handler(void (*)(int));
 
   extern void (*mcaquad_panicHandler)(const char*);

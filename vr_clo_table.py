@@ -36,7 +36,7 @@ Kinds of file names (--name=<string>, expanded by vr_expand_file_name:
 - InFile(name, load): file read at the option, load is the code which
   reads the expanded name file ;
 - OutFile(name, target): file written at the end of the process, target =
-  its expanded name ;
+  its expanded name, expanded again in the child of a fork ;
 - Path(name, target, complete): file or directory used later, target = its
   expanded name.
 
@@ -104,7 +104,8 @@ class InFile(Str):
 
 class OutFile(Str):
     def __init__(self, name, target, **kw):
-        Str.__init__(self, name, "%s = %s;" % (target, expand(name)), complete="file", **kw)
+        Str.__init__(self, name, 'vr_expand_output_file_name(&%s, "%s", str);' % (target, name),
+                     complete="file", **kw)
 
 
 class Path(Str):
@@ -303,6 +304,13 @@ if(vr.firstSeed==(ULong)(-1)){
   VR_(user_error)("--vr-seed=-1 no taken into account\\n");
 }"""),
 
+    Enum("--vr-seed-fork", "vr.seedForkReset", env="VERROU_SEED_FORK", values=[
+        ("reset", "True"),
+        ("keep", "False")]),
+    Enum("--vr-seed-thread", "vr.seedPerThread", env="VERROU_SEED_THREAD", values=[
+        ("per-thread", "True"),
+        ("shared", "False")]),
+
     # IOMatch
     Path("--IOmatch-clr", "vr.IOMatchScript", "file", env="VERROU_IOMATCH_CLR",
          flag="vr.useIOMatchCLR"),
@@ -353,7 +361,7 @@ ENV_ORDER = [
     "VERROU_INSTR",
     "VERROU_TRACE", "VERROU_TRACE_EXCLUDE",
     "VERROU_TRACE_TYPE",
-    "VERROU_OUTPUT_TRACE_REP", "VERROU_SEED",
+    "VERROU_OUTPUT_TRACE_REP", "VERROU_SEED", "VERROU_SEED_FORK", "VERROU_SEED_THREAD",
     "VERROU_IOMATCH_CLR", "VERROU_OUTPUT_IOMATCH_REP", "VERROU_IOMATCH_FILE_PATTERN",
     "VERROU_COUNT_OP", "VERROU_COUNT_DENORM",
     "VERROU_VPREC_PRECISION_BINARY64", "VERROU_VPREC_RANGE_BINARY64",

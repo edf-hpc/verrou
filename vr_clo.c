@@ -121,6 +121,8 @@ void vr_clo_defaults (void) {
   vr.instr_prec[VR_PREC_DBL_TO_FLT]=True;
 
   vr.firstSeed=(ULong)(-1);
+  vr.seedForkReset=True;
+  vr.seedPerThread=True;
   vr.mca_precision_double=53;
   vr.mca_precision_float=24;
   vr.mca_mode=MCAMODE_MCA;

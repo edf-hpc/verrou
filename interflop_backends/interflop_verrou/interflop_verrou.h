@@ -107,6 +107,14 @@ enum vr_RoundingMode {
   void verrou_seed_save_state (void);
   void verrou_seed_restore_state (void);
 
+  // Random generators of the threads (one state per thread, swapped by the
+  // frontend): the seed of the deterministic modes, the table of their hash
+  // function and the probability of prandom stay those of the process
+  unsigned int verrou_rand_state_size (void);
+  void verrou_rand_state_save (void* state);
+  void verrou_rand_state_restore (const void* state);
+  void verrou_set_thread_seed (unsigned long long seed);
+
   void verrou_updatep_prandom (void);
   void verrou_updatep_prandom_double (double);
   double verrou_prandom_pvalue (void);
