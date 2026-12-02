@@ -249,6 +249,22 @@ class _StubModule(type(sys)):
 
 LOCAL_DIRS = []  # directories of the loaded scripts (sources of verrou)
 
+if hasattr(sys, "stdlib_module_names"):  # python >= 3.10
+    def _is_stdlib(top):
+        return top in sys.stdlib_module_names
+else:
+    import sysconfig
+    _STDLIB_DIRS = sorted({sysconfig.get_paths()[k] for k in ("stdlib", "platstdlib")})
+    _STDLIB_DIRS += [os.path.join(d, "lib-dynload") for d in _STDLIB_DIRS]
+    _STDLIB_CACHE = {}
+
+    def _is_stdlib(top):
+        """python < 3.10: module found directly in the directories of the
+        standard library (site-packages is a subdirectory, not searched)"""
+        if top not in _STDLIB_CACHE:
+            _STDLIB_CACHE[top] = importlib.machinery.PathFinder.find_spec(top, _STDLIB_DIRS) is not None
+        return _STDLIB_CACHE[top]
+
 
 class _StubFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     """first finder of sys.meta_path: any module which is neither in the
@@ -258,7 +274,7 @@ class _StubFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     versions)"""
     def find_spec(self, name, path, target=None):
         top = name.split(".")[0]
-        if top in sys.builtin_module_names or top in sys.stdlib_module_names \
+        if top in sys.builtin_module_names or _is_stdlib(top) \
                 or top in sys.modules and not isinstance(sys.modules[top], _StubModule) \
                 or importlib.machinery.PathFinder.find_spec(top, LOCAL_DIRS) is not None:
             return None
