@@ -34,12 +34,12 @@
 
 
 void vr_env_clo_one_option (const HChar* env, const HChar *clo) {
-  HChar* val = VG_(getenv)(env);
+  HChar* val = VR_(getenv)(env);
   if (val) {
     HChar tmp[256];
-    VG_(snprintf)(tmp, 255, "%s=%s", clo, val);
+    VR_(snprintf)(tmp, 255, "%s=%s", clo, val);
     if (!vr_process_clo(tmp)) {
-      VG_(umsg)("WARNING: unknown command-line option `%s'\n", tmp);
+      VR_(umsg)("WARNING: unknown command-line option `%s'\n", tmp);
     }
   }
 }
@@ -222,7 +222,7 @@ Bool vr_process_clo (const HChar *arg) {
     else if (VG_XACT_CLOM (cloPD, arg, "--backend=vprec",
                          vr.backend, vr_vprec)) {
 #ifndef USE_VERROU_VPREC
-       VG_(tool_panic) ( "\tverrou is not compiled with vprec backend enabled\n");
+       VR_(tool_panic) ( "\tverrou is not compiled with vprec backend enabled\n");
 #endif
     }
   else if (VG_XACT_CLOM (cloPD, arg, "--backend=checkdenorm",
@@ -247,25 +247,25 @@ Bool vr_process_clo (const HChar *arg) {
                          vr.roundingMode, VR_NEARNESS)) {}
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=average",
                          vr.roundingMode, VR_NEARNESS)) {
-     VG_(umsg)("WARNING: average is deprecated: use nearness instead\n");
+     VR_(umsg)("WARNING: average is deprecated: use nearness instead\n");
   }
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=nearness_det",
                          vr.roundingMode, VR_NEARNESS_DET)) {}
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=average_det",
                          vr.roundingMode, VR_NEARNESS_DET)) {
-     VG_(umsg)("WARNING: average_det is deprecated: use nearness_det instead\n");
+     VR_(umsg)("WARNING: average_det is deprecated: use nearness_det instead\n");
   }
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=nearness_comdet",
                          vr.roundingMode, VR_NEARNESS_COMDET)) {}
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=average_comdet",
                          vr.roundingMode, VR_NEARNESS_COMDET)) {
-     VG_(umsg)("WARNING: average_comdet is deprecated: use nearness_comdet instead\n");
+     VR_(umsg)("WARNING: average_comdet is deprecated: use nearness_comdet instead\n");
   }
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=nearness_scomdet",
                          vr.roundingMode, VR_NEARNESS_SCOMDET)) {}
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=average_scomdet",
                          vr.roundingMode, VR_NEARNESS_SCOMDET)) {
-     VG_(umsg)("WARNING: average_scomdet is deprecated: use nearness_scomdet instead\n");
+     VR_(umsg)("WARNING: average_scomdet is deprecated: use nearness_scomdet instead\n");
   }
   else if (VG_XACT_CLOM (cloPD, arg, "--rounding-mode=prandom",
                          vr.roundingMode, VR_PRANDOM)) {}
@@ -306,9 +306,9 @@ Bool vr_process_clo (const HChar *arg) {
                          vr.prandomUpdate, VR_PRANDOM_UPDATE_NONE)) {}
 
   else if (VG_STR_CLOM (cloPD, arg, "--prandom-pvalue", str)) {
-    vr.prandomFixedInitialValue=VG_(strtod)(str, NULL);
+    vr.prandomFixedInitialValue=VR_(strtod)(str, NULL);
     if(vr.prandomFixedInitialValue<0 ||  vr.prandomFixedInitialValue>1){
-      VG_(tool_panic) ( "\tpvalue has to be between 0 and 1\n");
+      VR_(tool_panic) ( "\tpvalue has to be between 0 and 1\n");
     }
   }
   else if (VG_BOOL_CLOM (cloPD, arg, "--float", bool_val)) {
@@ -431,12 +431,12 @@ Bool vr_process_clo (const HChar *arg) {
 
   // Exclusion of specified symbols
   else if (VG_STR_CLOM (cloPD, arg, "--gen-exclude", str)) {
-    //vr.excludeFile = VG_(strdup)("vr.process_clo.gen-exclude", str);
-    vr.excludeFile = VG_(expand_file_name)("vr.process_clo.gen-exclude", str);
+    //vr.excludeFile = VR_(strdup)("vr.process_clo.gen-exclude", str);
+    vr.excludeFile = VR_(expand_file_name)("vr.process_clo.gen-exclude", str);
     vr.genExcludeBool = True;
   }
   /* else if (VG_STR_CLOM (cloPD, arg, "--gen-above", str)) { */
-  /*   vr.genAbove = VG_(strdup)("vr.process_clo.gen-above", str); */
+  /*   vr.genAbove = VR_(strdup)("vr.process_clo.gen-above", str); */
   /* } */
   else if (VG_STR_CLOM (cloPD, arg, "--exclude", str)) {
     vr_loadExcludeSet(&vr.exclude, str);
@@ -469,24 +469,24 @@ Bool vr_process_clo (const HChar *arg) {
   }
 
   else if (VG_STR_CLOM  (cloPD, arg, "--gen-backtrace", str)) {
-    vr.genBackTraceRep = VG_(expand_file_name)("vr.process_clo.back-rep", str);
+    vr.genBackTraceRep = VR_(expand_file_name)("vr.process_clo.back-rep", str);
     vr.genBackTraceBool = True;
   }
   else if (VG_STR_CLOM  (cloPD, arg, "--exclude-backtrace", str)) {
-    vr.backExcludeFile = VG_(expand_file_name)("vr.process_clo.backtrace", str);
+    vr.backExcludeFile = VR_(expand_file_name)("vr.process_clo.backtrace", str);
     if(vr.backExcludeFile==NULL){
-       VG_(umsg)("problem backExcludeFile\n");
+       VR_(umsg)("problem backExcludeFile\n");
     }
     vr.useBackTraceBool = True;
   }
 
   else if (VG_STR_CLOM (cloPD, arg, "--output-trace-rep", str)) {
-    vr.outputTraceRep = VG_(expand_file_name)("vr.process_clo.trace-rep", str);
+    vr.outputTraceRep = VR_(expand_file_name)("vr.process_clo.trace-rep", str);
   }
 
   // Instrumentation of only specified source lines
   else if (VG_STR_CLOM (cloPD, arg, "--gen-source", str)) {
-    vr.includeSourceFile = VG_(expand_file_name)("vr.process_clo.gen-source", str);
+    vr.includeSourceFile = VR_(expand_file_name)("vr.process_clo.gen-source", str);
     vr.genIncludeSource = True;
   }
   else if (VG_STR_CLOM (cloPD, arg, "--source", str)) {
@@ -500,16 +500,16 @@ Bool vr_process_clo (const HChar *arg) {
   }
 
   else if (VG_STR_CLOM (cloPD, arg, "--cc-gen-file", str)) {
-     vr.cancellationDumpFile = VG_(expand_file_name)("vr.process_clo.cc-file", str);
+     vr.cancellationDumpFile = VR_(expand_file_name)("vr.process_clo.cc-file", str);
      vr.dumpCancellation = True;
   }
 
   else if (VG_STR_CLOM (cloPD, arg, "--cdi-gen-file", str)) {
-     vr.denormInputDumpFile = VG_(expand_file_name)("vr.process_clo.cd-file", str);
+     vr.denormInputDumpFile = VR_(expand_file_name)("vr.process_clo.cd-file", str);
      vr.dumpDenormIn = True;
   }
   else if (VG_STR_CLOM (cloPD, arg, "--cdo-gen-file", str)) {
-     vr.denormOutputDumpFile = VG_(expand_file_name)("vr.process_clo.cd-file", str);
+     vr.denormOutputDumpFile = VR_(expand_file_name)("vr.process_clo.cd-file", str);
      vr.dumpDenormOut = True;
   }
   else if (VG_BOOL_CLOM (cloPD, arg, "--count-denorm", bool_val)) {
@@ -520,22 +520,22 @@ Bool vr_process_clo (const HChar *arg) {
 
   // Set the pseudo-Random Number Generator
   else if (VG_STR_CLOM (cloPD, arg, "--vr-seed", str)) {
-    //vr_rand_setSeed (&vr_rand, VG_(strtoull10)(str, NULL));
-    vr.firstSeed=VG_(strtoull10)(str, NULL);
+    //vr_rand_setSeed (&vr_rand, VR_(strtoull10)(str, NULL));
+    vr.firstSeed=VR_(strtoull10)(str, NULL);
     if(vr.firstSeed==(ULong)(-1)){
-      VG_(tool_panic) ( "--vr-seed=-1 no taken into account\n");
+      VR_(tool_panic) ( "--vr-seed=-1 no taken into account\n");
     }
   }
   else if (VG_STR_CLOM(cloPD, arg, "--IOmatch-clr",str)){
-     vr.IOMatchScript = VG_(expand_file_name)("vr.process_clo.IOMatch-clr", str);
+     vr.IOMatchScript = VR_(expand_file_name)("vr.process_clo.IOMatch-clr", str);
      vr.useIOMatchCLR=True;
   }
   else if (VG_STR_CLOM (cloPD, arg, "--output-IOmatch-rep", str)) {
-    vr.outputIOMatchRep = VG_(expand_file_name)("vr.process_clo.IOMatch-rep", str);
+    vr.outputIOMatchRep = VR_(expand_file_name)("vr.process_clo.IOMatch-rep", str);
   }
   else if (VG_STR_CLOM (cloPD, arg, "--IOmatch-file-pattern", str)) {
     vr.IOMatchFileDescriptor=-1;
-    vr.outputIOMatchFilePattern = VG_(strdup)("vr.process_clo.IOMatch-file-pattern", str);
+    vr.outputIOMatchFilePattern = VR_(strdup)("vr.process_clo.IOMatch-file-pattern", str);
   }
 
     // Options VPREC
@@ -600,7 +600,7 @@ Bool vr_process_clo (const HChar *arg) {
 }
 
 void vr_print_usage (void) {
-  VG_(printf)
+  VR_(printf)
     (
 #include "vr_clo.txt"
 );

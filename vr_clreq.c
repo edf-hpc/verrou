@@ -49,7 +49,7 @@ void vr_set_instrument_state (const HChar* reason, Vr_Instr state, Bool isHard) 
    if(isHard){
       if (vr.instrument_hard == state) {
          if(vr.verbose){
-            VG_(message)(Vg_DebugMsg,"%s: instrumentation already %s\n",
+            VR_(message)(VR_DebugMsg,"%s: instrumentation already %s\n",
                          reason, (state==VR_INSTR_ON) ? "ON" : "OFF");
          }
          return;
@@ -67,7 +67,7 @@ void vr_set_instrument_state (const HChar* reason, Vr_Instr state, Bool isHard) 
       }
 
       if(vr.verbose){
-         VG_(message)(Vg_DebugMsg, "%s: instrumentation switched %s\n",
+         VR_(message)(VR_DebugMsg, "%s: instrumentation switched %s\n",
                       reason, (state==VR_INSTR_ON) ? "ON" : "OFF");
       }
    }else{//soft
@@ -78,7 +78,7 @@ void vr_set_instrument_state (const HChar* reason, Vr_Instr state, Bool isHard) 
       vr.instrument_soft_used= True;
       if (vr.instrument_soft == state) {
          if(vr.verbose){
-            VG_(message)(Vg_DebugMsg,"%s: instrumentation (soft) already %s\n",
+            VR_(message)(VR_DebugMsg,"%s: instrumentation (soft) already %s\n",
                          reason, (state==VR_INSTR_ON) ? "ON" : "OFF");
          }
          return;
@@ -87,7 +87,7 @@ void vr_set_instrument_state (const HChar* reason, Vr_Instr state, Bool isHard) 
       vr_clean_cache();
 
       if(vr.verbose){
-         VG_(message)(Vg_DebugMsg, "%s: instrumentation (soft) switched %s\n",
+         VR_(message)(VR_DebugMsg, "%s: instrumentation (soft) switched %s\n",
                       reason, (state==VR_INSTR_ON) ? "ON" : "OFF");
       }
    }
@@ -98,27 +98,27 @@ void vr_set_rounding_mode(const char* modeStr){
    enum vr_RoundingMode mode= verrou_rounding_mode_enum(modeStr);
 
    if(mode==VR_ENUM_SIZE){
-      VG_(umsg)("Invalid mode %s\n", modeStr);
+      VR_(umsg)("Invalid mode %s\n", modeStr);
    }else if(vr.backend!=vr_verrou){
       // mcaquad, vprec, checkdenorm (--rounding-mode=ftz|daz|dazftz): the
       // rounding mode is not used by the backend
-      VG_(umsg)("Rounding mode %s ignored: the rounding mode can only be changed with the verrou backend\n", modeStr);
+      VR_(umsg)("Rounding mode %s ignored: the rounding mode can only be changed with the verrou backend\n", modeStr);
    }else if(mode==VR_RANDOM_INSTR && !vr_randomInstrAvailable()){
-      VG_(umsg)("Rounding mode %s not available in this configuration\n", modeStr);
+      VR_(umsg)("Rounding mode %s not available in this configuration\n", modeStr);
    }else if(mode==VR_FTZ || mode==VR_DAZ || mode==VR_DAZFTZ){
       // checkdenorm backend, selected at the start
-      VG_(umsg)("Rounding mode %s only available with --rounding-mode=\n", modeStr);
+      VR_(umsg)("Rounding mode %s only available with --rounding-mode=\n", modeStr);
    }else{
       if(mode!=vr.roundingMode){
          vr.roundingMode=mode;
          verrou_set_rounding_mode(mode);
          VG_(discard_translations_safely)( (Addr)0x1000, ~(SizeT)0xfff, "verrou");
          if(vr.verbose){
-            VG_(umsg)("New rounding mode: %s\n", modeStr);
+            VR_(umsg)("New rounding mode: %s\n", modeStr);
          }
       }else{
          if(vr.verbose){
-            VG_(umsg)("Keep rounding mode: %s\n", modeStr);
+            VR_(umsg)("Keep rounding mode: %s\n", modeStr);
          }
       }
    }
@@ -150,17 +150,17 @@ static void vr_deterministic_section_name (unsigned int level,
                                &filename,
                                NULL,
                                &linenum);
-     VG_(snprintf)(name, len,
+     VR_(snprintf)(name, len,
                    "%s (%s:%u)", fnname, filename, linenum);
   }else{
-     VG_(tool_panic)("invalid level for vr_deterministic_section_name");
+     VR_(tool_panic)("invalid level for vr_deterministic_section_name");
 
   }
 }
 
 static ULong vr_deterministic_section_hash (HChar const*const name)
 {
-  ULong hash = VG_(getpid)();
+  ULong hash = VR_(getpid)();
   int i = 0;
   while (name[i] != 0) {
     hash += i * name[i];
@@ -181,7 +181,7 @@ static void vr_start_deterministic_section (unsigned int level) {
 #ifdef USE_VERROU_QUADMATH
   mcaquad_set_seed (hash);
 #endif
-  VG_(message)(Vg_DebugMsg, "Entering deterministic section %llu: %s\n",
+  VR_(message)(VR_DebugMsg, "Entering deterministic section %llu: %s\n",
                hash, name);
 }
 
@@ -189,7 +189,7 @@ static void vr_stop_deterministic_section (unsigned int level) {
   HChar name[256];
   vr_deterministic_section_name (level, name, 256);
 
-  VG_(message)(Vg_DebugMsg, "Leaving deterministic section: %s\n",
+  VR_(message)(VR_DebugMsg, "Leaving deterministic section: %s\n",
                name);
   verrou_seed_restore_state ();
 #ifdef USE_VERROU_QUADMATH
@@ -202,16 +202,16 @@ static void vr_print_profiling_exact(void){
   unsigned int num;
   unsigned int numExact;
   verrou_get_profiling_exact(&num,&numExact);
-  VG_(umsg)("%s #total: %u #exact: %u\n","Profiling exact", num, numExact);
+  VR_(umsg)("%s #total: %u #exact: %u\n","Profiling exact", num, numExact);
   }
 #endif
 
 void vr_print_denorm_counter(void){
    if(vr.backend==vr_checkdenorm){
-      checkdenorm_print_counter(&VG_(umsg));
+      checkdenorm_print_counter(&VR_(umsg));
    }else{
       if(vr.verbose){
-         VG_(umsg)("PRINT_COUNT_DENORM client request needs --count-denorm=yes\n");
+         VR_(umsg)("PRINT_COUNT_DENORM client request needs --count-denorm=yes\n");
       }
    }
 }
@@ -220,7 +220,7 @@ void vr_reset_denorm_counter(void){
       checkdenorm_reset_counter();
    }else{
       if(vr.verbose){
-         VG_(umsg)("RESET_COUNT_DENORM client request needs --count-denorm=yes\n");
+         VR_(umsg)("RESET_COUNT_DENORM client request needs --count-denorm=yes\n");
       }
    }
 }
@@ -248,7 +248,7 @@ static void vr_handle_monitor_instrumentation_print (void) {
 }
 
 static Bool vr_handle_monitor_verbose (HChar ** ssaveptr) {
-  HChar * arg = VG_(strtok_r)(0, " ", ssaveptr);
+  HChar * arg = VR_(strtok_r)(0, " ", ssaveptr);
 
   if (!arg) { /* no argument */
      return False;
@@ -270,7 +270,7 @@ static Bool vr_handle_monitor_verbose (HChar ** ssaveptr) {
 }
 
 static Bool vr_handle_monitor_instrumentation (HChar ** ssaveptr) {
-  HChar * arg = VG_(strtok_r)(0, " ", ssaveptr);
+  HChar * arg = VR_(strtok_r)(0, " ", ssaveptr);
 
   if (!arg) { /* no argument */
     vr_handle_monitor_instrumentation_print();
@@ -294,7 +294,7 @@ static Bool vr_handle_monitor_instrumentation (HChar ** ssaveptr) {
   }
 
   if(instrStatus!= VR_INSTR){
-     HChar * subarg = VG_(strtok_r)(0, " ", ssaveptr);
+     HChar * subarg = VR_(strtok_r)(0, " ", ssaveptr);
      Bool isHard=True;
      if(subarg!=NULL){
         switch (VG_(keyword_id) ("hard soft", subarg, kwd_report_duplicated_matches)) {
@@ -318,8 +318,8 @@ static Bool vr_handle_monitor_instrumentation (HChar ** ssaveptr) {
 }
 
 static Bool vr_handle_monitor_status (HChar ** ssaveptr) {
-   HChar* arg = VG_(strtok_r) (0, " ", ssaveptr);
-   if (arg && (VG_(strcmp)(arg, "back") == 0)) {
+   HChar* arg = VR_(strtok_r) (0, " ", ssaveptr);
+   if (arg && (VR_(strcmp)(arg, "back") == 0)) {
       unsigned int tid;
       for(tid = 1; tid < VG_N_THREADS; tid++){
          if( ! VG_(is_valid_tid) (tid )){
@@ -338,7 +338,7 @@ static Bool vr_handle_monitor_status (HChar ** ssaveptr) {
       }
       return True;
    }
-   if (arg && (VG_(strcmp)(arg, "instrumentation") == 0)) {
+   if (arg && (VR_(strcmp)(arg, "instrumentation") == 0)) {
       vr_handle_monitor_instrumentation_print ();
       return True;
    }
@@ -348,7 +348,7 @@ static Bool vr_handle_monitor_status (HChar ** ssaveptr) {
 }
 
 static Bool vr_handle_monitor_rounding (HChar ** ssaveptr) {
-   HChar* arg = VG_(strtok_r) (0, " ", ssaveptr);
+   HChar* arg = VR_(strtok_r) (0, " ", ssaveptr);
    if (arg == NULL) {
       VG_(gdb_printf)("rounding needs a rounding mode\n");
       return False;
@@ -378,9 +378,9 @@ static Bool vr_handle_monitor_command (HChar * req) {
     HChar s[VG_(strlen(req)) + 1];
     HChar *ssaveptr;
 
-    VG_(strcpy)(s, req);
+    VR_(strcpy)(s, req);
 
-    wcmd = VG_(strtok_r)(s, " ", &ssaveptr);
+    wcmd = VR_(strtok_r)(s, " ", &ssaveptr);
     switch (VG_(keyword_id) ("help instrumentation display_counter reset_counter status rounding verbose",
                              wcmd, kwd_report_duplicated_matches)) {
     case -2: /* multiple matches */
@@ -461,7 +461,7 @@ Bool vr_handle_client_request (ThreadId tid, UWord *args, UWord *ret) {
     vr_print_profiling_exact();
     verrou_init_profiling_exact();
 #else
-    VG_(umsg)("Warning : verrou need to be compiled with --enable-verrou-profiling-exact to use the client request VERROU_PRINT_PROFILING_EXACT;\n");
+    VR_(umsg)("Warning : verrou need to be compiled with --enable-verrou-profiling-exact to use the client request VERROU_PRINT_PROFILING_EXACT;\n");
 #endif
       *ret=0;
       break;
@@ -482,7 +482,7 @@ Bool vr_handle_client_request (ThreadId tid, UWord *args, UWord *ret) {
     break;
   case VR_USERREQ__SET_SEED:
     vr.firstSeed=args[1];
-    VG_(umsg)("New seed : %llu\n", vr.firstSeed);
+    VR_(umsg)("New seed : %llu\n", vr.firstSeed);
     verrou_set_seed (vr.firstSeed);
     vr_clean_cache_seed();
     if(vr.roundingMode==VR_RANDOM_INSTR){ // the seed is used during the instrumentation
@@ -498,18 +498,18 @@ Bool vr_handle_client_request (ThreadId tid, UWord *args, UWord *ret) {
     verrou_updatep_prandom();
     if(vr.verbose){
       if(   (vr.roundingMode==VR_PRANDOM)||(vr.roundingMode==VR_PRANDOM_DET) ||(vr.roundingMode==VR_PRANDOM_COMDET)){
-	VG_(umsg)("\tPRANDOM_UPDATE: pvalue=%f\n", verrou_prandom_pvalue());
+	VR_(umsg)("\tPRANDOM_UPDATE: pvalue=%f\n", verrou_prandom_pvalue());
       }
     }
     break;
   case VR_USERREQ__PRANDOM_UPDATE_VALUE:
     {
-      double value=VG_(strtod)((char*)args[1],NULL);
+      double value=VR_(strtod)((char*)args[1],NULL);
       verrou_updatep_prandom_double(value);
     }
     if(vr.verbose){
       if(   (vr.roundingMode==VR_PRANDOM)||(vr.roundingMode==VR_PRANDOM_DET) ||(vr.roundingMode==VR_PRANDOM_COMDET)){
-	VG_(umsg)("\tPRANDOM_UPDATE_VALUE: pvalue=%f\n", verrou_prandom_pvalue());
+	VR_(umsg)("\tPRANDOM_UPDATE_VALUE: pvalue=%f\n", verrou_prandom_pvalue());
       }
     }
     break;

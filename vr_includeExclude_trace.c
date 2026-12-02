@@ -44,19 +44,19 @@ void vr_freeIncludeExcludeTraceSet (Vr_ExcludeSet* set) {
 
 
 void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
-  VG_(umsg)("Loading inclusion/exclusion trace list from `%s'... ", fname);
-  Int fd = VG_(fd_open)(fname,VKI_O_RDONLY, 0);
+  VR_(umsg)("Loading inclusion/exclusion trace list from `%s'... ", fname);
+  Int fd = VR_(fd_open)(fname,VR_O_RDONLY, 0);
   if (fd == -1) {
-    VG_(umsg)("ERROR (open)\n");
+    VR_(umsg)("ERROR (open)\n");
     return;
   }
 
   SizeT nLine = LINE_SIZEMAX;
-  HChar *line = VG_(malloc)("vr.loadIncludeExcludeTrace.1", nLine*sizeof(HChar));
+  HChar *line = VR_(malloc)("vr.loadIncludeExcludeTrace.1", nLine*sizeof(HChar));
   Int lineno = 0;
   Bool parseError = False;
 
-  while (! VG_(get_line)(fd, &line, &nLine, &lineno)) {
+  while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {
     HChar * c;
     if (*line == '#' || *line == 0) { // comment or empty line
       continue;
@@ -67,7 +67,7 @@ void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
          c<line+LINE_SIZEMAX && *c != 0 && *c != '\t' && *c != ' ';
          ++c) {}
     if (*c == 0 || c>line+LINE_SIZEMAX-1) {
-      VG_(umsg)("ERROR (parse, line %d) : %s : the following lines are ignored\n", lineno, line);
+      VR_(umsg)("ERROR (parse, line %d) : %s : the following lines are ignored\n", lineno, line);
       parseError = True;
       break;
     }
@@ -79,10 +79,10 @@ void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
          ++c) {}
     vr_addExclude (set, /*fnname=*/ line, /*objname*/ c, True /*used*/, True /*counted*/);
   }
-  VG_(free)(line);
-  VG_(close)(fd);
+  VR_(free)(line);
+  VR_(close)(fd);
   if (!parseError) {
-    VG_(umsg)("OK.\n");
+    VR_(umsg)("OK.\n");
   }
 }
 

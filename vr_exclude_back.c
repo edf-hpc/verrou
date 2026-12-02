@@ -37,8 +37,8 @@
 
 static void vr_freeAddrList (Vr_Addr_List* list);
 static UInt vr_freeExcludeBack (Vr_Exclude_Back* list, Bool verbose);
-static void vr_dumpExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VgFile* openFile, const HChar* fname);
-static void vr_dumpAddrList(Vr_Addr_List* list, VgFile* openFile, const HChar* fname);
+static void vr_dumpExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VR_File* openFile, const HChar* fname);
+static void vr_dumpAddrList(Vr_Addr_List* list, VR_File* openFile, const HChar* fname);
 static Vr_Exclude_Back* vr_addExcludeBack(Vr_Exclude_Back* excludeBack, uint64_t hash, Int nbBack, Addr* ip, Bool used);
 static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const HChar* fname);
 static Vr_Addr_List* vr_addAddrList(Vr_Addr_List* addrList, Addr ip);
@@ -47,7 +47,7 @@ static void vr_printf_back( Int nbBack, Addr* ip);
 
 
 static Vr_Exclude_Back* vr_addExcludeBack (Vr_Exclude_Back* list, uint64_t hash, Int nbBack, Addr* ip, Bool used) {
-  Vr_Exclude_Back * cell = VG_(malloc)("vr.addExcludeBack.1", sizeof(Vr_Exclude_Back));
+  Vr_Exclude_Back * cell = VR_(malloc)("vr.addExcludeBack.1", sizeof(Vr_Exclude_Back));
   cell->hash = hash;
   cell->nbBack = nbBack;
   for(Int i =0; i<nbBack ; i++){
@@ -59,7 +59,7 @@ static Vr_Exclude_Back* vr_addExcludeBack (Vr_Exclude_Back* list, uint64_t hash,
 }
 
 static Vr_Addr_List* vr_addAddrList (Vr_Addr_List* list, Addr ip) {
-  Vr_Addr_List * cell = VG_(malloc)("vr.addAddrList.1", sizeof(Vr_Addr_List));
+  Vr_Addr_List * cell = VR_(malloc)("vr.addAddrList.1", sizeof(Vr_Addr_List));
   cell->ip   = ip;
   cell->next = list;
   return cell;
@@ -286,39 +286,39 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
       HChar absfileBack[512];
 
       if (rep!=NULL) {
-         if(VG_(strlen)(rep) >400){
-            VG_(tool_panic)("too long output path\n");
+         if(VR_(strlen)(rep) >400){
+            VR_(tool_panic)("too long output path\n");
          }
 
          if(!vr_is_dir(rep) ){
             HChar mkdCmd[512];
-            VG_(sprintf)(mkdCmd, "mkdir -p %s", rep);
-            VG_(umsg)("Cmd : %s\n",mkdCmd);
-            Int r=VG_(system)(mkdCmd);
+            VR_(sprintf)(mkdCmd, "mkdir -p %s", rep);
+            VR_(umsg)("Cmd : %s\n",mkdCmd);
+            Int r=VR_(system)(mkdCmd);
             if(r){
-               VG_(tool_panic)("not able to create directory");
+               VR_(tool_panic)("not able to create directory");
             }
          }
-         VG_(sprintf)(absfileAddr, "%s/%s", rep, strAddr);
-         VG_(sprintf)(absfileBack,  "%s/%s", rep, strBack);
+         VR_(sprintf)(absfileAddr, "%s/%s", rep, strAddr);
+         VR_(sprintf)(absfileBack,  "%s/%s", rep, strBack);
       } else {
-         VG_(sprintf)(absfileAddr, "./%s", strAddr);
-         VG_(sprintf)(absfileBack,  "./%s", strBack);
+         VR_(sprintf)(absfileAddr, "./%s", strAddr);
+         VR_(sprintf)(absfileBack,  "./%s", strBack);
       }
-      vrBack->gen_exclude_file = VG_(expand_file_name)("vr.back.strBack",  absfileBack);
-      vrBack->gen_addr_file  =  VG_(expand_file_name)("vr.add.strInfo",   absfileAddr);   
+      vrBack->gen_exclude_file = VR_(expand_file_name)("vr.back.strBack",  absfileBack);
+      vrBack->gen_addr_file  =  VR_(expand_file_name)("vr.add.strInfo",   absfileAddr);   
 
-      vrBack->handlerGenExclude = VG_(fopen)(vrBack->gen_exclude_file ,
-                                             VKI_O_WRONLY | VKI_O_CREAT | VKI_O_EXCL, // VKI_O_TRUNC,
-                                             VKI_S_IRUSR|VKI_S_IWUSR|VKI_S_IRGRP|VKI_S_IROTH);
+      vrBack->handlerGenExclude = VR_(fopen)(vrBack->gen_exclude_file ,
+                                             VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
+                                             VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
 
-      vrBack->handlerAddrList = VG_(fopen)(vrBack->gen_addr_file,
-                                           VKI_O_WRONLY | VKI_O_CREAT | VKI_O_EXCL, // VKI_O_TRUNC,
-                                           VKI_S_IRUSR|VKI_S_IWUSR|VKI_S_IRGRP|VKI_S_IROTH);
+      vrBack->handlerAddrList = VR_(fopen)(vrBack->gen_addr_file,
+                                           VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
+                                           VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
 
       if( vrBack->handlerGenExclude==NULL ||    vrBack->handlerAddrList==NULL){
-         VG_(umsg)("Error with %s or %s",vrBack->gen_exclude_file, vrBack->gen_addr_file);
-         VG_(tool_panic)("backtrace files initialization failed");
+         VR_(umsg)("Error with %s or %s",vrBack->gen_exclude_file, vrBack->gen_addr_file);
+         VR_(tool_panic)("backtrace files initialization failed");
       }
    }
 }
@@ -329,14 +329,14 @@ static UInt vr_freeExcludeBack (Vr_Exclude_Back* list, Bool verbose) {
       count++;
       if(verbose){
         if(!(list->used)){
-           VG_(umsg)("Warning unused backtrace exclude: ");
+           VR_(umsg)("Warning unused backtrace exclude: ");
            vr_printf_back(list->nbBack, list->ip);
-           VG_(umsg)("\n");
+           VR_(umsg)("\n");
         }
      }
 
      Vr_Exclude_Back *next = list->next;
-     VG_(free)(list);
+     VR_(free)(list);
      list = next;
   }
   return count;
@@ -345,73 +345,73 @@ static UInt vr_freeExcludeBack (Vr_Exclude_Back* list, Bool verbose) {
 static void vr_freeAddrList (Vr_Addr_List* list) {
   while (list != NULL) {
     Vr_Addr_List *next = list->next;
-    VG_(free)(list);
+    VR_(free)(list);
     list = next;
   }
 }
 
 void vr_back_finalize(Vr_Back* vrBack){
-   VG_(umsg)("vrback->exclude hashmap repartition\n");
+   VR_(umsg)("vrback->exclude hashmap repartition\n");
    UInt emptyCount=0;
-   VG_(printf)("\t");
+   VR_(printf)("\t");
    for(int i=0; i< HASH_TABLE_SIZE; i++){
       UInt count=vr_freeExcludeBack(vrBack->exclude[i], True);
       if(count!=0){
-         VG_(printf)("%u ", count);
+         VR_(printf)("%u ", count);
       }else{
          emptyCount++;
       }
    }
-   VG_(printf)("(empty cases: %u)\n", emptyCount);
+   VR_(printf)("(empty cases: %u)\n", emptyCount);
 
-   VG_(umsg)("vrback->gen_exclude hashmap repartition\n");
+   VR_(umsg)("vrback->gen_exclude hashmap repartition\n");
    emptyCount=0;
-   VG_(printf)("\t");
+   VR_(printf)("\t");
    for(int i=0; i< HASH_TABLE_SIZE; i++){
       UInt count=vr_freeExcludeBack(vrBack->gen_exclude[i], False);
       if(count!=0){
-         VG_(printf)("%u ", count);
+         VR_(printf)("%u ", count);
       }else{
          emptyCount++;
       }
    }
-   VG_(printf)("(empty cases: %u)\n", emptyCount);
+   VR_(printf)("(empty cases: %u)\n", emptyCount);
 
 
    vr_freeAddrList(vrBack->addr_list);
 }
 
-static void vr_dumpExcludeBack (Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VgFile* fd, const HChar* fname) {
-  if (VG_(clo_verbosity) >0){
-    VG_(umsg)("Dumping backtrace exclusions list to `%s'... ", fname);
+static void vr_dumpExcludeBack (Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VR_File* fd, const HChar* fname) {
+  if (VR_(verbosity) >0){
+    VR_(umsg)("Dumping backtrace exclusions list to `%s'... ", fname);
   }
 
   Vr_Exclude_Back * exclude;
   for ( Int indexHash=0; indexHash< HASH_TABLE_SIZE;indexHash++){
      for (exclude = listTab[indexHash] ; exclude != NULL ; exclude = exclude->next) {
-        VG_(fprintf)(fd,"%d:%lu",exclude->nbBack,exclude->ip[0]);
+        VR_(fprintf)(fd,"%d:%lu",exclude->nbBack,exclude->ip[0]);
         for( Int i=1; i<exclude->nbBack; i++){
-           VG_(fprintf)(fd,",%lu",exclude->ip[i]);
+           VR_(fprintf)(fd,",%lu",exclude->ip[i]);
         }
-        VG_(fprintf)(fd,"\n");
+        VR_(fprintf)(fd,"\n");
      }
   }
-  VG_(fclose)(fd);
-  if(VG_(clo_verbosity) >0){
-     VG_(umsg)("OK.\n");
+  VR_(fclose)(fd);
+  if(VR_(verbosity) >0){
+     VR_(umsg)("OK.\n");
   }
 }
 
 static void vr_printf_back( Int nbBack, Addr* ip){
-     VG_(umsg)("%d:%lu",nbBack, ip[0]);
+     VR_(umsg)("%d:%lu",nbBack, ip[0]);
      for( Int i=1; i<nbBack; i++){
-        VG_(umsg)(",%lu",ip[i]);
+        VR_(umsg)(",%lu",ip[i]);
      }
 }
 
-static void vr_dumpAddrList (Vr_Addr_List* list, VgFile* fd, const HChar* fname) {
-  if (VG_(clo_verbosity) >0){
-    VG_(umsg)("Dumping backtrace addr list to `%s'... ", fname);
+static void vr_dumpAddrList (Vr_Addr_List* list, VR_File* fd, const HChar* fname) {
+  if (VR_(verbosity) >0){
+    VR_(umsg)("Dumping backtrace addr list to `%s'... ", fname);
   }
   Vr_Addr_List * cell;
   DiEpoch de = VG_(current_DiEpoch)();
@@ -431,11 +431,11 @@ static void vr_dumpAddrList (Vr_Addr_List* list, VgFile* fd, const HChar* fname)
                                NULL,
                                linenumPtr);
 
-     VG_(fprintf)(fd,"%lu\t%s\t%s\t%u\n",cell->ip, fnname,filename, linenum);
+     VR_(fprintf)(fd,"%lu\t%s\t%s\t%u\n",cell->ip, fnname,filename, linenum);
   }
-  VG_(fclose)(fd);
-  if(VG_(clo_verbosity) >0){
-     VG_(umsg)("OK.\n");
+  VR_(fclose)(fd);
+  if(VR_(verbosity) >0){
+     VR_(umsg)("OK.\n");
   }
 }
 
@@ -449,47 +449,47 @@ void vr_dumpBack(Vr_Back* vrBack){
 #define LINE_SIZEMAX 512
 
 static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const HChar* fname){
-   if (VG_(clo_verbosity) >0){
-      VG_(umsg)("Loading backtrace exclusions list from `%s'... ", fname);
+   if (VR_(verbosity) >0){
+      VR_(umsg)("Loading backtrace exclusions list from `%s'... ", fname);
    }
-   Int fd = VG_(fd_open)(fname,VKI_O_RDONLY, 0);
+   Int fd = VR_(fd_open)(fname,VR_O_RDONLY, 0);
    if (fd == -1) {
-      VG_(umsg)("\nError while loading backtrace exclusions list from `%s'\n", fname);
-      VG_(tool_panic)("ERROR (open)\n");
+      VR_(umsg)("\nError while loading backtrace exclusions list from `%s'\n", fname);
+      VR_(tool_panic)("ERROR (open)\n");
    }
 
    SizeT nLine = LINE_SIZEMAX;
-   HChar *line = VG_(malloc)("vr.loadBackExcludes.1", nLine*sizeof(HChar));
+   HChar *line = VR_(malloc)("vr.loadBackExcludes.1", nLine*sizeof(HChar));
    Int lineno = 0;
 
    while (! VG_(get_line (fd, &line, &nLine, &lineno))) {
-     if( *line== '#'){ //Workaround : VG_(get_line) can return a comment line for the last line without \n */
+     if( *line== '#'){ //Workaround : VR_(get_line) can return a comment line for the last line without \n */
         continue;
      }
-     // line is 0-terminated by VG_(get_line), which grows the buffer as needed
+     // line is 0-terminated by VR_(get_line), which grows the buffer as needed
      HChar * c;
      for (c = line; *c != ':' && *c!=0; ++c) {}
      if(*c==':'){
         *c=0;
      }else{
-        VG_(umsg)("error while reading %s line %d : invalid format\n", fname, lineno);
-        VG_(tool_panic)("error loadExcludeBack");
+        VR_(umsg)("error while reading %s line %d : invalid format\n", fname, lineno);
+        VR_(tool_panic)("error loadExcludeBack");
      }
-     Int nb = VG_(strtoll10)(line,NULL);
+     Int nb = VR_(strtoll10)(line,NULL);
      if(nb < 1 || nb > BACKTRACE_SIZE){
-        VG_(umsg)("error while reading %s line %d : nb=%d not in [1,BACKTRACE_SIZE=%d]\n", fname, lineno, nb, BACKTRACE_SIZE );
-        VG_(tool_panic)("error loadExcludeBack");
+        VR_(umsg)("error while reading %s line %d : nb=%d not in [1,BACKTRACE_SIZE=%d]\n", fname, lineno, nb, BACKTRACE_SIZE );
+        VR_(tool_panic)("error loadExcludeBack");
      }
      HChar* addrLine=c+1;
      Addr addrTab[BACKTRACE_SIZE];
      for(Int addrIndex=0; addrIndex <nb; addrIndex++){
         for (c = addrLine; *c != ',' && *c != 0 ; ++c) {}
         if(c==addrLine || (*c==0) != (addrIndex==nb-1)){
-           VG_(umsg)("error while reading %s line %d : expected %d addresses\n", fname, lineno, nb);
-           VG_(tool_panic)("error loadExcludeBack");
+           VR_(umsg)("error while reading %s line %d : expected %d addresses\n", fname, lineno, nb);
+           VR_(tool_panic)("error loadExcludeBack");
         }
         *c=0;
-        Addr addr = VG_(strtoull10)(addrLine,NULL);
+        Addr addr = VR_(strtoull10)(addrLine,NULL);
         addrTab[addrIndex]=addr;
         addrLine=c+1;
      }
@@ -497,10 +497,10 @@ static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const 
      uint32_t hashKey=hash & HASH_TABLE_MASK;
      listTab[hashKey] = vr_addExcludeBack(listTab[hashKey], hash, nb, addrTab, False);
    }
-   VG_(free)(line);
-   VG_(close)(fd);
-   if (VG_(clo_verbosity) >0){
-      VG_(umsg)("OK.\n");
+   VR_(free)(line);
+   VR_(close)(fd);
+   if (VR_(verbosity) >0){
+      VR_(umsg)("OK.\n");
    }
 }
 #undef LINE_SIZEMAX
@@ -517,10 +517,10 @@ Bool vr_isInstrumentedBack(Vr_Back* vrBack, Int nbBack, Addr* ip){
       return True;
    }else{
       if(!excludeBack->used){
-         if(VG_(clo_verbosity) >0){
-            VG_(umsg)("using backtrace exclusion rule: ");
+         if(VR_(verbosity) >0){
+            VR_(umsg)("using backtrace exclusion rule: ");
             vr_printf_back(nbBack, ip);
-            VG_(umsg)("\n");
+            VR_(umsg)("\n");
          }
          excludeBack->used=True;
       }

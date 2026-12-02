@@ -53,6 +53,8 @@
 #include "pub_tool_threadstate.h"
 #include "pub_tool_gdbserver.h"
 
+#include "vr_sys.h"
+
 #include "verrou.h"
 
 #include "interflop_backends/statically_integrated_backends.h"

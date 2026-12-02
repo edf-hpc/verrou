@@ -83,7 +83,7 @@ void vr_maybe_record_ErrorOp (Vr_ErrorKind kind, IROp op) {
   VG_(get_StackTrace)(tid, &addr, 1, NULL, NULL, 0);
 
   HChar string[10];
-  VG_(snprintf)(string, 10, "%u", op);
+  VR_(snprintf)(string, 10, "%u", op);
 
   Vr_Error extra;
   extra.instr.op = op;
@@ -97,13 +97,13 @@ void vr_maybe_record_ErrorOp (Vr_ErrorKind kind, IROp op) {
 static void vr_pp_ErrorOp (const Error* err) {
   Vr_Error *extra = VG_(get_error_extra)(err);
 
-  VG_(umsg)("%s: ", vr_get_error_name(err));
-  VG_(message_flush)();
+  VR_(umsg)("%s: ", vr_get_error_name(err));
+  VR_(message_flush)();
   if(extra!=NULL){
      ppIROp (extra->instr.op);
   }
-  VG_(printf)(" (%s)", VG_(get_error_string)(err));
-  VG_(umsg)("\n");
+  VR_(printf)(" (%s)", VG_(get_error_string)(err));
+  VR_(umsg)("\n");
   VG_(pp_ExeContext)(VG_(get_error_where)(err));
 }
 
@@ -179,7 +179,7 @@ void vr_handle_CC (int unused) {
                                 &dirName,
                                 &lineNum );
       VG_(get_fnname_raw)(di, addr, &symName);
-//      VG_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
+//      VR_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
       vr_includeSource_generate (&vr.cancellationSource , symName, fileName, lineNum);
    }
 
@@ -211,13 +211,13 @@ void vr_handle_CD_input (check_subnormal_op_t op, check_subnormal_type_t type, U
                                 &dirName,
                                 &lineNum );
       VG_(get_fnname_raw)(di, addr, &symName);
-//      VG_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
+//      VR_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
       vr_includeSource_generate (&vr.denormInputSource , symName, fileName, lineNum);
    }
 
    if(vr.checkDenorm){
       HChar string[20];
-      VG_(snprintf)(string,20,"%s %s %u", check_denorm_op_name(op), check_denorm_type_name(type), nb);
+      VR_(snprintf)(string,20,"%s %s %u", check_denorm_op_name(op), check_denorm_type_name(type), nb);
       VG_(maybe_record_error)(tid,
                               VR_ERROR_CDI,
                               addr,
@@ -243,13 +243,13 @@ void vr_handle_CD_output (check_subnormal_op_t op, check_subnormal_type_t type) 
                                 &dirName,
                                 &lineNum );
       VG_(get_fnname_raw)(di, addr, &symName);
-//      VG_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
+//      VR_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
       vr_includeSource_generate (&vr.denormOutputSource , symName, fileName, lineNum);
    }
 
    if(vr.checkDenorm){
       HChar string[20];
-      VG_(snprintf)(string,20,"%s %s", check_denorm_op_name(op), check_denorm_type_name(type));
+      VR_(snprintf)(string,20,"%s %s", check_denorm_op_name(op), check_denorm_type_name(type));
 
       VG_(maybe_record_error)(tid,
                               VR_ERROR_CDO,
@@ -262,9 +262,9 @@ void vr_handle_CD_output (check_subnormal_op_t op, check_subnormal_type_t type) 
 
 
 static void vr_pp_ErrorRt (const Error* err) {
-  VG_(umsg)("%s: ", vr_get_error_name(err));
-  VG_(message_flush)();
-  VG_(umsg)("\n");
+  VR_(umsg)("%s: ", vr_get_error_name(err));
+  VR_(message_flush)();
+  VR_(umsg)("\n");
   VG_(pp_ExeContext)(VG_(get_error_where)(err));
 }
 
@@ -279,7 +279,7 @@ Bool vr_recognised_suppression (const HChar* name, Supp* su) {
   Vr_ErrorKind kind;
   for (kind = 0 ; kind < VR_ERROR ; ++kind) {
     const HChar* errorName = vr_error_name(kind);
-    if (errorName && VG_(strcmp)(name, errorName) == 0)
+    if (errorName && VR_(strcmp)(name, errorName) == 0)
       break;
   }
 
@@ -328,7 +328,7 @@ Bool vr_error_matches_suppression (const Error* err, const Supp* su) {
     return False;
   }
 
-  if (VG_(strcmp)(VG_(get_error_string)(err), VG_(get_supp_string)(su)) != 0) {
+  if (VR_(strcmp)(VG_(get_error_string)(err), VG_(get_supp_string)(su)) != 0) {
     return False;
   }
 
@@ -337,18 +337,18 @@ Bool vr_error_matches_suppression (const Error* err, const Supp* su) {
 
 Bool vr_read_extra_suppression_info (Int fd, HChar** bufpp, SizeT* nBufp,
                                      Int* lineno, Supp* su) {
-  // Without extra line VG_(get_line) gives the first location line, which is kept for the core
-  Bool noExtraLine=VG_(get_line)(fd, bufpp, nBufp, lineno);
-  VG_(set_supp_string)(su, VG_(strdup)("vr.resi.1", noExtraLine ? "" : *bufpp));
+  // Without extra line VR_(get_line) gives the first location line, which is kept for the core
+  Bool noExtraLine=VR_(get_line)(fd, bufpp, nBufp, lineno);
+  VG_(set_supp_string)(su, VR_(strdup)("vr.resi.1", noExtraLine ? "" : *bufpp));
   return True;
 }
 
 SizeT vr_print_extra_suppression_info (const Error* err,
                                       /*OUT*/HChar* buf, Int nBuf) {
   if(nBuf<=0) return 0;
-  VG_(strncpy)(buf, VG_(get_error_string)(err), nBuf);
+  VR_(strncpy)(buf, VG_(get_error_string)(err), nBuf);
   buf[nBuf-1]=0; //strncpy does not 0-terminate a truncated string
-  return VG_(strlen)(buf);
+  return VR_(strlen)(buf);
 }
 
 SizeT vr_print_extra_suppression_use (const Supp* su,
