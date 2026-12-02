@@ -39,6 +39,16 @@
 #include "interflop/sqrt/interflop_sqrt.h"
 #include "interflop/interflop.h"
 #include "interflop/interflop_stdlib.h"
+
+/* Trace of each operation (logger_debug, shown with
+   VFC_BACKENDS_LOGGER_LEVEL=debug): compiled only with
+   -DVPREC_DEBUG_OPERATIONS, so that an operation never calls a service of
+   interflop_stdlib (vfprintf) nor a function of the logger */
+#ifdef VPREC_DEBUG_OPERATIONS
+#define vprec_debug_op(...) logger_debug(__VA_ARGS__)
+#else
+#define vprec_debug_op(...) do {} while (0)
+#endif
 #include "interflop/iostream/logger.h"
 #include "interflop_vprec.h"
 #include "interflop_vprec_function_instrumentation.h"
@@ -607,21 +617,21 @@ static inline float _vprec_binary32_unary_op(float a,
   vprec_context_t *ctx = (vprec_context_t *)context;
   float res = 0;
 
-  logger_debug("[Inputs] binary32: a=%+.6a op=%c\n", a, op);
+  vprec_debug_op("[Inputs] binary32: a=%+.6a op=%c\n", a, op);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ib)) {
     a = _vprec_round_binary32(a, 1, context, ctx->binary32_range,
                               ctx->binary32_precision);
-    logger_debug("[Round ] binary32: a=%+.6a op=%c\n", a, op);
+    vprec_debug_op("[Round ] binary32: a=%+.6a op=%c\n", a, op);
   }
 
   perform_unary_op(op, res, a);
-  logger_debug("[Result] binary32: res=%.6a\n", res);
+  vprec_debug_op("[Result] binary32: res=%.6a\n", res);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ob)) {
     res = _vprec_round_binary32(res, 0, context, ctx->binary32_range,
                                 ctx->binary32_precision);
-    logger_debug("[Round ] binary32: res=%+.6a\n", res);
+    vprec_debug_op("[Round ] binary32: res=%+.6a\n", res);
   }
 
   return res;
@@ -632,21 +642,21 @@ static inline double _vprec_binary64_unary_op(double a,
                                               void *context) {
   vprec_context_t *ctx = (vprec_context_t *)context;
   double res = 0;
-  logger_debug("[Inputs] binary64: a=%+.13a op=%c\n", a, op);
+  vprec_debug_op("[Inputs] binary64: a=%+.13a op=%c\n", a, op);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ib)) {
     a = _vprec_round_binary64(a, 1, context, ctx->binary64_range,
                               ctx->binary64_precision);
-    logger_debug("[Round ] binary64: a=%+.13a op=%c\n", a, op);
+    vprec_debug_op("[Round ] binary64: a=%+.13a op=%c\n", a, op);
   }
 
   perform_unary_op(op, res, a);
-  logger_debug("[Result] binary64: res=%.13a\n", res);
+  vprec_debug_op("[Result] binary64: res=%.13a\n", res);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ob)) {
     res = _vprec_round_binary64(res, 0, context, ctx->binary64_range,
                                 ctx->binary64_precision);
-    logger_debug("[Round ] binary64: res=%+.13a\n", res);
+    vprec_debug_op("[Round ] binary64: res=%+.13a\n", res);
   }
 
   return res;
@@ -659,23 +669,23 @@ static inline float _vprec_binary32_binary_op(float a, float b,
   vprec_context_t *ctx = (vprec_context_t *)context;
   float res = 0;
 
-  logger_debug("[Inputs] binary32: a=%+.6a b=%+.6a op=%c\n", a, b, op);
+  vprec_debug_op("[Inputs] binary32: a=%+.6a b=%+.6a op=%c\n", a, b, op);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ib)) {
     a = _vprec_round_binary32(a, 1, context, ctx->binary32_range,
                               ctx->binary32_precision);
     b = _vprec_round_binary32(b, 1, context, ctx->binary32_range,
                               ctx->binary32_precision);
-    logger_debug("[Round ] binary32: a=%+.6a b=%+.6a op=%c\n", a, b, op);
+    vprec_debug_op("[Round ] binary32: a=%+.6a b=%+.6a op=%c\n", a, b, op);
   }
 
   perform_binary_op(op, res, a, b);
-  logger_debug("[Result] binary32: res=%.6a\n", res);
+  vprec_debug_op("[Result] binary32: res=%.6a\n", res);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ob)) {
     res = _vprec_round_binary32(res, 0, context, ctx->binary32_range,
                                 ctx->binary32_precision);
-    logger_debug("[Round ] binary32: res=%+.6a\n", res);
+    vprec_debug_op("[Round ] binary32: res=%+.6a\n", res);
   }
 
   return res;
@@ -686,23 +696,23 @@ static inline double _vprec_binary64_binary_op(double a, double b,
                                                void *context) {
   vprec_context_t *ctx = (vprec_context_t *)context;
   double res = 0;
-  logger_debug("[Inputs] binary64: a=%+.13a b=%+.13a op=%c\n", a, b, op);
+  vprec_debug_op("[Inputs] binary64: a=%+.13a b=%+.13a op=%c\n", a, b, op);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ib)) {
     a = _vprec_round_binary64(a, 1, context, ctx->binary64_range,
                               ctx->binary64_precision);
     b = _vprec_round_binary64(b, 1, context, ctx->binary64_range,
                               ctx->binary64_precision);
-    logger_debug("[Round ] binary64: a=%+.13a b=%+.13a op=%c\n", a, b, op);
+    vprec_debug_op("[Round ] binary64: a=%+.13a b=%+.13a op=%c\n", a, b, op);
   }
 
   perform_binary_op(op, res, a, b);
-  logger_debug("[Result] binary64: res=%.13a\n", res);
+  vprec_debug_op("[Result] binary64: res=%.13a\n", res);
 
   if ((ctx->mode == vprecmode_full) || (ctx->mode == vprecmode_ob)) {
     res = _vprec_round_binary64(res, 0, context, ctx->binary64_range,
                                 ctx->binary64_precision);
-    logger_debug("[Round ] binary64: res=%+.13a\n", res);
+    vprec_debug_op("[Round ] binary64: res=%+.13a\n", res);
   }
 
   return res;
