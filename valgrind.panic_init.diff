@@ -1,0 +1,38 @@
+diff --git a/coregrind/m_libcassert.c b/coregrind/m_libcassert.c
+index e757aa59e..4e8b7e939 100644
+--- a/coregrind/m_libcassert.c
++++ b/coregrind/m_libcassert.c
+@@ -414,8 +414,6 @@ static void show_sched_status_wrk ( Bool host_stacktrace,
+       Addr stacktop;
+       Addr ips[BACKTRACE_DEPTH];
+       Int  n_ips;
+-      ThreadState *tst 
+-         = VG_(get_ThreadState)( VG_(lwpid_to_vgtid_dead_ok)(VG_(gettid)()));
+  
+       // If necessary, fake up an ExeContext which is of our actual real CPU
+       // state.  Could cause problems if we got the panic/exception within the
+@@ -429,7 +427,23 @@ static void show_sched_status_wrk ( Bool host_stacktrace,
+          startRegs = *startRegsIN;
+       }
+  
+-      stacktop = tst->os_state.valgrind_stack_init_SP;
++      if (VG_(threads) != NULL) {
++         ThreadState *tst
++            = VG_(get_ThreadState)( VG_(lwpid_to_vgtid_dead_ok)(VG_(gettid)()));
++         stacktop = tst->os_state.valgrind_stack_init_SP;
++      } else {
++         /* Scheduler not yet initialised (e.g. panic of a tool while it
++            processes its command line options or in its post_clo_init):
++            no thread state, Valgrind runs on its interim stack, whose
++            active part is at most VG_DEFAULT_STACK_ACTIVE_SZB above the
++            current stack pointer. */
++         const NSegment *seg = VG_(am_find_nsegment)(startRegs.r_sp);
++         stacktop = startRegs.r_sp + VG_DEFAULT_STACK_ACTIVE_SZB;
++         if (seg == NULL)
++            stacktop = startRegs.r_sp;
++         else if (stacktop > seg->end)
++            stacktop = seg->end;
++      }
+ 
+       n_ips = 
+          VG_(get_StackTrace_wrk)(

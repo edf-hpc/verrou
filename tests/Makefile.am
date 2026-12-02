@@ -4,7 +4,7 @@ include $(top_srcdir)/Makefile.tool-tests.am
 SUBDIRS = .
 DIST_SUBDIRS = .
 
-dist_noinst_SCRIPTS = filter_stderr filter_stdout filter_iomatch_count
+dist_noinst_SCRIPTS = filter_stderr filter_stdout filter_iomatch_count filter_panic
 
 EXTRA_DIST = \
 	clreq.vgtest      clreq.stderr.exp      clreq.stdout.exp \
@@ -60,6 +60,7 @@ EXTRA_DIST = \
 	iomatch-file.stderr.exp iomatch-file.stdout.exp iomatch-file.vgtest iomatch-file.script \
 	iomatch-close.stderr.exp iomatch-close.stdout.exp iomatch-close.vgtest iomatch-close.script \
 	iomatch-nomatch.stderr.exp iomatch-nomatch.stdout.exp iomatch-nomatch.vgtest iomatch-nomatch.script \
+	iomatch-panic-init.stderr.exp iomatch-panic-init.stdout.exp iomatch-panic-init.vgtest iomatch-panic-init.script \
 	mcaquad-sqrt-back.stderr.exp mcaquad-sqrt-back.stdout.exp mcaquad-sqrt-back.vgtest \
 	suppression-nan.stderr.exp suppression-nan.vgtest suppression-nan.supp \
 	suppression-denorm.stderr.exp suppression-denorm.vgtest suppression-denorm.supp \

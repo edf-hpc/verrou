@@ -1,0 +1,5 @@
+vr_IOmatchCLR: permutable-bmatch-indexes 1 2: only 2 bmatch/cmatch keys
+Verrou: the 'impossible' happened:
+   vr_IOmatchCLR: vr_reorgEnd>=vr_nbMatch
+sched status:
+  scheduler not yet initialised

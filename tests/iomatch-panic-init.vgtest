@@ -1,0 +1,4 @@
+prog: iomatch-file
+vgopts: --IOmatch-clr=iomatch-panic-init.script
+stderr_filter: filter_panic
+cleanup: rm -f iomatch-panic-init.script.log-*
