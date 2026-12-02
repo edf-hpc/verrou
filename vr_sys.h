@@ -149,10 +149,9 @@ typedef VgFile VR_File;
 #define vr_sys_fprintf        VG_(fprintf)
 #define vr_sys_fclose         VG_(fclose)
 
-// File name with %p (pid) and %q{VAR} (environment variable) expanded,
-// relative to the initial working directory ; the option name is used in
-// the error messages
-#define vr_sys_expand_file_name VG_(expand_file_name)
+// Working directory at the start of the process (NULL if it does not
+// exist anymore): base of the relative file names (vr_expand.h)
+#define vr_sys_get_startup_wd VG_(get_startup_wd)
 
 #define VR_O_RDONLY  VKI_O_RDONLY
 #define VR_O_WRONLY  VKI_O_WRONLY

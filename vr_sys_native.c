@@ -12,9 +12,8 @@
      F. Févotte     <francois.fevotte@edf.fr>
      B. Lathuilière <bruno.lathuiliere@edf.fr>
 
-   VR_(get_line) and VR_(expand_file_name) reproduce the behaviour of
-   VG_(get_line) (coregrind/m_errormgr.c) and VG_(expand_file_name)
-   (coregrind/m_options.c) of Valgrind:
+   VR_(get_line) reproduces the behaviour of VG_(get_line)
+   (coregrind/m_errormgr.c) of Valgrind:
    Copyright (C) 2000-2017 Julian Seward, jseward@acm.org
 
    This program is free software; you can redistribute it and/or
@@ -290,105 +289,10 @@ VR_File* vr_sys_fopen (const HChar* name, Int flags, Int mode) {
    return fp;
 }
 
-static void vr_sys_bad_file_name (const HChar* option_name, const HChar* format,
-                                  const HChar* message) {
-   fprintf(stderr, "verrou: Bad option: %s=%s\nverrou: %s", option_name, format, message);
-   exit(1);
-}
-
-// %% -> %, %p -> pid, %n -> sequence number in the process, %q{VAR} ->
-// value of VAR (error if unset) ; relative names are prefixed by the
-// working directory (Valgrind: the one at startup)
-HChar* vr_sys_expand_file_name (const HChar* option_name, const HChar* format) {
-   static Int last_pid = 0;
-   static Int seq_nr = 0;
-   if (format[0] == 0)
-      vr_sys_bad_file_name(option_name, format, "No filename given\n");
-   if (format[0] == '~')
-      vr_sys_bad_file_name(option_name, format,
-                           "Filename begins with '~'\n"
-                           "You probably expected the shell to expand the '~', but it\n"
-                           "didn't.  The rules for '~'-expansion vary from shell to shell.\n"
-                           "You might have more luck using $HOME instead.\n");
-
-   SizeT len = strlen(format) + 1;
-   SizeT j = 0;
-   HChar* out = vr_sys_malloc("vr.sys.efn.1", len);
-#define VR_ENSURE_SPACE(x)                                    \
-   if (j + (x) >= len) {                                      \
-      len += 10 + (x);                                        \
-      HChar* newOut = realloc(out, len);                      \
-      if (newOut == NULL) vr_sys_tool_panic("out of memory"); \
-      out = newOut;                                           \
-   }
-
-   const HChar* f = format;
-   while (*f) {
-      if (*f != '%') {
-         VR_ENSURE_SPACE(1);
-         out[j++] = *f++;
-         continue;
-      }
-      f++;
-      if (*f == '%') {
-         VR_ENSURE_SPACE(1);
-         out[j++] = *f++;
-      } else if (*f == 'p') {
-         VR_ENSURE_SPACE(10);
-         j += (SizeT)sprintf(&out[j], "%d", (Int)getpid());
-         f++;
-      } else if (*f == 'n') {
-         Int pid = (Int)getpid();
-         if (last_pid != pid)
-            seq_nr = 0;
-         last_pid = pid;
-         seq_nr++;
-         VR_ENSURE_SPACE(10);
-         j += (SizeT)sprintf(&out[j], "%d", seq_nr);
-         f++;
-      } else if (*f == 'q') {
-         f++;
-         if (*f != '{')
-            vr_sys_bad_file_name(option_name, format, "Expected '{' after '%q'\n");
-         const HChar* name = ++f;
-         while (*f != '}') {
-            if (*f == 0)
-               vr_sys_bad_file_name(option_name, format, "Missing '}' in %q specifier\n");
-            f++;
-         }
-         SizeT nameLen = (SizeT)(f - name);
-         HChar varName[nameLen + 1];
-         memcpy(varName, name, nameLen);
-         varName[nameLen] = 0;
-         const HChar* value = getenv(varName);
-         if (value == NULL) {
-            fprintf(stderr, "verrou: Bad option: %s=%s\nverrou: Environment variable '%s' is not set\n",
-                    option_name, format, varName);
-            exit(1);
-         }
-         f++;
-         SizeT valueLen = strlen(value);
-         VR_ENSURE_SPACE(valueLen);
-         memcpy(&out[j], value, valueLen);
-         j += valueLen;
-      } else {
-         vr_sys_bad_file_name(option_name, format, "Expected 'p' or 'q' or '%' after '%'\n");
-      }
-   }
-   VR_ENSURE_SPACE(1);
-   out[j] = 0;
-#undef VR_ENSURE_SPACE
-
-   if (out[0] != '/') {
-      HChar* cwd = getcwd(NULL, 0);
-      if (cwd == NULL)
-         vr_sys_bad_file_name(option_name, format,
-                              "Current working dir doesn't exist, use absolute path\n");
-      HChar* absout = vr_sys_malloc("vr.sys.efn.2", strlen(cwd) + 1 + strlen(out) + 1);
-      sprintf(absout, "%s/%s", cwd, out);
-      free(cwd);
-      free(out);
-      out = absout;
-   }
-   return out;
+// getcwd at the first call (the start of the native tests)
+const HChar* vr_sys_get_startup_wd (void) {
+   static HChar* startup_wd = NULL;
+   if (startup_wd == NULL)
+      startup_wd = getcwd(NULL, 0);
+   return startup_wd;
 }

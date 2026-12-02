@@ -85,4 +85,27 @@ check_trace "excluded by pattern"   "compute_a"           "compute_*	*"     "*_b
 check_trace "excluded exact"        "compute_a other_c"   "*	*/excl"        "compute_b	$PROG"
 check_trace "question mark"         "compute_b"           "compute_?	*"     "compute_a	*"
 check_trace "all excluded"          ""                    "*	*"             "*	*"
+
+# the names of the files read are expanded (%q{VAR}, %p), as the generated ones
+mkdir -p expand && printf "compute_a\t*\n" > expand/rules.exclude
+res=($(VR_EXCL_DIR=expand $VALGRIND --tool=verrou --rounding-mode=upward --exclude=%q{VR_EXCL_DIR}/rules.exclude $PROG 2> verrou.log))
+if [ "${res[0]}" == "${native[0]}" ] && [ "${res[1]}" != "${native[1]}" ]; then
+    echo "OK  --exclude=%q{VAR}/file"
+else
+    echo "KO  --exclude=%q{VAR}/file"; cat verrou.log; status=1
+fi
+rm -rf trace && mkdir trace
+printf "compute_b\t*\n" > expand/trace.include
+VR_EXCL_DIR=expand $VALGRIND --tool=verrou --trace=%q{VR_EXCL_DIR}/trace.include --output-trace-rep=trace $PROG > /dev/null 2> verrou.log
+got=$(cat trace/trace_bb_info.log-* | awk -F' : ' '{print $2}' | grep -x -E "compute_a|compute_b|other_c" | sort -u | tr '\n' ' ')
+[ "${got% }" == "compute_b" ] && echo "OK  --trace=%q{VAR}/file" || { echo "KO  --trace=%q{VAR}/file: got '$got'"; cat verrou.log; status=1; }
+# unset variable: error of the user, not a panic
+$VALGRIND --tool=verrou --exclude=%q{VR_EXCL_UNSET}/rules.exclude $PROG > /dev/null 2> verrou.log
+rc=$?
+if [ $rc == 1 ] && grep -q "Error: --exclude=%q{VR_EXCL_UNSET}/rules.exclude: environment variable 'VR_EXCL_UNSET' is not set" verrou.log \
+        && ! grep -q impossible verrou.log; then
+    echo "OK  --exclude=%q{UNSET}: error"
+else
+    echo "KO  --exclude=%q{UNSET}: return code $rc"; cat verrou.log; status=1
+fi
 exit $status

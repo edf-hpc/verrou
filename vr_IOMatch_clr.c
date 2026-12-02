@@ -529,7 +529,7 @@ static VR_File* openOutputIOMatchFile(const HChar * fileName, const HChar * file
      VR_(user_error)("vr_IOmatch_clr : output filename too long");
   }
 
-  const HChar * strFilenameExpanded=   VR_(expand_file_name)(strPost,  strFilename);
+  const HChar * strFilenameExpanded=   vr_expand_file_name("--IOmatch-clr",  strFilename);
 
   VR_(umsg)("Open IOMatchClr output file : `%s'... \n", strFilenameExpanded);
   VR_File* vr_IOmatchCLRFile = VR_(fopen)(strFilenameExpanded,

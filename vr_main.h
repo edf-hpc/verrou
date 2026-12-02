@@ -54,6 +54,7 @@
 #include "pub_tool_gdbserver.h"
 
 #include "vr_sys.h"
+#include "vr_expand.h"
 
 #include "verrou.h"
 

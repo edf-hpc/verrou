@@ -137,7 +137,7 @@ void vr_traceBB_initialize(char* path){
 
   if (path!=NULL) {
     if(VG_(strlen)(path) >400){
-      VG_(tool_panic)("too long output path\n");
+      VR_(user_error)("too long output path\n");
     }
 
     if(!vr_is_dir(path) ){
@@ -146,7 +146,7 @@ void vr_traceBB_initialize(char* path){
       VG_(umsg)("Cmd : %s\n",mkdCmd);
       Int r=VG_(system)(mkdCmd);
       if(r){
-	VG_(tool_panic)("not able to create directory");
+	VR_(user_error)("not able to create directory");
       }
     }
     VG_(sprintf)(absfileInfo, "%s/%s", path, strInfo);
@@ -156,8 +156,8 @@ void vr_traceBB_initialize(char* path){
     VG_(sprintf)(absfileCov,  "./%s", strCov);
   }
 
-  const HChar * strExpInfo= VG_(expand_file_name)("vr.traceBB.strInfo",  absfileInfo);
-  const HChar * strExpCov=  VG_(expand_file_name)("vr.traceBB.strCov",   absfileCov);
+  const HChar * strExpInfo= vr_expand_file_name("--trace", absfileInfo);
+  const HChar * strExpCov=  vr_expand_file_name("--trace", absfileCov);
 
   vr_out_bb_info = VG_(fopen)(strExpInfo,
 			      VKI_O_WRONLY | VKI_O_CREAT | VKI_O_EXCL, // VKI_O_TRUNC,
@@ -169,7 +169,7 @@ void vr_traceBB_initialize(char* path){
 
   if(/*vr_out_bb_trace==NULL || */ vr_out_bb_info==NULL /*|| vr_out_bb_info_backtrace==NULL */|| vr_out_bb_cov==NULL){
     VG_(umsg)("Error with %s or %s",strExpInfo,strExpCov);
-    VG_(tool_panic)("trace file initialization failed");
+    VR_(user_error)("trace file initialization failed");
   }
 };
 

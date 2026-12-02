@@ -220,10 +220,13 @@ vr.instrument_soft_used= True;"""),
 
     # Exclusion of symbols
     Str("--gen-exclude", env="VERROU_GEN_EXCLUDE", complete="file", code="""\
-vr.excludeFile = VR_(expand_file_name)("vr.process_clo.gen-exclude", str);
+vr.excludeFile = vr_expand_file_name("--gen-exclude", str);
 vr.genExcludeBool = True;"""),
     Str("--exclude", env="VERROU_EXCLUDE", complete="file",
-        code="vr_loadExcludeSet(&vr.exclude, str);"),
+        code="""\
+HChar* file = vr_expand_file_name("--exclude", str);
+vr_loadExcludeSet(&vr.exclude, file);
+VR_(free)(file);"""),
     Enum("--libm", "vr.excludeDetect", values=[
         ("auto_exclude", "True", "vr.loadInterLibm = False;"),
         ("manual_exclude", "False", "vr.loadInterLibm = False;"),
@@ -234,47 +237,56 @@ vr.genExcludeBool = True;"""),
 
     # Traces
     Str("--trace", env="VERROU_TRACE", complete="file", code="""\
-vr_loadIncludeExcludeTraceSet(&vr.includeTrace, str);
+HChar* file = vr_expand_file_name("--trace", str);
+vr_loadIncludeExcludeTraceSet(&vr.includeTrace, file);
+VR_(free)(file);
 vr.genTrace = True;"""),
     Str("--trace-exclude", env="VERROU_TRACE_EXCLUDE", complete="file",
-        code="vr_loadIncludeExcludeTraceSet(&vr.excludeTrace, str);"),
+        code="""\
+HChar* file = vr_expand_file_name("--trace-exclude", str);
+vr_loadIncludeExcludeTraceSet(&vr.excludeTrace, file);
+VR_(free)(file);"""),
     Enum("--trace-type", "vr.traceType", env="VERROU_TRACE_TYPE", values=[
         ("back_cover", "VR_BACK_COVER"),
         ("bb_cover", "VR_BB_COVER")]),
 
     # Backtraces
     Str("--gen-backtrace", env="VERROU_GEN_BACKTRACE", complete="dir", code="""\
-vr.genBackTraceRep = VR_(expand_file_name)("vr.process_clo.back-rep", str);
+vr.genBackTraceRep = vr_expand_file_name("--gen-backtrace", str);
 vr.genBackTraceBool = True;"""),
     Str("--exclude-backtrace", env="VERROU_EXCLUDE_BACKTRACE", complete="file", code="""\
-vr.backExcludeFile = VR_(expand_file_name)("vr.process_clo.backtrace", str);
+vr.backExcludeFile = vr_expand_file_name("--exclude-backtrace", str);
 if(vr.backExcludeFile==NULL){
    VR_(umsg)("problem backExcludeFile\\n");
 }
 vr.useBackTraceBool = True;"""),
     Str("--output-trace-rep", env="VERROU_OUTPUT_TRACE_REP", complete="dir",
-        code='vr.outputTraceRep = VR_(expand_file_name)("vr.process_clo.trace-rep", str);'),
+        code='vr.outputTraceRep = vr_expand_file_name("--output-trace-rep", str);'),
 
     # Instrumentation of the given source lines only
     Str("--gen-source", env="VERROU_GEN_SOURCE", complete="file", code="""\
-vr.includeSourceFile = VR_(expand_file_name)("vr.process_clo.gen-source", str);
+vr.includeSourceFile = vr_expand_file_name("--gen-source", str);
 vr.genIncludeSource = True;"""),
     Str("--source", env="VERROU_SOURCE", complete="file", code="""\
-vr.includeSource = vr_loadIncludeSourceList(vr.includeSource, str);
+HChar* file = vr_expand_file_name("--source", str);
+vr.includeSource = vr_loadIncludeSourceList(vr.includeSource, file);
+VR_(free)(file);
 vr.sourceActivated = True;"""),
     Str("--warn-unknown-source", env="VERROU_WARN_UNKNOWN_SOURCE", complete="file", code="""\
-vr.excludeSourceRead = vr_loadIncludeSourceList(vr.excludeSourceRead, str);
+HChar* file = vr_expand_file_name("--warn-unknown-source", str);
+vr.excludeSourceRead = vr_loadIncludeSourceList(vr.excludeSourceRead, file);
+VR_(free)(file);
 vr.sourceExcludeActivated = True;"""),
 
     # Dumps of the cancellations and denormalized numbers
     Str("--cc-gen-file", complete="file", code="""\
-vr.cancellationDumpFile = VR_(expand_file_name)("vr.process_clo.cc-file", str);
+vr.cancellationDumpFile = vr_expand_file_name("--cc-gen-file", str);
 vr.dumpCancellation = True;"""),
     Str("--cdi-gen-file", complete="file", code="""\
-vr.denormInputDumpFile = VR_(expand_file_name)("vr.process_clo.cd-file", str);
+vr.denormInputDumpFile = vr_expand_file_name("--cdi-gen-file", str);
 vr.dumpDenormIn = True;"""),
     Str("--cdo-gen-file", complete="file", code="""\
-vr.denormOutputDumpFile = VR_(expand_file_name)("vr.process_clo.cd-file", str);
+vr.denormOutputDumpFile = vr_expand_file_name("--cdo-gen-file", str);
 vr.dumpDenormOut = True;"""),
     Bool("--count-denorm", "vr.counterDenorm", env="VERROU_COUNT_DENORM"),
 
@@ -287,10 +299,10 @@ if(vr.firstSeed==(ULong)(-1)){
 
     # IOMatch
     Str("--IOmatch-clr", env="VERROU_IOMATCH_CLR", complete="file", code="""\
-vr.IOMatchScript = VR_(expand_file_name)("vr.process_clo.IOMatch-clr", str);
+vr.IOMatchScript = vr_expand_file_name("--IOmatch-clr", str);
 vr.useIOMatchCLR=True;"""),
     Str("--output-IOmatch-rep", env="VERROU_OUTPUT_IOMATCH_REP", complete="dir",
-        code='vr.outputIOMatchRep = VR_(expand_file_name)("vr.process_clo.IOMatch-rep", str);'),
+        code='vr.outputIOMatchRep = vr_expand_file_name("--output-IOmatch-rep", str);'),
     Str("--IOmatch-file-pattern", env="VERROU_IOMATCH_FILE_PATTERN", code="""\
 vr.IOMatchFileDescriptor=-1;
 vr.outputIOMatchFilePattern = VR_(strdup)("vr.process_clo.IOMatch-file-pattern", str);"""),

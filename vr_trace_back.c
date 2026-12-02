@@ -167,9 +167,9 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
       VR_(sprintf)(absfileBBAddr,  "./%s", strBBAddr);
       VR_(sprintf)(absfileCover,  "./%s",  strCover);
    }
-   vrTrace->cover_file = VR_(expand_file_name)("vr.cover.strBack",  absfileCover);
-   vrTrace->back_addr_file  =  VR_(expand_file_name)("vr.backAddr.strInfo",   absfileBackAddr);
-   vrTrace->bb_addr_file  =  VR_(expand_file_name)("vr.BBAddr.strInfo",   absfileBBAddr);
+   vrTrace->cover_file = vr_expand_file_name("--output-trace-rep",  absfileCover);
+   vrTrace->back_addr_file  =  vr_expand_file_name("--output-trace-rep",   absfileBackAddr);
+   vrTrace->bb_addr_file  =  vr_expand_file_name("--output-trace-rep",   absfileBBAddr);
 
    vrTrace->handlerCover = VR_(fopen)(vrTrace->cover_file ,
                                       VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,

@@ -122,7 +122,7 @@ VR_File* vr_sys_fopen (const HChar* name, Int flags, Int mode);
 #define vr_sys_fprintf        fprintf
 #define vr_sys_fclose         fclose
 
-HChar* vr_sys_expand_file_name (const HChar* option_name, const HChar* format);
+const HChar* vr_sys_get_startup_wd (void);
 
 #define VR_O_RDONLY  O_RDONLY
 #define VR_O_WRONLY  O_WRONLY

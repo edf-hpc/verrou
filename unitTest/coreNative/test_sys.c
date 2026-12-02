@@ -2,6 +2,7 @@
    semantics as the Valgrind services they replace */
 
 #include "test_common.h"
+#include "vr_expand.h"
 
 static void test_string_match (void) {
    CHECK(VR_(string_match)("abc", "abc"));
@@ -85,36 +86,78 @@ static void test_get_line (void) {
    CHECK(strlen(res) == sizeof longLine - 2 + 1);
 }
 
+// the expansion of format exits with code 1 and a message containing expected
+static Bool expand_error (const char* format, const char* expected) {
+   int fds[2];
+   if (pipe(fds) != 0) return False;
+   fflush(stdout);
+   fflush(stderr);
+   pid_t pid = fork();
+   if (pid == 0) {
+      dup2(fds[1], 2);
+      close(fds[0]);
+      vr_expand_file_name("--opt", format);
+      _exit(0); // not reached on error
+   }
+   close(fds[1]);
+   char buf[1024];
+   ssize_t n, total = 0;
+   while ((n = read(fds[0], buf + total, sizeof buf - 1 - total)) > 0) total += n;
+   buf[total] = 0;
+   close(fds[0]);
+   int status;
+   waitpid(pid, &status, 0);
+   Bool ok = WIFEXITED(status) && WEXITSTATUS(status) == 1 && strstr(buf, expected) != NULL;
+   if (!ok) fprintf(stderr, "expand_error(%s): status %d, message: %s\n", format, status, buf);
+   return ok;
+}
+
 static void test_expand_file_name (void) {
    char expected[8192];
    char cwd[4096];
    CHECK(getcwd(cwd, sizeof cwd) != NULL);
 
-   HChar* r = VR_(expand_file_name)("opt", "/abs/name");
+   HChar* r = vr_expand_file_name("opt", "/abs/name");
    CHECK_STR(r, "/abs/name");
    VR_(free)(r);
 
-   r = VR_(expand_file_name)("opt", "rel/name");
+   r = vr_expand_file_name("opt", "rel/name");
    snprintf(expected, sizeof expected, "%s/rel/name", cwd);
    CHECK_STR(r, expected);
    VR_(free)(r);
 
-   r = VR_(expand_file_name)("opt", "/a/%p.%%");
+   r = vr_expand_file_name("opt", "/a/%p.%%");
    snprintf(expected, sizeof expected, "/a/%d.%%", (int)getpid());
    CHECK_STR(r, expected);
    VR_(free)(r);
 
    setenv("VR_TEST_VAR", "a_rather_long_value_to_grow_the_buffer", 1);
-   r = VR_(expand_file_name)("opt", "/x/%q{VR_TEST_VAR}/y");
+   r = vr_expand_file_name("opt", "/x/%q{VR_TEST_VAR}/y");
    CHECK_STR(r, "/x/a_rather_long_value_to_grow_the_buffer/y");
    VR_(free)(r);
 
-   r = VR_(expand_file_name)("opt", "/n%n");
-   HChar* r2 = VR_(expand_file_name)("opt", "/n%n");
+   r = vr_expand_file_name("opt", "/n%n");
+   HChar* r2 = vr_expand_file_name("opt", "/n%n.%n");
    CHECK_STR(r, "/n1");
-   CHECK_STR(r2, "/n2");
+   CHECK_STR(r2, "/n2.3");
    VR_(free)(r);
    VR_(free)(r2);
+
+   // a relative name made absolute by %q{VAR} is not prefixed
+   setenv("VR_TEST_ABS", "/abs", 1);
+   r = vr_expand_file_name("opt", "%q{VR_TEST_ABS}/f");
+   CHECK_STR(r, "/abs/f");
+   VR_(free)(r);
+
+   // errors of the user: message with the option, exit code 1
+   unsetenv("VR_TEST_UNSET");
+   CHECK(expand_error("/a/%q{VR_TEST_UNSET}", "--opt=/a/%q{VR_TEST_UNSET}: environment variable 'VR_TEST_UNSET' is not set"));
+   CHECK(expand_error("/a/%q{VR_TEST", "--opt=/a/%q{VR_TEST: missing '}' in %q specifier"));
+   CHECK(expand_error("/a/%qVAR", "--opt=/a/%qVAR: expected '{' after '%q'"));
+   CHECK(expand_error("/a/%x", "--opt=/a/%x: expected 'p', 'n', 'q' or '%' after '%'"));
+   CHECK(expand_error("/a/%", "--opt=/a/%: expected 'p', 'n', 'q' or '%' after '%'"));
+   CHECK(expand_error("~/a", "--opt=~/a: file name beginning with '~'"));
+   CHECK(expand_error("", "--opt=: no file name given"));
 }
 
 static void test_files (void) {

@@ -305,8 +305,8 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
          VR_(sprintf)(absfileAddr, "./%s", strAddr);
          VR_(sprintf)(absfileBack,  "./%s", strBack);
       }
-      vrBack->gen_exclude_file = VR_(expand_file_name)("vr.back.strBack",  absfileBack);
-      vrBack->gen_addr_file  =  VR_(expand_file_name)("vr.add.strInfo",   absfileAddr);   
+      vrBack->gen_exclude_file = vr_expand_file_name("--gen-backtrace",  absfileBack);
+      vrBack->gen_addr_file  =  vr_expand_file_name("--gen-backtrace",   absfileAddr);   
 
       vrBack->handlerGenExclude = VR_(fopen)(vrBack->gen_exclude_file ,
                                              VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
