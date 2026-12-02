@@ -90,9 +90,26 @@
 #define vr_sys_verbosity      VG_(clo_verbosity)
 
 /*--- Errors and termination ------------------------------------------*/
+// Internal error of verrou (a bug): report with stack traces, then exit
 #define vr_sys_tool_panic     VG_(tool_panic)
 #define vr_sys_assert_fail    VG_(assert_fail)
 #define vr_sys_exit           VG_(exit)
+
+// Error of the user or of the environment (option, script, rule file,
+// output directory...): "Error: " and the message (a final \n is added if
+// missing), then exit with code 1, without the report of an internal error
+__attribute__((noreturn)) PRINTF_CHECK(1, 2)
+static inline void vr_sys_user_error(const HChar* format, ...) {
+   HChar msg[1024];
+   va_list vargs;
+   va_start(vargs, format);
+   VG_(vsnprintf)(msg, sizeof(msg), format, vargs);
+   va_end(vargs);
+   SizeT len = VG_(strlen)(msg);
+   VG_(umsg)("Error: %s%s", msg, (len > 0 && msg[len-1] == '\n') ? "" : "\n");
+   VG_(message_flush)();
+   VG_(exit)(1);
+}
 
 /*--- Memory (cc: cost centre, a name for the allocation statistics) ---*/
 #define vr_sys_malloc         VG_(malloc)

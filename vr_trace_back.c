@@ -147,7 +147,7 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
 
    if (rep!=NULL) {
       if(VR_(strlen)(rep) >400){
-         VR_(tool_panic)("too long output path\n");
+         VR_(user_error)("too long output path\n");
       }
 
       if(!vr_is_dir(rep) ){
@@ -156,7 +156,7 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
          VR_(umsg)("Cmd : %s\n",mkdCmd);
          Int r=VR_(system)(mkdCmd);
          if(r){
-            VR_(tool_panic)("not able to create directory");
+            VR_(user_error)("not able to create directory");
          }
       }
       VR_(sprintf)(absfileBackAddr, "%s/%s", rep, strBackAddr);
@@ -185,7 +185,7 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
 
    if( vrTrace->handlerCover==NULL ||    vrTrace->handlerBackAddrList==NULL || vrTrace->handlerBBAddrList==NULL){
       VR_(umsg)("Error with %s or %s or %s\n",vrTrace->cover_file, vrTrace->back_addr_file, vrTrace->bb_addr_file);
-      VR_(tool_panic)("backtrace files initialization failed");
+      VR_(user_error)("backtrace files initialization failed");
    }
 }
 

@@ -275,7 +275,7 @@ UInt vr_count_fp_instrumented(void){
    //Warning : the return type is small (to be consistent with return client request type)
    //should be used only  as heuristic  to detect dynamicaly fp operations
    if(!vr.count) {
-      VG_(tool_panic) ( "--count-op=no not allowed with vr_count_fp_instrumented function \n");
+      VR_(user_error)( "--count-op=no not allowed with vr_count_fp_instrumented function \n");
    }
    Vr_Op op;
    Vr_Prec prec;
@@ -296,7 +296,7 @@ UInt vr_count_fp_not_instrumented(void){
    //Warning : the return type is small (to be consistent with return client request type)
    //should be used only  as heuristic  to detect dynamicaly fp operations
    if(!vr.count) {
-      VG_(tool_panic) ( "--count-op=no not allowed with vr_count_fp_not_instrumented function \n");
+      VR_(user_error)( "--count-op=no not allowed with vr_count_fp_not_instrumented function \n");
    }
    Vr_Op op;
    Vr_Prec prec;
@@ -1821,7 +1821,7 @@ static void vr_post_clo_init(void)
 
    if(vr.sourceExcludeActivated){
      if(!vr_includeSourceMutuallyExclusive(vr.includeSource, vr.excludeSourceRead)){
-       VG_(tool_panic)("--source and --warn-unknown-source are incompatible");
+       VR_(user_error)("--source and --warn-unknown-source are incompatible");
      }
    }
    //Random Seed initialisation
@@ -1869,12 +1869,12 @@ static void vr_post_clo_init(void)
 
    if(vr.prandomUpdate==VR_PRANDOM_UPDATE_FUNC){
      if( (vr.roundingMode==VR_PRANDOM_DET ||  vr.roundingMode==VR_PRANDOM_COMDET)){
-       VG_(tool_panic)("prandom dynamic update and PRANDOM_[COM]DET are incompatible");
+       VR_(user_error)("prandom dynamic update and PRANDOM_[COM]DET are incompatible");
      }
    }
 
    if(vr.roundingMode==VR_RANDOM_INSTR && !vr_randomInstrAvailable()){
-     VG_(tool_panic)("random_instr requires the verrou backend without check of cancellation or max float, and USE_VERROU_OPTIM");
+     VR_(user_error)("random_instr requires the verrou backend without check of cancellation or max float, and USE_VERROU_OPTIM");
    }
 
    //Verrou Backend Initilisation
@@ -1999,16 +1999,16 @@ static void vr_post_clo_init(void)
    if( vr.checkDenorm || vr.dumpDenormIn || vr.dumpDenormOut|| vr.ftz || vr.daz || vr.counterDenorm){
      if( vr.backend==vr_mcaquad ||
          (vr.backend==vr_verrou && !(vr.roundingMode==VR_NEAREST || vr.roundingMode==VR_FTZ ||vr.roundingMode==VR_DAZ||vr.roundingMode==VR_DAZFTZ|| vr.roundingMode==VR_NATIVE))){
-        VG_(tool_panic)("backend checkDenorm incompatible with other backend");
+        VR_(user_error)("backend checkDenorm incompatible with other backend");
      }
      vr.backend=vr_checkdenorm;
   }
   if(vr.checkFloatMax && vr.backend!=vr_verrou){
-    VG_(tool_panic)("backend check_float_max is only compatible with verrou backend");
+    VR_(user_error)("backend check_float_max is only compatible with verrou backend");
   }
 
   if(vr.checkFloatMax && vr.float_conv){
-    VG_(tool_panic)("--float and --checkFloatMax are incompatible");
+    VR_(user_error)("--float and --checkFloatMax are incompatible");
   }
 
 
@@ -2016,7 +2016,7 @@ static void vr_post_clo_init(void)
      if ((vr.backend==vr_checkdenorm) && (vr.roundingMode==VR_NEAREST || vr.roundingMode==VR_NATIVE ) ){
         VR_UMSG_CONF("Backend checkdenorm with NEAREST and NATIVE rounding mode is experimental");
      }else{
-        VG_(tool_panic)("--libm=instrumented is only compatible with verrou backend");
+        VR_(user_error)("--libm=instrumented is only compatible with verrou backend");
      }
   }
 
@@ -2099,11 +2099,11 @@ static void vr_post_clo_init(void)
 #ifdef USE_VERROU_QUADMATH
      VR_UMSG_CONF("Backend mcaquad simulating mode %s with precision %u for double and %u for float\n", mcaquad_mode_name(vr.mca_mode), vr.mca_precision_double, vr.mca_precision_float );
 #else
-     VG_(tool_panic)("Verrou compiled without quad support");
+     VR_(user_error)("Verrou compiled without quad support");
 #endif
    }
    if(vr.sourceExcludeActivated && !(vr.sourceActivated)){
-     VG_(tool_panic)("warn-unknown-source need --source(or VERROU_SOURCE) defined ");
+     VR_(user_error)("warn-unknown-source need --source(or VERROU_SOURCE) defined ");
    }
 }
 
@@ -2193,7 +2193,7 @@ static void vr_pre_clo_init(void)
    VG_(details_description)     ("Check floating-point rounding errors");
    VG_(details_copyright_author)(
       "Copyright (C) 2014-2019, EDF (F. Fevotte & B. Lathuiliere). 2019-2026, EDF (B. Lathuiliere). 2020-2021, TriScale innov (F. Fevotte)\n ");
-   VG_(details_bug_reports_to)  (VG_BUGS_TO);
+   VG_(details_bug_reports_to)  ("https://github.com/edf-hpc/verrou/issues");
 
    VG_(details_avg_translation_sizeB) ( 275 );
 

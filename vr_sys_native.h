@@ -87,6 +87,7 @@ __attribute__((noreturn)) void vr_sys_assert_fail (Bool isCore, const HChar* exp
                                                    const HChar* fn,
                                                    const HChar* format, ...);
 #define vr_sys_exit           exit
+__attribute__((noreturn)) void vr_sys_user_error (const HChar* format, ...) VR_SYS_PRINTF(1, 2);
 
 /*--- Memory ----------------------------------------------------------*/
 void*  vr_sys_malloc (const HChar* cc, SizeT nbytes);

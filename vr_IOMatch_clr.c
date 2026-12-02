@@ -200,7 +200,7 @@ static Vr_applyKey vr_CmdToEnum(const HChar* cmd){
     }
   }
   VR_(umsg)("vr_CmdToEnum unknown cmd : |%s|\n", cmd);
-  VR_(tool_panic)("invalid IOMatch script");
+  VR_(user_error)("invalid IOMatch script");
 }
 
 static
@@ -219,7 +219,7 @@ static void vr_IOMatch_strcpy(HChar* dst, const HChar* src, SizeT size, const HC
    /*strncpy does not 0-terminate a truncated string : refuse too long strings instead*/
    if(VR_(strlen)(src) >= size){
       VR_(umsg)("%s too long (max %lu chars) : %s\n", what, size-1, src);
-      VR_(tool_panic)("vr_IOmatch_clr : IOMatch script value too long");
+      VR_(user_error)("vr_IOmatch_clr : IOMatch script value too long");
    }
    VR_(strcpy)(dst, src);
 }
@@ -519,14 +519,14 @@ static VR_File* openOutputIOMatchFile(const HChar * fileName, const HChar * file
      }else{
         if(fileName[0]=='/'){
            VR_(umsg)("incompatible option --output-IOmatch-rep with abspath : %s\n", fileName);
-           VR_(tool_panic)("incompatible option --output-IOmatch-rep with abspath");
+           VR_(user_error)("incompatible option --output-IOmatch-rep with abspath");
         }
         sizeFilename=VR_(snprintf)(strFilename, sizeof(strFilename), "%s/%s", vr.outputIOMatchRep, fileName);
      }
   }
   if(sizeFilename >= sizeof(strFilename)){ //VR_(snprintf) truncates and returns the size written
      VR_(umsg)("IOMatch output filename too long (max %lu chars) : %s...\n", sizeof(strFilename)-1, strFilename);
-     VR_(tool_panic)("vr_IOmatch_clr : output filename too long");
+     VR_(user_error)("vr_IOmatch_clr : output filename too long");
   }
 
   const HChar * strFilenameExpanded=   VR_(expand_file_name)(strPost,  strFilename);
@@ -538,7 +538,7 @@ static VR_File* openOutputIOMatchFile(const HChar * fileName, const HChar * file
 
   if(vr_IOmatchCLRFile==NULL){
       VR_(umsg)("ERROR (fopen) %s\n",strFilenameExpanded);
-      VR_(tool_panic)("vr_IOmatch_clr : missing write file");
+      VR_(user_error)("vr_IOmatch_clr : missing write file");
   }
   return vr_IOmatchCLRFile;
 };
@@ -572,7 +572,7 @@ static Bool vrIO_Parse_filterLineExec(void){
       }
 
       if(vr_filter==True){
-         VR_(tool_panic)("vr_IOmatch_clr : only one filter_line_exec cmd is accepted");
+         VR_(user_error)("vr_IOmatch_clr : only one filter_line_exec cmd is accepted");
       }
       vr_filter=True;
       vr_IOMatch_strcpy(vr_filter_cmd,filterExecCmd,FILTER_SIZEMAX, "filter_line_exec command");
@@ -597,7 +597,7 @@ static Bool vrIO_Parse_filterLineExec(void){
             vr_filter_cmd[indexStr-indexShift]=0;
             indexWord++;
             if(indexWord==(ARGV_FILTER_MAX-1) ){
-               VR_(tool_panic)("too many args for filter_line_exec:");
+               VR_(user_error)("too many args for filter_line_exec:");
             }
             beginWord=True;
             escaped=False;
@@ -628,11 +628,11 @@ static Bool vrIO_Parse_filterLineExec(void){
        // Run the filterCMD
        if( VR_(pipe)(filter_fdin)!=0){
           VR_(umsg)("vr_IOmatchCLR: problem with PIPE fdin\n");
-          VR_(tool_panic)("Pipe error");
+          VR_(user_error)("Pipe error");
        }
        if( VR_(pipe)(filter_fdout)!=0){
           VR_(umsg)("vr_IOmatchCLR: problem with PIPE fdout\n");
-          VR_(tool_panic)("Pipe error");
+          VR_(user_error)("Pipe error");
        }
        filter_pid= VR_(fork)();
        if(filter_pid == 0){
@@ -660,7 +660,7 @@ static Bool vrIO_Parse_filterLineExec(void){
              VR_(umsg)("ARGV[%d] %s\n", indexArg,argvFiltered[indexArg]);
              indexArg+=1;
           }
-          VR_(tool_panic)("EXECV filter failed");
+          VR_(user_error)("EXECV filter failed");
        }
 
        if (filter_pid < 0) {
@@ -690,13 +690,13 @@ static Bool vrIO_Parse_default(void){
              VR_(fprintf)(vr_IOmatchCLRFileLog, "default action [%lu] : %s\n",vr_nbDefault ,defaultAction);
          }
          if(vr_nbDefault>=DEFAULT_MAX){
-            VR_(tool_panic)("vr_IOmatch_clr : too many default actions");
+            VR_(user_error)("vr_IOmatch_clr : too many default actions");
          }
          vr_IOMatch_strcpy(vr_applyDefault[vr_nbDefault],defaultAction, DEFAULT_SIZE_MAX, "default action");
          vr_nbDefault++;
       }else{
          VR_(umsg)("default action %s is not valid", defaultAction);
-         VR_(tool_panic)("vr_IOmatch_clr : invalid action");
+         VR_(user_error)("vr_IOmatch_clr : invalid action");
       }
       return True;
    }
@@ -718,8 +718,7 @@ static Bool vrIO_Parse_emptyLine(void){
             ignoreEmptyLine=False;
             VR_(umsg)("ignoreEmptyLine=False\n");
          }else{
-            VR_(umsg)("ignore-empty-line %s is not valid", boolStr);
-            VR_(tool_panic)("ignore-empty-line %s is not valid");
+            VR_(user_error)("ignore-empty-line %s is not valid\n", boolStr);
          }
       }
 
@@ -744,13 +743,13 @@ static Bool vrIO_Parse_init(void){
             VR_(fprintf)(vr_IOmatchCLRFileLog, "init action [%lu] : %s\n",vr_nbInit , initAction);
          }
          if(vr_nbInit>=DEFAULT_MAX){
-            VR_(tool_panic)("vr_IOmatch_clr : too many init actions");
+            VR_(user_error)("vr_IOmatch_clr : too many init actions");
          }
          vr_IOMatch_strcpy(vr_applyInit[vr_nbInit],initAction, DEFAULT_SIZE_MAX, "init action");
          vr_nbInit++;
        }else{
           VR_(umsg)("init action %s is not valid", initAction);
-          VR_(tool_panic)("vr_IOmatch_clr : invalid action");
+          VR_(user_error)("vr_IOmatch_clr : invalid action");
        }
        return True;
     }
@@ -770,13 +769,13 @@ static Bool vrIO_Parse_postinit(void){
             VR_(fprintf)(vr_IOmatchCLRFileLog, "postinit action [%lu] : %s\n",vr_nbpostInit , postinitAction);
          }
          if(vr_nbpostInit>=DEFAULT_MAX){
-            VR_(tool_panic)("vr_IOmatch_clr : too many post-init actions");
+            VR_(user_error)("vr_IOmatch_clr : too many post-init actions");
          }
          vr_IOMatch_strcpy(vr_applypostInit[vr_nbpostInit], postinitAction, DEFAULT_SIZE_MAX, "post-init action");
          vr_nbpostInit++;
        }else{
           VR_(umsg)("post init action %s is not valid", postinitAction);
-          VR_(tool_panic)("vr_IOmatch_clr : invalid action");
+          VR_(user_error)("vr_IOmatch_clr : invalid action");
        }
        return True;
     }
@@ -789,7 +788,7 @@ static Bool vrIO_Parse_bmatch(void){
    if( VR_(strncmp)(vr_IOmatch_CmdLine, vr_bmatchKeyStr, vr_bmatchKeyStrSize)==0 ){
       vr_allocate_match_if_needed();
       if(vr_nbMatch>= vr_nb_match_max){
-         VR_(tool_panic)("vr_IOmatch_clr : to many match");
+         VR_(user_error)("vr_IOmatch_clr : to many match");
       }
       const HChar* matchPattern=vr_IOmatch_CmdLine+vr_bmatchKeyStrSize;
       if( IOMatch_log_level>0){
@@ -812,7 +811,7 @@ static Bool vrIO_Parse_cmatch(void){
    if( VR_(strncmp)(vr_IOmatch_CmdLine, vr_cmatchKeyStr, vr_cmatchKeyStrSize)==0 ){
       vr_allocate_match_if_needed();
       if(vr_nbMatch>= vr_nb_match_max){
-         VR_(tool_panic)("vr_IOmatch_clr : to many match");
+         VR_(user_error)("vr_IOmatch_clr : to many match");
       }
       const HChar* matchPattern=vr_IOmatch_CmdLine+vr_cmatchKeyStrSize;
       if( IOMatch_log_level>0){
@@ -838,15 +837,15 @@ static Bool vrIO_Parse_apply(void){
          VR_(umsg)("apply : %s\n", applyCmd);
       }
       if(vr_nbMatch<=0){
-         VR_(tool_panic)("vr_IOmatch_clr : match expected before apply ");
+         VR_(user_error)("vr_IOmatch_clr : match expected before apply ");
       }
       if(!vr_valid_apply_cmd(applyCmd)){
          VR_(umsg)("apply action %s is not valid\n", applyCmd);
-         VR_(tool_panic)("vr_IOmatch_clr : invalid action");
+         VR_(user_error)("vr_IOmatch_clr : invalid action");
       }
       vr_match_data_t* last_match_data=&(vr_match_tab[vr_nbMatch-1]);
       if( (last_match_data->nb_apply_match) >= APPLY_PER_MATCH_MAX ){
-         VR_(tool_panic)("vr_IOmatch_clr : too many apply per match ");
+         VR_(user_error)("vr_IOmatch_clr : too many apply per match ");
       }
       vr_IOMatch_strcpy( last_match_data->apply_match[last_match_data->nb_apply_match], applyCmd, MATCH_SIZE_MAX, "apply action");
       (last_match_data->nb_apply_match)++;
@@ -863,19 +862,19 @@ static Bool vrIO_Parse_postapply(void){
          VR_(umsg)("post_apply : %s\n", applyCmd);
       }
       if(vr_nbMatch<=0){
-         VR_(tool_panic)("vr_IOmatch_clr : match expected before post-apply ");
+         VR_(user_error)("vr_IOmatch_clr : match expected before post-apply ");
       }
       if(!vr_valid_apply_cmd(applyCmd)){
          VR_(umsg)("post-apply action %s is not valid\n", applyCmd);
-         VR_(tool_panic)("vr_IOmatch_clr : invalid action");
+         VR_(user_error)("vr_IOmatch_clr : invalid action");
       }
       vr_match_data_t* last_match_data=&(vr_match_tab[vr_nbMatch-1]);
       if(!(last_match_data->is_break_match_pattern)){
-         VR_(tool_panic)("cmatch and post_apply are incompatible ");
+         VR_(user_error)("cmatch and post_apply are incompatible ");
       }
 
       if((last_match_data->nb_post_apply_match)>=POST_APPLY_PER_MATCH_MAX ){
-         VR_(tool_panic)("vr_IOmatch_clr : too many post-apply per match ");
+         VR_(user_error)("vr_IOmatch_clr : too many post-apply per match ");
       }
       vr_IOMatch_strcpy( last_match_data->post_apply_match[last_match_data->nb_post_apply_match], applyCmd, MATCH_SIZE_MAX, "post-apply action");
       (last_match_data->nb_post_apply_match)++;
@@ -909,7 +908,7 @@ static Bool vrIO_Parse_matchMax(void);
 static Bool vrIO_Parse_matchMax(void){
    if( VR_(strncmp)(vr_IOmatch_CmdLine, vr_nbMatchMaxKeyStr, vr_nbMatchMaxKeyStrSize)==0 ){
       if(vr_nbMatch>0){
-         VR_(tool_panic)("vr_IOmatch_clr : nb-match-max is invalid after bmatch of cmatch");
+         VR_(user_error)("vr_IOmatch_clr : nb-match-max is invalid after bmatch of cmatch");
       }
       const HChar* nbMatchMaxStr=stripSpace(vr_IOmatch_CmdLine+vr_nbMatchMaxKeyStrSize);
       vr_nb_match_max=VR_(strtoull10)(nbMatchMaxStr,  NULL);
@@ -928,10 +927,10 @@ static Bool vrIO_Parse_permutableBmatchIndexes(void){
       vr_reorgEnd =VR_(strtoull10)(next, NULL );
 
       if(vr_reorgEnd <=vr_reorgBegin){
-         VR_(tool_panic)("vr_IOmatch_clr : vr_reorgEnd < vr_reorgBegin");
+         VR_(user_error)("vr_IOmatch_clr : vr_reorgEnd < vr_reorgBegin");
       }
       if(vr_reorgEnd >=vr_nb_match_max){
-         VR_(tool_panic)("vr_IOmatch_clr : vr_reorgEnd >= vr_nb_match_max");
+         VR_(user_error)("vr_IOmatch_clr : vr_reorgEnd >= vr_nb_match_max");
       }
       return True;
    }
@@ -1005,7 +1004,7 @@ void vr_IOmatch_clr_init (const HChar * fileName) {
      if( vrIO_Parse_filterLineExec()){ continue ;}
 
      VR_(umsg)("Unused line : %s\n", vr_IOmatch_CmdLine);
-     VR_(tool_panic)("vr_IOmatchCLR: bad IOMatch script\n");
+     VR_(user_error)("vr_IOmatchCLR: bad IOMatch script\n");
   }//End while loop over line
 
   VR_(free)(vr_IOmatch_CmdLine);
@@ -1014,9 +1013,8 @@ void vr_IOmatch_clr_init (const HChar * fileName) {
   // the permutable section (if declared: vr_reorgBegin < vr_reorgEnd) must
   // be made of match keys of the script
   if(vr_reorgBegin < vr_reorgEnd && vr_reorgEnd >= vr_nbMatch){
-     VR_(umsg)("vr_IOmatchCLR: permutable-bmatch-indexes %lu %lu: only %lu bmatch/cmatch keys\n",
-               vr_reorgBegin, vr_reorgEnd, vr_nbMatch);
-     VR_(tool_panic)("vr_IOmatchCLR: vr_reorgEnd>=vr_nbMatch\n");
+     VR_(user_error)("IOMatch script: permutable-bmatch-indexes %lu %lu: only %lu bmatch/cmatch keys\n",
+                     vr_reorgBegin, vr_reorgEnd, vr_nbMatch);
   }
 
   vr_IOmatch_apply_clr("init", True);
@@ -1097,7 +1095,7 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
 
    SizeT totalSize= (vr_writeLineBuffCurrent - vr_writeLineBuff) + size;
    if(totalSize >=  LINE_SIZEMAX){
-      VR_(tool_panic)("vr_IOmatchCLR: line sizemax excedeed\n");
+      VR_(user_error)("vr_IOmatchCLR: line sizemax excedeed\n");
    }
    //memcpy and not strncat : writeLine may contain 0 bytes (binary output)
    VR_(memcpy)(vr_writeLineBuffCurrent , writeLine, size);
@@ -1128,11 +1126,11 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
 
              if(sizeRead==-1){
                 VR_(umsg)("vr_IOmatchCLR: filter read error (filter output closed before end of line ?)\n");
-                VR_(tool_panic)("vr_IOmatch_clr : filter read error");
+                VR_(user_error)("vr_IOmatch_clr : filter read error");
              }
              if(sizeRead==-2){
                 VR_(umsg)("vr_IOmatchCLR: filter output line longer than %d chars\n", LINE_SIZEMAX-1);
-                VR_(tool_panic)("vr_IOmatch_clr : filter output line too long");
+                VR_(user_error)("vr_IOmatch_clr : filter output line too long");
              }
              filteredBuf=vr_filtered_buff;
              if(vr_dumpFilteredStdout){

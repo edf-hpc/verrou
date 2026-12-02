@@ -222,7 +222,7 @@ Bool vr_process_clo (const HChar *arg) {
     else if (VG_XACT_CLOM (cloPD, arg, "--backend=vprec",
                          vr.backend, vr_vprec)) {
 #ifndef USE_VERROU_VPREC
-       VR_(tool_panic) ( "\tverrou is not compiled with vprec backend enabled\n");
+       VR_(user_error)( "\tverrou is not compiled with vprec backend enabled\n");
 #endif
     }
   else if (VG_XACT_CLOM (cloPD, arg, "--backend=checkdenorm",
@@ -308,7 +308,7 @@ Bool vr_process_clo (const HChar *arg) {
   else if (VG_STR_CLOM (cloPD, arg, "--prandom-pvalue", str)) {
     vr.prandomFixedInitialValue=VR_(strtod)(str, NULL);
     if(vr.prandomFixedInitialValue<0 ||  vr.prandomFixedInitialValue>1){
-      VR_(tool_panic) ( "\tpvalue has to be between 0 and 1\n");
+      VR_(user_error)( "\tpvalue has to be between 0 and 1\n");
     }
   }
   else if (VG_BOOL_CLOM (cloPD, arg, "--float", bool_val)) {
@@ -523,7 +523,7 @@ Bool vr_process_clo (const HChar *arg) {
     //vr_rand_setSeed (&vr_rand, VR_(strtoull10)(str, NULL));
     vr.firstSeed=VR_(strtoull10)(str, NULL);
     if(vr.firstSeed==(ULong)(-1)){
-      VR_(tool_panic) ( "--vr-seed=-1 no taken into account\n");
+      VR_(user_error)( "--vr-seed=-1 no taken into account\n");
     }
   }
   else if (VG_STR_CLOM(cloPD, arg, "--IOmatch-clr",str)){

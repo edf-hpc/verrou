@@ -1,0 +1,4 @@
+prog: iomatch-file
+vgopts: --IOmatch-clr=iomatch-user-error.script
+stderr_filter: filter_panic
+cleanup: rm -f iomatch-user-error.script.log-*

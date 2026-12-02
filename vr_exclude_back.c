@@ -287,7 +287,7 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
 
       if (rep!=NULL) {
          if(VR_(strlen)(rep) >400){
-            VR_(tool_panic)("too long output path\n");
+            VR_(user_error)("too long output path\n");
          }
 
          if(!vr_is_dir(rep) ){
@@ -296,7 +296,7 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
             VR_(umsg)("Cmd : %s\n",mkdCmd);
             Int r=VR_(system)(mkdCmd);
             if(r){
-               VR_(tool_panic)("not able to create directory");
+               VR_(user_error)("not able to create directory");
             }
          }
          VR_(sprintf)(absfileAddr, "%s/%s", rep, strAddr);
@@ -318,7 +318,7 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
 
       if( vrBack->handlerGenExclude==NULL ||    vrBack->handlerAddrList==NULL){
          VR_(umsg)("Error with %s or %s",vrBack->gen_exclude_file, vrBack->gen_addr_file);
-         VR_(tool_panic)("backtrace files initialization failed");
+         VR_(user_error)("backtrace files initialization failed");
       }
    }
 }
@@ -455,7 +455,7 @@ static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const 
    Int fd = VR_(fd_open)(fname,VR_O_RDONLY, 0);
    if (fd == -1) {
       VR_(umsg)("\nError while loading backtrace exclusions list from `%s'\n", fname);
-      VR_(tool_panic)("ERROR (open)\n");
+      VR_(user_error)("ERROR (open)\n");
    }
 
    SizeT nLine = LINE_SIZEMAX;
@@ -473,12 +473,12 @@ static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const 
         *c=0;
      }else{
         VR_(umsg)("error while reading %s line %d : invalid format\n", fname, lineno);
-        VR_(tool_panic)("error loadExcludeBack");
+        VR_(user_error)("error loadExcludeBack");
      }
      Int nb = VR_(strtoll10)(line,NULL);
      if(nb < 1 || nb > BACKTRACE_SIZE){
         VR_(umsg)("error while reading %s line %d : nb=%d not in [1,BACKTRACE_SIZE=%d]\n", fname, lineno, nb, BACKTRACE_SIZE );
-        VR_(tool_panic)("error loadExcludeBack");
+        VR_(user_error)("error loadExcludeBack");
      }
      HChar* addrLine=c+1;
      Addr addrTab[BACKTRACE_SIZE];
@@ -486,7 +486,7 @@ static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const 
         for (c = addrLine; *c != ',' && *c != 0 ; ++c) {}
         if(c==addrLine || (*c==0) != (addrIndex==nb-1)){
            VR_(umsg)("error while reading %s line %d : expected %d addresses\n", fname, lineno, nb);
-           VR_(tool_panic)("error loadExcludeBack");
+           VR_(user_error)("error loadExcludeBack");
         }
         *c=0;
         Addr addr = VR_(strtoull10)(addrLine,NULL);

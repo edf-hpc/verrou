@@ -1,3 +1,2 @@
 cmatch: a
-cmatch: b
-permutable-bmatch-indexes: 1 2
+init: panic

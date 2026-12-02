@@ -96,6 +96,18 @@ void vr_sys_assert_fail (Bool isCore, const HChar* expr, const HChar* file,
    abort();
 }
 
+void vr_sys_user_error (const HChar* format, ...) {
+   HChar msg[1024];
+   va_list args;
+   va_start(args, format);
+   vsnprintf(msg, sizeof msg, format, args);
+   va_end(args);
+   SizeT len = strlen(msg);
+   vr_sys_umsg("Error: %s%s", msg, (len > 0 && msg[len-1] == '\n') ? "" : "\n");
+   fflush(stderr);
+   exit(1);
+}
+
 /*--- Memory: as Valgrind, no NULL returned ---------------------------*/
 
 void* vr_sys_malloc (const HChar* cc, SizeT nbytes) {

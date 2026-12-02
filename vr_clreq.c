@@ -153,7 +153,7 @@ static void vr_deterministic_section_name (unsigned int level,
      VR_(snprintf)(name, len,
                    "%s (%s:%u)", fnname, filename, linenum);
   }else{
-     VR_(tool_panic)("invalid level for vr_deterministic_section_name");
+     VR_(user_error)("invalid level for vr_deterministic_section_name");
 
   }
 }

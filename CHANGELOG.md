@@ -24,6 +24,9 @@ This version is based on Valgrind-3.28.0.
 	- --IOmatch-file-pattern: a failed open is ignored, and an action on the close of the file no longer aborts valgrind.
 	- IOMatch (--IOmatch-clr) also matches the output written with the writev syscall (stdio of musl), and only the bytes actually written are matched (no line on a failed write).
 	- The monitor command rounding without argument no longer crashes valgrind.
+	- The errors of the user or of the environment (invalid or incompatible options, invalid IOMatch script, unreadable or invalid rule files, output directories which cannot be created, invalid client request) print "Error: <message>" and exit with code 1, instead of the report of an internal error ("the 'impossible' happened"). The internal errors report to the issues of verrou instead of www.valgrind.org.
+	- A panic of verrou during the initialisation (options, post_clo_init) no longer ends in a segmentation fault (patch of Valgrind: valgrind.panic_init.diff).
+	- IOMatch: a script without bmatch nor cmatch key no longer panics ; an invalid permutable-bmatch-indexes is reported at the initialisation ; close(-1) of the application is no longer the close of the matched file.
 	- The monitor command instrumentation on|off works without the optional argument hard|soft (hard by default).
 	- --gen-source no longer lists the lines without floating-point operation which follow a floating-point line in the same IRSB (reduced search space for verrou_dd_line).
 	- The sign of the rounding error of the double multiplication and division is now correct near the underflow and for small divisors: the directed and random rounding modes no longer keep the nearest result in these cases (the hack on the multiplication of --with-verrou-denorm-hack=double is replaced).

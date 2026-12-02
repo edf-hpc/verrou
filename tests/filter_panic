@@ -1,7 +1,8 @@
 #! /bin/sh
 
-# Keeps only the message of a panic of the tool and the status of the
+# Keeps only the message of a panic of the tool, the status of the
 # scheduler (a panic before its initialisation must not crash Valgrind)
+# and the errors of the user (no panic)
 dir=`dirname $0`
 $dir/../../tests/filter_stderr_basic |
-perl -ne 'if (/the .impossible. happened/) { print; $_ = <STDIN>; print; next } print if /^sched status|scheduler not yet initialised|permutable-bmatch-indexes/;'
+perl -ne 'if (/the .impossible. happened/) { print; $_ = <STDIN>; print; next } print if /^sched status|scheduler not yet initialised|^Error: /;'

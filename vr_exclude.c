@@ -170,7 +170,7 @@ void vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar * fname) {
   Int fd = VR_(fd_open)(fname,VR_O_RDONLY, 0);
   if (fd == -1) {
      VR_(umsg)("\nError while loading exclusions list from `%s'\n", fname);
-     VR_(tool_panic)("ERROR (open)\n");
+     VR_(user_error)("ERROR (open)\n");
   }
 
   SizeT nLine = LINE_SIZEMAX;
@@ -188,7 +188,7 @@ void vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar * fname) {
 	 ++c) {}
     if (*c == 0 || c>line+LINE_SIZEMAX-1) {
       VR_(umsg)("ERROR (parse) :%s \n",line);
-      VR_(tool_panic)("invalid exclude list file");
+      VR_(user_error)("invalid exclude list file");
       continue;
     }
     *c = 0;
@@ -382,7 +382,7 @@ vr_loadIncludeSourceList (Vr_IncludeSource * list, const HChar * fname) {
   Int fd = VR_(fd_open)(fname,VR_O_RDONLY, 0);
   if (fd == -1) {
     VR_(umsg)("\nError while loading list of included sources from `%s'\n", fname);
-    VR_(tool_panic)("ERROR (open)\n");
+    VR_(user_error)("ERROR (open)\n");
     return list;
   }
 
@@ -402,7 +402,7 @@ vr_loadIncludeSourceList (Vr_IncludeSource * list, const HChar * fname) {
 	 ++c) {}
     if (*c == 0 || c>line+LINE_SIZEMAX-1) {
       VR_(umsg)("ERROR (parse1) : %s\n",line);
-      VR_(tool_panic)("invalid load source list file");
+      VR_(user_error)("invalid load source list file");
       continue;
     }
     *c = 0;
@@ -418,7 +418,7 @@ vr_loadIncludeSourceList (Vr_IncludeSource * list, const HChar * fname) {
 	 ++c) {}
     if (c>line+LINE_SIZEMAX-1) {
       VR_(umsg)("ERROR (parse2) : %s\n",line);
-      VR_(tool_panic)("invalid load source list file");
+      VR_(user_error)("invalid load source list file");
       continue;
     }
     if (*c!=0) {
@@ -434,7 +434,7 @@ vr_loadIncludeSourceList (Vr_IncludeSource * list, const HChar * fname) {
     HChar* fnname = c;
     if (*fnname == 0) {
       VR_(umsg)("ERROR (parse3: missing fnname) : %s\t%u (line %d of %s)\n",filename,linenum,lineno,fname);
-      VR_(tool_panic)("invalid load source list file");
+      VR_(user_error)("invalid load source list file");
       continue;
     }
 

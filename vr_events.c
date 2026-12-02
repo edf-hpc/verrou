@@ -48,8 +48,8 @@ void vr_on_open (Int fd, const HChar* path) {
    if (!VR_(string_match)(vr.outputIOMatchFilePattern, path))
       return;
    if (vr.IOMatchFileDescriptor != -1) {
-      VR_(umsg)("%s match several opened files : %s\n", vr.outputIOMatchFilePattern, path);
-      VR_(tool_panic)("match several opened files");
+      VR_(user_error)("--IOmatch-file-pattern=%s matches several opened files: %s\n",
+                      vr.outputIOMatchFilePattern, path);
    }
    vr.IOMatchFileDescriptor = fd;
    HChar openMsg[512];

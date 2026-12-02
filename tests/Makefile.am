@@ -61,6 +61,7 @@ EXTRA_DIST = \
 	iomatch-close.stderr.exp iomatch-close.stdout.exp iomatch-close.vgtest iomatch-close.script \
 	iomatch-nomatch.stderr.exp iomatch-nomatch.stdout.exp iomatch-nomatch.vgtest iomatch-nomatch.script \
 	iomatch-panic-init.stderr.exp iomatch-panic-init.stdout.exp iomatch-panic-init.vgtest iomatch-panic-init.script \
+	iomatch-user-error.stderr.exp iomatch-user-error.stdout.exp iomatch-user-error.vgtest iomatch-user-error.script \
 	mcaquad-sqrt-back.stderr.exp mcaquad-sqrt-back.stdout.exp mcaquad-sqrt-back.vgtest \
 	suppression-nan.stderr.exp suppression-nan.vgtest suppression-nan.supp \
 	suppression-denorm.stderr.exp suppression-denorm.vgtest suppression-denorm.supp \
