@@ -139,7 +139,7 @@ static SizeT vr_lastReorgMatch=0;
 
 static inline void vr_allocate_match_if_needed(void){
    if(vr_match_tab==NULL){
-      vr_match_tab=VR_(malloc)("vr_allocate_match_if_needed", vr_nb_match_max*sizeof(vr_match_data_t));
+      vr_match_tab=VR_MALLOC(vr_nb_match_max*sizeof(vr_match_data_t));
       if(vr_match_tab==NULL){
          VR_(tool_panic)("vr_IOmatch_clr : allocation failed");
       }
@@ -671,7 +671,7 @@ static Bool vrIO_Parse_filterLineExec(void){
        VR_(close)(filter_fdout[1]);
 
        //initialize  vr_filtered_buff
-       vr_filtered_buff=VR_(malloc)("vr_filtered_buff.1", LINE_SIZEMAX*sizeof(HChar));
+       vr_filtered_buff=VR_MALLOC(LINE_SIZEMAX*sizeof(HChar));
        return True;
    }
    return False;
@@ -794,7 +794,7 @@ static Bool vrIO_Parse_bmatch(void){
       if( IOMatch_log_level>0){
          VR_(fprintf)(vr_IOmatchCLRFileLog, "bmatch pattern [%lu] : %s\n",vr_nbMatch ,matchPattern);
       }
-      vr_match_tab[vr_nbMatch].match_pattern=VR_(strdup)("bmatch.patterndup", matchPattern);
+      vr_match_tab[vr_nbMatch].match_pattern=VR_STRDUP(matchPattern);
       vr_match_tab[vr_nbMatch].is_break_match_pattern=True;
       vr_match_tab[vr_nbMatch].is_exact_match_pattern=!(vr_containWildCard(matchPattern));
       vr_match_tab[vr_nbMatch].count_match=0;
@@ -817,7 +817,7 @@ static Bool vrIO_Parse_cmatch(void){
       if( IOMatch_log_level>0){
          VR_(fprintf)(vr_IOmatchCLRFileLog, "cmatch pattern [%lu] : %s\n",vr_nbMatch ,matchPattern);
       }
-      vr_match_tab[vr_nbMatch].match_pattern=VR_(strdup)("cmatch.patterndup", matchPattern);
+      vr_match_tab[vr_nbMatch].match_pattern=VR_STRDUP(matchPattern);
       vr_match_tab[vr_nbMatch].is_break_match_pattern=False;
       vr_match_tab[vr_nbMatch].is_exact_match_pattern=!(vr_containWildCard(matchPattern));
       vr_match_tab[vr_nbMatch].count_match=0;
@@ -974,8 +974,8 @@ void vr_IOmatch_clr_init (const HChar * fileName) {
   vr_IOmatchCLRFileLog=openOutputIOMatchFile("",fileName, ".log-%p");
 
   /*Allocate requiered Buffer*/
-  vr_IOmatch_CmdLine = VR_(malloc)("vr_IOmatch_cl_init.1", LINE_SIZEMAX*sizeof(HChar));
-  vr_writeLineBuff = VR_(malloc)("vr_IOmatch_cl_init.2", LINE_SIZEMAX*sizeof(HChar));
+  vr_IOmatch_CmdLine = VR_MALLOC(LINE_SIZEMAX*sizeof(HChar));
+  vr_writeLineBuff = VR_MALLOC(LINE_SIZEMAX*sizeof(HChar));
   vr_writeLineBuff[0]=0;
   vr_writeLineBuffCurrent= vr_writeLineBuff;
 

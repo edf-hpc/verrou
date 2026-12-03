@@ -57,9 +57,9 @@ void vr_initExcludeSet (Vr_ExcludeSet* set) {
 }
 
 void vr_addExclude (Vr_ExcludeSet* set, const HChar * fnname, const HChar * objname, Bool used, Bool counted) {
-  Vr_Exclude * cell = VR_(malloc)("vr.addExclude.1", sizeof(Vr_Exclude));
-  cell->fnname  = VR_(strdup)("vr.addExclude.2", fnname);
-  cell->objname = VR_(strdup)("vr.addExclude.3", objname);
+  Vr_Exclude * cell = VR_MALLOC(sizeof(Vr_Exclude));
+  cell->fnname  = VR_STRDUP(fnname);
+  cell->objname = VR_STRDUP(objname);
   cell->used    = used;
   cell->counted = counted;
   cell->pattern = vr_isPattern(fnname) || vr_isPattern(objname);
@@ -174,7 +174,7 @@ void vr_loadExcludeSet (Vr_ExcludeSet* set, const HChar * fname) {
   }
 
   SizeT nLine = LINE_SIZEMAX;
-  HChar *line = VR_(malloc)("vr.loadExcludes.1", nLine*sizeof(HChar));
+  HChar *line = VR_MALLOC(nLine*sizeof(HChar));
   Int lineno = 0;
 
   while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {
@@ -305,9 +305,9 @@ vr_excludeIRSB_generate (Vr_ExcludeSet* set, const HChar** fnnamePtr, const HCha
 Vr_IncludeSource*
 vr_addIncludeSource (Vr_IncludeSource* list, const HChar* fnname,
 		     const HChar * filename, UInt linenum) {
-  Vr_IncludeSource * cell = VR_(malloc)("vr.addIncludeSource.1", sizeof(Vr_IncludeSource));
-  cell->fnname   = VR_(strdup)("vr.addIncludeSource.2", fnname);
-  cell->filename = VR_(strdup)("vr.addIncludeSource.3", filename);
+  Vr_IncludeSource * cell = VR_MALLOC(sizeof(Vr_IncludeSource));
+  cell->fnname   = VR_STRDUP(fnname);
+  cell->filename = VR_STRDUP(filename);
   cell->linenum  = linenum;
   cell->next     = list;
   return cell;
@@ -387,7 +387,7 @@ vr_loadIncludeSourceList (Vr_IncludeSource * list, const HChar * fname) {
   }
 
   SizeT nLine = LINE_SIZEMAX ;
-  HChar *line = VR_(malloc)("vr.loadIncludeSources.1", nLine*sizeof(HChar));
+  HChar *line = VR_MALLOC(nLine*sizeof(HChar));
   Int lineno = 0;
 
   while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {

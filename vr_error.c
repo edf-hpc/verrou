@@ -339,7 +339,7 @@ Bool vr_read_extra_suppression_info (Int fd, HChar** bufpp, SizeT* nBufp,
                                      Int* lineno, Supp* su) {
   // Without extra line VR_(get_line) gives the first location line, which is kept for the core
   Bool noExtraLine=VR_(get_line)(fd, bufpp, nBufp, lineno);
-  VG_(set_supp_string)(su, VR_(strdup)("vr.resi.1", noExtraLine ? "" : *bufpp));
+  VG_(set_supp_string)(su, VR_STRDUP(noExtraLine ? "" : *bufpp));
   return True;
 }
 

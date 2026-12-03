@@ -181,4 +181,15 @@ static inline Int vr_sys_dup2(Int oldfd, Int newfd) {
 
 #endif /* VR_SYS_NATIVE */
 
+/*--- Allocations with the place of the call as cost centre --------------
+   VR_MALLOC(n), VR_CALLOC(n, size), VR_STRDUP(s): VR_(malloc)(cc, n)...
+   with cc = "file:line" (--profile-heap=yes, messages of Valgrind when the
+   memory is exhausted). */
+#define VR_STRINGIFY_(x) #x
+#define VR_STRINGIFY(x) VR_STRINGIFY_(x)
+#define VR_CC __FILE__ ":" VR_STRINGIFY(__LINE__)
+#define VR_MALLOC(n)    VR_(malloc)(VR_CC, (n))
+#define VR_CALLOC(n, s) VR_(calloc)(VR_CC, (n), (s))
+#define VR_STRDUP(s)    VR_(strdup)(VR_CC, (s))
+
 #endif /* __VR_SYS_H */

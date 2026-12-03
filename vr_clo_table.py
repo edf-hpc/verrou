@@ -308,7 +308,7 @@ vr.useIOMatchCLR=True;"""),
         code='vr.outputIOMatchRep = vr_expand_file_name("--output-IOmatch-rep", str);'),
     Str("--IOmatch-file-pattern", env="VERROU_IOMATCH_FILE_PATTERN", code="""\
 vr.IOMatchFileDescriptor=-1;
-vr.outputIOMatchFilePattern = VR_(strdup)("vr.process_clo.IOMatch-file-pattern", str);"""),
+vr.outputIOMatchFilePattern = VR_STRDUP(str);"""),
 
     # Backend vprec
     Int("--vprec-precision-binary64", "vr.vprec_conf.precision_binary64",

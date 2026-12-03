@@ -117,7 +117,7 @@ HChar* vr_expand_file_name (const HChar* option_name, const HChar* format) {
    // first pass: check of the name and length ; second pass: expansion
    Int seqCheck = seq;
    SizeT len = vr_expand(option_name, format, NULL, &seqCheck);
-   HChar* out = VR_(malloc)("vr.expand.1", len + 1);
+   HChar* out = VR_MALLOC(len + 1);
    vr_expand(option_name, format, out, &seq);
    out[len] = 0;
    vr_expand_seq_nr = seq - 1;
@@ -128,7 +128,7 @@ HChar* vr_expand_file_name (const HChar* option_name, const HChar* format) {
       if (base_dir == NULL)
          vr_expand_error(option_name, format, "the working directory does not exist: use an absolute path");
       SizeT baseLen = VR_(strlen)(base_dir);
-      HChar* absOut = VR_(malloc)("vr.expand.2", baseLen + 1 + len + 1);
+      HChar* absOut = VR_MALLOC(baseLen + 1 + len + 1);
       VR_(memcpy)(absOut, base_dir, baseLen);
       absOut[baseLen] = '/';
       VR_(memcpy)(absOut + baseLen + 1, out, len + 1);

@@ -52,7 +52,7 @@ void vr_loadIncludeExcludeTraceSet (Vr_ExcludeSet* set, const HChar * fname) {
   }
 
   SizeT nLine = LINE_SIZEMAX;
-  HChar *line = VR_(malloc)("vr.loadIncludeExcludeTrace.1", nLine*sizeof(HChar));
+  HChar *line = VR_MALLOC(nLine*sizeof(HChar));
   Int lineno = 0;
   Bool parseError = False;
 

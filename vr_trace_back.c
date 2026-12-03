@@ -41,7 +41,7 @@ static Vr_Trace_Back* vr_addTraceBack(Vr_Trace_Back* list, uint64_t hash, Addr b
 
 
 static Vr_Trace_Back* vr_addTraceBack (Vr_Trace_Back* list, uint64_t hash, Addr bbAddr, Int nbBack, Addr* ip, uint64_t indexFirst) {
-  Vr_Trace_Back * cell = VR_(malloc)("vr.addTraceBack.1", sizeof(Vr_Trace_Back));
+  Vr_Trace_Back * cell = VR_MALLOC(sizeof(Vr_Trace_Back));
   cell->hash = hash;
   cell->bbAddr=bbAddr;
   cell->nbBack = nbBack;
@@ -136,7 +136,7 @@ void vr_trace_init0(Vr_Trace* vrTrace){
 
 void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
    vr_trace_init0(vrTrace);
-   vrTrace->trace=VR_(calloc)("vr.trace.hashTable", HASH_TABLE_TRACE_SIZE, sizeof(Vr_Trace_Back*));
+   vrTrace->trace=VR_CALLOC(HASH_TABLE_TRACE_SIZE, sizeof(Vr_Trace_Back*));
 
    const HChar * strBackAddr="backAddrInfo-%p";
    const HChar * strBBAddr="bbAddrInfo-%p";

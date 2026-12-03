@@ -47,7 +47,7 @@ static void vr_printf_back( Int nbBack, Addr* ip);
 
 
 static Vr_Exclude_Back* vr_addExcludeBack (Vr_Exclude_Back* list, uint64_t hash, Int nbBack, Addr* ip, Bool used) {
-  Vr_Exclude_Back * cell = VR_(malloc)("vr.addExcludeBack.1", sizeof(Vr_Exclude_Back));
+  Vr_Exclude_Back * cell = VR_MALLOC(sizeof(Vr_Exclude_Back));
   cell->hash = hash;
   cell->nbBack = nbBack;
   for(Int i =0; i<nbBack ; i++){
@@ -59,7 +59,7 @@ static Vr_Exclude_Back* vr_addExcludeBack (Vr_Exclude_Back* list, uint64_t hash,
 }
 
 static Vr_Addr_List* vr_addAddrList (Vr_Addr_List* list, Addr ip) {
-  Vr_Addr_List * cell = VR_(malloc)("vr.addAddrList.1", sizeof(Vr_Addr_List));
+  Vr_Addr_List * cell = VR_MALLOC(sizeof(Vr_Addr_List));
   cell->ip   = ip;
   cell->next = list;
   return cell;
@@ -459,7 +459,7 @@ static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const 
    }
 
    SizeT nLine = LINE_SIZEMAX;
-   HChar *line = VR_(malloc)("vr.loadBackExcludes.1", nLine*sizeof(HChar));
+   HChar *line = VR_MALLOC(nLine*sizeof(HChar));
    Int lineno = 0;
 
    while (! VR_(get_line)(fd, &line, &nLine, &lineno)) {
