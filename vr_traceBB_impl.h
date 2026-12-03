@@ -61,7 +61,7 @@ static void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){
 
 traceBB_t* getNewTraceBB(Addr addr);
 traceBB_t* getNewTraceBB(Addr addr){
-  traceBB_t * res = VR_(malloc)("vr.getNewTraceBB", sizeof(traceBB_t));
+  traceBB_t * res = VR_MALLOC(sizeof(traceBB_t));
   res->next=traceList;
   res->counter=0;
   if(res->next !=NULL){

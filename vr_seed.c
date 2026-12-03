@@ -8,8 +8,7 @@
 /*
    This file is part of Verrou, a FPU instrumentation tool.
 
-   Copyright (C) 2014-2026 EDF
-     F. Févotte     <francois.fevotte@edf.fr>
+   Copyright (C) 2026 EDF
      B. Lathuilière <bruno.lathuiliere@edf.fr>
 
    This program is free software; you can redistribute it and/or
@@ -75,7 +74,7 @@ static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
       UInt newSize = vr_threadsSize == 0 ? 16 : 2 * vr_threadsSize;
       while (newSize <= tid)
          newSize *= 2;
-      Vr_ThreadSeed* t = VR_(malloc)("vr.seed.threads", newSize * sizeof(Vr_ThreadSeed));
+      Vr_ThreadSeed* t = VR_MALLOC(newSize * sizeof(Vr_ThreadSeed));
       VR_(memset)(t, 0, newSize * sizeof(Vr_ThreadSeed));
       if (vr_threads != NULL) {
          VR_(memcpy)(t, vr_threads, vr_threadsSize * sizeof(Vr_ThreadSeed));
@@ -86,9 +85,9 @@ static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
    }
    Vr_ThreadSeed* s = &vr_threads[tid];
    if (s->verrou == NULL) {
-      s->verrou = VR_(malloc)("vr.seed.verrou", verrou_rand_state_size());
+      s->verrou = VR_MALLOC(verrou_rand_state_size());
 #ifdef USE_VERROU_QUADMATH
-      s->mcaquad = VR_(malloc)("vr.seed.mcaquad", mcaquad_rand_state_size());
+      s->mcaquad = VR_MALLOC(mcaquad_rand_state_size());
 #endif
    }
    return s;
@@ -123,9 +122,9 @@ static void vr_seed_init_thread_state (Vr_ThreadSeed* s) {
 }
 
 void vr_seed_init (UInt mainTid) {
-   vr_tmpVerrou = VR_(malloc)("vr.seed.tmp", verrou_rand_state_size());
+   vr_tmpVerrou = VR_MALLOC(verrou_rand_state_size());
 #ifdef USE_VERROU_QUADMATH
-   vr_tmpMcaquad = VR_(malloc)("vr.seed.tmp", mcaquad_rand_state_size());
+   vr_tmpMcaquad = VR_MALLOC(mcaquad_rand_state_size());
 #endif
    vr_currentTid = mainTid;
    if (vr.seedPerThread) {

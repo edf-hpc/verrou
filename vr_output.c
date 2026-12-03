@@ -8,8 +8,7 @@
 /*
    This file is part of Verrou, a FPU instrumentation tool.
 
-   Copyright (C) 2014-2026 EDF
-     F. Févotte     <francois.fevotte@edf.fr>
+   Copyright (C) 2026 EDF
      B. Lathuilière <bruno.lathuiliere@edf.fr>
 
    This program is free software; you can redistribute it and/or
@@ -127,15 +126,15 @@ static void vr_output_create (Vr_Output* out) {
 
 Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
                            Bool exclusive, Vr_OutputFork fork) {
-   Vr_Output* out = VR_(malloc)("vr.output.open", sizeof(Vr_Output));
+   Vr_Output* out = VR_MALLOC(sizeof(Vr_Output));
    out->option_name = option_name;
-   out->format = VR_(strdup)("vr.output.format", format);
+   out->format = VR_STRDUP(format);
    out->name = vr_expand_file_name(option_name, format);
    out->flags = VR_O_WRONLY | VR_O_CREAT | (exclusive ? VR_O_EXCL : VR_O_TRUNC);
    out->fork = fork;
    out->sink = False;
    out->cap = VR_OUTPUT_BUFSIZE;
-   out->buf = VR_(malloc)("vr.output.buf", out->cap);
+   out->buf = VR_MALLOC(out->cap);
    out->used = 0;
    out->copy_from = NULL;
    out->copy_size = 0;
@@ -166,7 +165,7 @@ static void vr_output_append (Vr_Output* out, const HChar* str, SizeT len) {
       while (out->used + len > out->cap) {
          out->cap *= 2;
       }
-      HChar* buf = VR_(malloc)("vr.output.buf", out->cap);
+      HChar* buf = VR_MALLOC(out->cap);
       VR_(memcpy)(buf, out->buf, out->used);
       VR_(free)(out->buf);
       out->buf = buf;
@@ -192,7 +191,7 @@ void vr_output_printf (Vr_Output* out, const HChar* format, ...) {
          VR_(free)(str);
       }
       size = (len + 1 > size ? len + 1 : size) * 2;
-      str = VR_(malloc)("vr.output.printf", size);
+      str = VR_MALLOC(size);
    }
    vr_output_append(out, str, len);
    if (str != small) {
@@ -245,7 +244,7 @@ void vr_output_end_file_name (HChar** name, const HChar* option_name, const HCha
    }
    vr_output_ends[i].name = name;
    vr_output_ends[i].option_name = option_name;
-   vr_output_ends[i].format = VR_(strdup)("vr.output.end", format);
+   vr_output_ends[i].format = VR_STRDUP(format);
    vr_output_ends[i].parent_name = NULL;
    if (*name != NULL)
       VR_(free)(*name);
@@ -300,7 +299,7 @@ void vr_output_fork_child (void) {
       if (VR_(strcmp)(name, *o->name) == 0) {
          VR_(free)(name);
          o->parent_name = *o->name;
-         *o->name = VR_(strdup)("vr.output.end", "/dev/null");
+         *o->name = VR_STRDUP("/dev/null");
       } else {
          VR_(free)(*o->name);
          *o->name = name;
