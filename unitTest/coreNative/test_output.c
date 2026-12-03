@@ -38,7 +38,7 @@ static pid_t do_fork (void) {
 
 // child and grandchild: EMPTY restarts empty, COPY starts with the parent
 static void test_fork (void) {
-   system("rm -rf " TMP_DIR "/fork && mkdir -p " TMP_DIR "/fork");
+   CHECK(system("rm -rf " TMP_DIR "/fork && mkdir -p " TMP_DIR "/fork") == 0);
    int parent = getpid();
    Vr_Output* empty = vr_output_open("--empty", TMP_DIR "/fork/empty-%p", True, VR_OUTPUT_FORK_EMPTY);
    Vr_Output* copy = vr_output_open("--copy", TMP_DIR "/fork/copy-%p", True, VR_OUTPUT_FORK_COPY);
@@ -93,7 +93,7 @@ static void test_fork (void) {
 // a child which ends without closing (exec): files only for the EMPTY written
 // by the child
 static void test_exec (void) {
-   system("rm -rf " TMP_DIR "/exec && mkdir -p " TMP_DIR "/exec");
+   CHECK(system("rm -rf " TMP_DIR "/exec && mkdir -p " TMP_DIR "/exec") == 0);
    Vr_Output* empty = vr_output_open("--empty", TMP_DIR "/exec/empty-%p", True, VR_OUTPUT_FORK_EMPTY);
    Vr_Output* empty2 = vr_output_open("--empty2", TMP_DIR "/exec/empty2-%p", True, VR_OUTPUT_FORK_EMPTY);
    Vr_Output* copy = vr_output_open("--copy", TMP_DIR "/exec/copy-%p", True, VR_OUTPUT_FORK_COPY);
@@ -116,7 +116,7 @@ static void test_exec (void) {
 
 // name without %p: the child does not write in the file of the parent
 static void test_same_name (void) {
-   system("rm -rf " TMP_DIR "/same && mkdir -p " TMP_DIR "/same");
+   CHECK(system("rm -rf " TMP_DIR "/same && mkdir -p " TMP_DIR "/same") == 0);
    Vr_Output* out = vr_output_open("--same", TMP_DIR "/same/out", False, VR_OUTPUT_FORK_EMPTY);
    Vr_Output* copy = vr_output_open("--same-copy", TMP_DIR "/same/copy", False, VR_OUTPUT_FORK_COPY);
    HChar* end = NULL;
