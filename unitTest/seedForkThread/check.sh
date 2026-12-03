@@ -71,9 +71,14 @@ check "fork IOMatch: log of the child without the lines of the parent" \
     "$(grep -c 'cmatch pattern' out/io.script.log-$pid) $(grep -c 'match \[1\]: child' out/io.script.log-$pid)" "0 1"
 check "fork IOMatch: log of the parent without the lines of the child" \
     "$(grep -c 'cmatch pattern' out/io.script.log-$ppid) $(grep -c 'match \[1\]' out/io.script.log-$ppid)" "3 0"
+# blocks of a function in an info file: their number depends on the compiler
 fn() { grep -c " : $1 : " $2; }
-check "fork trace: info of the parent (before_fork, child_only, parent_only)" "$(fn before_fork $pinfo) $(fn child_only $pinfo) $(fn parent_only $pinfo)" "2 0 2"
-check "fork trace: info of the child (copy of the parent at the fork)" "$(fn before_fork $cinfo) $(fn child_only $cinfo) $(fn parent_only $cinfo)" "2 2 0"
+has() { [ "$(fn $1 $2)" -gt 0 ] && echo yes || echo no; }
+check "fork trace: info of the parent (before_fork, child_only, parent_only)" \
+    "$(has before_fork $pinfo) $(has child_only $pinfo) $(has parent_only $pinfo)" "yes no yes"
+check "fork trace: info of the child (copy of the parent at the fork)" \
+    "$(has before_fork $cinfo) $(has child_only $cinfo) $(has parent_only $cinfo) $(fn before_fork $cinfo)" \
+    "yes yes no $(fn before_fork $pinfo)"
 n=$(grep -n " : before_fork : " $pinfo | tail -1 | cut -d: -f1)
 [ -n "$n" ] && cmp -s <(head -$n $pinfo) <(head -$n $cinfo) && ok "fork trace: info of the child begins with the info of the parent" \
     || ko "fork trace: info of the child begins with the info of the parent" "$n lines"
