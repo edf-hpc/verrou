@@ -36,7 +36,10 @@ Conventions:
   the fork; the files written at the end (`--gen-exclude=`, `--gen-backtrace=`,
   ...) contain all the data of the child, also collected before the fork. A
   child which calls `exec` creates no file; a name which does not depend on
-  `%p` is not written by the child (warning).
+  `%p` is not written by the child (warning). The counters printed at the end
+  (`--count-op=`, `--count-denorm=`, counts of the IOMatch patterns) also
+  restart from 0 in the child: the counts of the parent and of the child add
+  up.
 
 ## Exclusion file (`--exclude=`, `--gen-exclude=`)
 

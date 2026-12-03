@@ -81,6 +81,8 @@ check "fork trace: one cover-0 per file" "$(grep -c '^cover-' $pcov) $(head -1 $
 addrs() { grep " : $1 : " $2 | cut -d'|' -f1 | sort -u; }
 covered() { grep -q -F -f <(addrs $1 $cinfo | sed 's/$/|/') $2 && echo yes || echo no; }
 check "fork trace: counters reset in the child (before_fork not covered)" "$(covered before_fork $ccov) $(covered child_only $ccov)" "no yes"
+check "fork IOMatch: counts of the patterns reset in the child" \
+    "$(sed -n '/match pattern count/,$p' out/io.script.log-$pid | tr -s '\t\n' '  ')" "match pattern count 0 : before * 1 : child * 0 : parent * "
 check "fork trace: before_fork covered by the parent" "$(covered before_fork $pcov) $(covered child_only $pcov)" "yes no"
 
 # dump of the cover before the fork (IOMatch): the numbers of the child restart from 0
@@ -109,5 +111,14 @@ check "fork, name without %p: file of the parent only" \
     "$(grep -c before out/dump.stdout) $(grep -c parent out/dump.stdout) $(grep -c child out/dump.stdout)" "1 1 0"
 check "fork, name without %p: warnings of the child" \
     "$(grep -c 'Warning: --IOmatch-clr=dump.stdout: the name does not depend on the pid' verrou.log) $(grep -c 'Warning: --gen-exclude=gen.exclude: the name does not depend on the pid' verrou.log)" "1 1"
+
+# counters of the operations and of the denormals: the child counts only its
+# own operations (child_only: 2000 iterations of 2 add, 1 mul, 1 div)
+$VALGRIND --tool=verrou --count-op=yes --count-denorm=yes $FORKOUT > /dev/null 2> verrou.log
+cpid=$(grep "Seed of the child process" verrou.log | sed 's/^==\([0-9]*\)==.*/\1/')
+adds() { grep "^==$1==" verrou.log | grep -A1 "^==$1==  add" | grep "dbl" | sed 's/.*dbl *\([0-9]*\).*/\1/' | tr '\n' ' '; }
+ppid=$(grep -o "^==[0-9]*==" verrou.log | tr -d = | grep -v -x "$cpid" | head -1)
+check "fork: counters of the operations and of the denormals reset in the child" "$(adds $cpid)/ $(adds $ppid)" "4000 4000 / 8000 8000 "
+
 rm -rf out
 exit $status

@@ -93,10 +93,19 @@ void vr_on_fork_pre (void) {
    vr_seed_fork_pre();
 }
 
-// the output files get the pid of the child (%p) ; the counters of the
-// coverage restart from 0 (the backtraces and the state of IOMatch are kept)
+// the output files get the pid of the child (%p) ; the counters (coverage,
+// operations, denormals, patterns of IOMatch) restart from 0, so that the
+// counts of the parent and of the child add up (the backtraces and the state
+// of IOMatch are kept)
 Bool vr_on_fork_child (UInt tid) {
    vr_output_fork_child();
    vr_cover_reset_after_fork();
+   vr_resetCount();
+   if (vr.counterDenorm) {
+      checkdenorm_reset_counter();
+   }
+   if (vr.useIOMatchCLR) {
+      vr_IOmatch_clr_reset_after_fork();
+   }
    return vr_seed_fork_child(tid);
 }

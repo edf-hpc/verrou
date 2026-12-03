@@ -1205,6 +1205,11 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
 
 }
 
+void vr_IOmatch_clr_reset_after_fork (void){
+   for(SizeT matchIndex=0; matchIndex< vr_nbMatch; matchIndex++){
+      vr_match_tab[matchIndex].count_match=0;
+   }
+}
 
 void vr_IOmatch_clr_finalize (void){
   if(vr_countPostInit==0 && vr_nbpostInit!=0){
