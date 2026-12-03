@@ -8,8 +8,7 @@
 /*
    This file is part of Verrou, a FPU instrumentation tool.
 
-   Copyright (C) 2014-2026 EDF
-     F. Févotte     <francois.fevotte@edf.fr>
+   Copyright (C) 2026 EDF
      B. Lathuilière <bruno.lathuiliere@edf.fr>
 
    The syntax and the behaviour are those of VG_(expand_file_name)

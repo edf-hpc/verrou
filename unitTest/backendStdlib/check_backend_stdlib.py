@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 
 # This file is part of Verrou, a FPU instrumentation tool.
-# Copyright (C) 2014-2026 EDF
+# Copyright (C) 2026 EDF
+#   B. Lathuilière <bruno.lathuiliere@edf.fr>
 # License: GNU General Public License version 3 or later (see vr_clo.c).
 
 """No backend calls a service of interflop_stdlib (malloc, getenv, printf,

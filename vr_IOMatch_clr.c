@@ -243,8 +243,8 @@ static void vr_IOMatch_strcpy(HChar* dst, const HChar* src, SizeT size, const HC
 
 
 
-/*Remarks : get_char and VR_(get_line) are reimplemented because of a side-effect
-of VR_(get_line) which implies to fully read a file before to read an other. Moreover VR_(get_line)
+/*Remarks : get_char and VG_(get_line) are reimplemented because of a side-effect
+of VG_(get_line) which implies to fully read a file before to read an other. Moreover VG_(get_line)
 has specificities for suppression file
 
 */
@@ -278,7 +278,7 @@ static Int my_get_char ( Int fd, HChar* out_buf )
 // Returns True if eof.
 static Bool get_fullnc_line ( Int fd, HChar** bufpp)
 {
-   // VR_(get_line) adapted
+   // VG_(get_line) adapted
    HChar* buf  = *bufpp;
 
    //Loop over the line until valid line

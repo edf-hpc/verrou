@@ -8,8 +8,7 @@
 /*
    This file is part of Verrou, a FPU instrumentation tool.
 
-   Copyright (C) 2014-2026 EDF
-     F. Févotte     <francois.fevotte@edf.fr>
+   Copyright (C) 2026 EDF
      B. Lathuilière <bruno.lathuiliere@edf.fr>
 
    VR_(get_line) reproduces the behaviour of VG_(get_line)
