@@ -182,7 +182,7 @@
 \n\
           In the child, the names of the files written at the end of the\n\
           process (--gen-exclude, --gen-source, --cc-gen-file, --cdi-gen-file,\n\
-          --cdo-gen-file) are expanded again: %p is the pid of the child.\n\
+          --cdo-gen-file) are expanded again: %%p is the pid of the child.\n\
 \n\
           This option can be activated with the environment variable\n\
           VERROU_SEED_FORK.\n\

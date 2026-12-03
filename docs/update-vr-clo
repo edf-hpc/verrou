@@ -56,6 +56,7 @@ for line in man.stdout:
 
     line=line.replace('","','\\",\\"')
     line=line.replace("<yes|no>","yes|no")
+    line=line.replace("%","%%") # vr_clo.txt is a format of VR_(printf)
     linesRes+=[line.rstrip()]
 
 with open("verrou/vr_clo.txt", "w") as f:
