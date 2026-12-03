@@ -179,7 +179,6 @@ void vr_handle_CC (int unused) {
                                 &dirName,
                                 &lineNum );
       VG_(get_fnname_raw)(di, addr, &symName);
-//      VR_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
       vr_includeSource_generate (&vr.cancellationSource , symName, fileName, lineNum);
    }
 
@@ -211,7 +210,6 @@ void vr_handle_CD_input (check_subnormal_op_t op, check_subnormal_type_t type, U
                                 &dirName,
                                 &lineNum );
       VG_(get_fnname_raw)(di, addr, &symName);
-//      VR_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
       vr_includeSource_generate (&vr.denormInputSource , symName, fileName, lineNum);
    }
 
@@ -243,7 +241,6 @@ void vr_handle_CD_output (check_subnormal_op_t op, check_subnormal_type_t type) 
                                 &dirName,
                                 &lineNum );
       VG_(get_fnname_raw)(di, addr, &symName);
-//      VR_(umsg)("test ? %s - %s : %u   --> %u \n", symName,fileName, lineNum,errorName);
       vr_includeSource_generate (&vr.denormOutputSource , symName, fileName, lineNum);
    }
 

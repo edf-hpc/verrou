@@ -1709,9 +1709,6 @@ IRSB* vr_instrument ( VgCallbackClosure* closure,
 static void vr_fini(Int exitcode)
 {
 
-  //if (vr.checkCancellation) {
-     //VG_(fclose)(vr_outCancellationFile);
-  //}
 #ifdef PROFILING_EXACT
   unsigned int num;
   unsigned int numExact;

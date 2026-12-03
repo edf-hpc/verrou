@@ -266,13 +266,6 @@ void vr_trace_dump_and_clear(Vr_Trace* vrTrace, UInt indexCov ){
    vrTrace->currentIndexFirst=0;
 }
 
-/* static void vr_printf_back_BB( Int nbBack, Addr* ip, Addr* bb){ */
-/*    VR_(umsg)("[%lu] %d:%lu",*bb,nbBack, ip[0]); */
-/*    for( Int i=1; i<nbBack; i++){ */
-/*       VR_(umsg)(",%lu",ip[i]); */
-/*    } */
-/* } */
-
 static inline HChar containFloatToC(Bool containFloat){
    if(containFloat){
       return 'F';
