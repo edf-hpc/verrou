@@ -5,7 +5,7 @@ export SHELL=bash
 
 PYTHON=/usr/bin/python3
 
-REP_LIST=dd.stdout dd.stdout.cpp dd.stdout.empty dd.stdout.debug dd.stdout.debug2 dd.stdout.sqrt dd.stdout.sqrt.listing dd.stdout.regroup dd.task time.png	
+REP_LIST=dd.stdout dd.stdout.cpp dd.stdout.empty dd.stdout.debug dd.stdout.debug2 dd.stdout.sqrt dd.stdout.sqrt.listing dd.stdout.regroup dd.stdout.fork dd.task time.png	
 #dd.stdout.emptyBis 
 NBRUN=5
 
@@ -20,6 +20,9 @@ muller: muller.cpp
 
 muller-task: muller.cpp
 	g++ -O2 -DWITH_VERROU_TASK -g muller.cpp -lverrouTask -o muller-task
+
+mullerfork: mullerfork.cpp
+	g++ -O2 -g mullerfork.cpp -o mullerfork
 
 sqrt: sqrt.cxx
 	g++ -O2 -g sqrt.cxx -o sqrt
@@ -39,6 +42,10 @@ dd.stdout.empty: ./muller exclude.ex
 #dd.stdout.emptyBis: ./muller exclude.ex
 #	CMD="./muller emptyLine" verrou_dd_stdout --rep=dd.stdout.emptyBis --num-threads=6 --nruns=$(NBRUN) --ignore-empty-line=False ddRun.sh extractOrCmp.py
 #	./assertDDMuller.py dd.stdout.emptyBis emptyLine
+
+dd.stdout.fork: ./mullerfork exclude.ex
+	CMD="./mullerfork" verrou_dd_stdout --rep=dd.stdout.fork --num-threads=5 --nruns=$(NBRUN) --seed=42 ddRun.sh extractOrCmp.py
+	./assertDDMuller.py dd.stdout.fork
 
 dd.stdout.debug: ./muller exclude.ex
 	CMD="./muller debugPrev debugPost" verrou_dd_stdout --rep=dd.stdout.debug --num-threads=6 --nruns=$(NBRUN) --seed=42 --ignore-empty-line=True --filter-cmd=./pythonFilter.py  ddRun.sh extractOrCmp.py
@@ -68,4 +75,4 @@ time.png: muller
 	LD_PRELOAD=verrouExtendStdoutPrecision.so CMD="./muller" verrou_plot_stat --cache=clean  -s 4 --num-threads=4 --rounding=nearest,random -p time.png --time ddRun.sh extractTime.py
 
 clean:
-	rm -rf exclude.ex $(REP_LIST)  muller sqrt muller-task time.png
+	rm -rf exclude.ex $(REP_LIST)  muller mullerfork sqrt muller-task time.png
