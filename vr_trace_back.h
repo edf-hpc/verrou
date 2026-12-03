@@ -26,12 +26,11 @@ struct Vr_Trace_ {
    Vr_Trace_Back** trace; // HASH_TABLE_TRACE_SIZE buckets, allocated only by vr_trace_init_rep
    Vr_Addr_List*    back_addr_list;
    uint64_t currentIndexFirst;
-   HChar* cover_file;
-   VgFile * handlerCover;
-   HChar* back_addr_file;
-   VgFile * handlerBackAddrList;
-   HChar* bb_addr_file;
-   VgFile * handlerBBAddrList;
+   // child of a fork: cover restarts empty (counters reset), the
+   // dictionaries of the addresses start with the entries of the parent
+   Vr_Output* cover_out;
+   Vr_Output* back_addr_out;
+   Vr_Output* bb_addr_out;
 
 };
 
@@ -42,6 +41,7 @@ void vr_trace_finalize(Vr_Trace* vrTrace);
 
 
 void vr_trace_dump_and_clear(Vr_Trace* vrTrace, UInt index);
+void vr_trace_reset(Vr_Trace* vrTrace);
 void vr_trace_inc(Vr_Trace* vrTrace, Addr bbAddr, Int nbBack, Addr* ip);
 
 

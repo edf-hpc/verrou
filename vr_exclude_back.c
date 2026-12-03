@@ -37,8 +37,8 @@
 
 static void vr_freeAddrList (Vr_Addr_List* list);
 static UInt vr_freeExcludeBack (Vr_Exclude_Back* list, Bool verbose);
-static void vr_dumpExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VR_File* openFile, const HChar* fname);
-static void vr_dumpAddrList(Vr_Addr_List* list, VR_File* openFile, const HChar* fname);
+static void vr_dumpExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], Vr_Output* out);
+static void vr_dumpAddrList(Vr_Addr_List* list, Vr_Output* out);
 static Vr_Exclude_Back* vr_addExcludeBack(Vr_Exclude_Back* excludeBack, uint64_t hash, Int nbBack, Addr* ip, Bool used);
 static void vr_loadExcludeBack(Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], const HChar* fname);
 static Vr_Addr_List* vr_addAddrList(Vr_Addr_List* addrList, Addr ip);
@@ -273,10 +273,8 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
       vrBack->gen_exclude[i]=NULL;
    }
    vrBack->addr_list=NULL;
-   vrBack->gen_exclude_file=NULL;
-   vrBack->gen_addr_file=NULL;
-   vrBack->handlerGenExclude=NULL;
-   vrBack->handlerAddrList=NULL;
+   vrBack->gen_exclude_out=NULL;
+   vrBack->gen_addr_out=NULL;
 
    if(genExclude){
       const HChar * strAddr="backAddrInfo-%p";
@@ -296,21 +294,10 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
          VR_(sprintf)(absfileAddr, "./%s", strAddr);
          VR_(sprintf)(absfileBack,  "./%s", strBack);
       }
-      vrBack->gen_exclude_file = vr_expand_file_name("--gen-backtrace",  absfileBack);
-      vrBack->gen_addr_file  =  vr_expand_file_name("--gen-backtrace",   absfileAddr);   
-
-      vrBack->handlerGenExclude = VR_(fopen)(vrBack->gen_exclude_file ,
-                                             VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
-                                             VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
-
-      vrBack->handlerAddrList = VR_(fopen)(vrBack->gen_addr_file,
-                                           VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
-                                           VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
-
-      if( vrBack->handlerGenExclude==NULL ||    vrBack->handlerAddrList==NULL){
-         VR_(umsg)("Error with %s or %s",vrBack->gen_exclude_file, vrBack->gen_addr_file);
-         VR_(user_error)("backtrace files initialization failed");
-      }
+      vrBack->gen_exclude_out = vr_output_open("--gen-backtrace", absfileBack,
+                                               True, VR_OUTPUT_FORK_EMPTY);
+      vrBack->gen_addr_out = vr_output_open("--gen-backtrace", absfileAddr,
+                                            True, VR_OUTPUT_FORK_EMPTY);
    }
 }
 
@@ -372,7 +359,9 @@ void vr_back_finalize(Vr_Back* vrBack){
    vr_freeAddrList(vrBack->addr_list);
 }
 
-static void vr_dumpExcludeBack (Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VR_File* fd, const HChar* fname) {
+static void vr_dumpExcludeBack (Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], Vr_Output* out) {
+  Vr_Output* fd = out;
+  const HChar* fname = vr_output_name(out);
   if (VR_(verbosity) >0){
     VR_(umsg)("Dumping backtrace exclusions list to `%s'... ", fname);
   }
@@ -380,14 +369,14 @@ static void vr_dumpExcludeBack (Vr_Exclude_Back* listTab[HASH_TABLE_SIZE], VR_Fi
   Vr_Exclude_Back * exclude;
   for ( Int indexHash=0; indexHash< HASH_TABLE_SIZE;indexHash++){
      for (exclude = listTab[indexHash] ; exclude != NULL ; exclude = exclude->next) {
-        VR_(fprintf)(fd,"%d:%lu",exclude->nbBack,exclude->ip[0]);
+        vr_output_printf(fd,"%d:%lu",exclude->nbBack,exclude->ip[0]);
         for( Int i=1; i<exclude->nbBack; i++){
-           VR_(fprintf)(fd,",%lu",exclude->ip[i]);
+           vr_output_printf(fd,",%lu",exclude->ip[i]);
         }
-        VR_(fprintf)(fd,"\n");
+        vr_output_printf(fd,"\n");
      }
   }
-  VR_(fclose)(fd);
+  vr_output_close(out);
   if(VR_(verbosity) >0){
      VR_(umsg)("OK.\n");
   }
@@ -400,7 +389,9 @@ static void vr_printf_back( Int nbBack, Addr* ip){
      }
 }
 
-static void vr_dumpAddrList (Vr_Addr_List* list, VR_File* fd, const HChar* fname) {
+static void vr_dumpAddrList (Vr_Addr_List* list, Vr_Output* out) {
+  Vr_Output* fd = out;
+  const HChar* fname = vr_output_name(out);
   if (VR_(verbosity) >0){
     VR_(umsg)("Dumping backtrace addr list to `%s'... ", fname);
   }
@@ -422,17 +413,19 @@ static void vr_dumpAddrList (Vr_Addr_List* list, VR_File* fd, const HChar* fname
                                NULL,
                                linenumPtr);
 
-     VR_(fprintf)(fd,"%lu\t%s\t%s\t%u\n",cell->ip, fnname,filename, linenum);
+     vr_output_printf(fd,"%lu\t%s\t%s\t%u\n",cell->ip, fnname,filename, linenum);
   }
-  VR_(fclose)(fd);
+  vr_output_close(out);
   if(VR_(verbosity) >0){
      VR_(umsg)("OK.\n");
   }
 }
 
 void vr_dumpBack(Vr_Back* vrBack){
-   vr_dumpExcludeBack (vrBack->gen_exclude, vrBack->handlerGenExclude, vrBack->gen_exclude_file);
-   vr_dumpAddrList (vrBack->addr_list, vrBack->handlerAddrList, vrBack->gen_addr_file);
+   vr_dumpExcludeBack (vrBack->gen_exclude, vrBack->gen_exclude_out);
+   vrBack->gen_exclude_out=NULL;
+   vr_dumpAddrList (vrBack->addr_list, vrBack->gen_addr_out);
+   vrBack->gen_addr_out=NULL;
 }
 
 

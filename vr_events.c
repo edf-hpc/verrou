@@ -89,11 +89,14 @@ void vr_on_thread_exit (UInt tid) {
 }
 
 void vr_on_fork_pre (void) {
+   vr_output_fork_pre();
    vr_seed_fork_pre();
 }
 
-// the files written at the end get the pid of the child (%p)
+// the output files get the pid of the child (%p) ; the counters of the
+// coverage restart from 0 (the backtraces and the state of IOMatch are kept)
 Bool vr_on_fork_child (UInt tid) {
-   vr_expand_after_fork();
+   vr_output_fork_child();
+   vr_cover_reset_after_fork();
    return vr_seed_fork_child(tid);
 }

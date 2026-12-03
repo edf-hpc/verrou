@@ -607,11 +607,22 @@ det2
               printed with <option>-v</option>. With <option>keep</option>, the child
               keeps the state of the generators of its parent (behavior of the former
               versions).</para>
-              <para>In the child, the names of the files written at the end of the
-              process (<option>--gen-exclude</option>, <option>--gen-source</option>,
-              <option>--cc-gen-file</option>, <option>--cdi-gen-file</option>,
-              <option>--cdo-gen-file</option>) are expanded again: <computeroutput>%p</computeroutput>
-              is the pid of the child.</para>
+              <para>Whatever the value of this option, the child writes its own
+              output files: their names are expanded again
+              (<computeroutput>%p</computeroutput> is the pid of the child) and the
+              child never writes in the files of its parent. The data collected for the
+              files written at the end (<option>--gen-backtrace</option>,
+              <option>--gen-exclude</option>...) and the state of IOMatch are kept; the coverage files
+              (<option>--trace</option>) start empty, with the counters reset and the
+              numbers of the dumps from 0; the files of the addresses of the blocks
+              (<computeroutput>trace_bb_info.log</computeroutput>,
+              <computeroutput>bbAddrInfo</computeroutput>,
+              <computeroutput>backAddrInfo</computeroutput> of
+              <option>--output-trace-rep</option>) start with the content of the file of
+              the parent at the fork; the logs of IOMatch start empty. A child which
+              calls <computeroutput>exec</computeroutput> creates no file. A name
+              without <computeroutput>%p</computeroutput> would be the same as in the
+              parent: the child does not write this file, with a warning.</para>
 	      <para>This option can be activated with the environment variable <command>VERROU_SEED_FORK</command>.</para>
             </listitem>
           </varlistentry>

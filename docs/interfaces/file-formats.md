@@ -27,6 +27,16 @@ Conventions:
   `%n` a sequence number in the process, `%q{VAR}` the value of the
   environment variable `VAR`, `%%` a `%`; a relative name is relative to the
   working directory at the start of the process.
+- The child of a `fork` without `exec` writes its own files (`vr_output.c`):
+  the names are expanded again with its pid. The coverage files
+  (`trace_bb_cov.log-%p`, `backCoverInfo-%p`) and the IOMatch logs start
+  empty (counters reset, first section `cover-0`); the files of the addresses
+  (`trace_bb_info.log-%p`, `bbAddrInfo-%p`, `backAddrInfo-%p` of
+  `--output-trace-rep=`) start with the content of the file of the parent at
+  the fork; the files written at the end (`--gen-exclude=`, `--gen-backtrace=`,
+  ...) contain all the data of the child, also collected before the fork. A
+  child which calls `exec` creates no file; a name which does not depend on
+  `%p` is not written by the child (warning).
 
 ## Exclusion file (`--exclude=`, `--gen-exclude=`)
 

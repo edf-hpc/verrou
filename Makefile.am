@@ -126,6 +126,7 @@ VERROU_SOURCES_COMMON = \
 	vr_IOMatch_clr.c\
 	vr_events.c\
 	vr_expand.c\
+	vr_output.c\
 	vr_seed.c\
 	interflop_backends/backend_mcaquad/common/tinymt64.c\
 	interflop_backends/interflop_verrou/interflop_verrou.cxx\

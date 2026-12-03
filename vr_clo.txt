@@ -180,9 +180,18 @@
           the child keeps the state of the generators of its parent (behavior\n\
           of the former versions).\n\
 \n\
-          In the child, the names of the files written at the end of the\n\
-          process (--gen-exclude, --gen-source, --cc-gen-file, --cdi-gen-file,\n\
-          --cdo-gen-file) are expanded again: %%p is the pid of the child.\n\
+          Whatever the value of this option, the child writes its own output\n\
+          files: their names are expanded again (%%p is the pid of the child)\n\
+          and the child never writes in the files of its parent. The data\n\
+          collected for the files written at the end (--gen-backtrace,\n\
+          --gen-exclude...) and the state of IOMatch are kept; the coverage\n\
+          files (--trace) start empty, with the counters reset and the numbers\n\
+          of the dumps from 0; the files of the addresses of the blocks\n\
+          (trace_bb_info.log, bbAddrInfo, backAddrInfo of --output-trace-rep)\n\
+          start with the content of the file of the parent at the fork; the\n\
+          logs of IOMatch start empty. A child which calls exec creates no\n\
+          file. A name without %%p would be the same as in the parent: the\n\
+          child does not write this file, with a warning.\n\
 \n\
           This option can be activated with the environment variable\n\
           VERROU_SEED_FORK.\n\

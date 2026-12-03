@@ -35,7 +35,7 @@
 
 
 static UInt vr_freeTraceBack (Vr_Trace_Back* list);
-static void vr_trace_dump_and_clear_aux(Vr_Trace_Back* listTab[HASH_TABLE_TRACE_SIZE], VR_File* openFile, const HChar* fname, UInt indexCov);
+static void vr_trace_dump_and_clear_aux(Vr_Trace_Back* listTab[HASH_TABLE_TRACE_SIZE], Vr_Output* out, UInt indexCov);
 
 static Vr_Trace_Back* vr_addTraceBack(Vr_Trace_Back* list, uint64_t hash, Addr bbAddr, Int nbBack, Addr* ip, uint64_t indexFirst);
 
@@ -112,7 +112,7 @@ void vr_trace_inc(Vr_Trace* vrTrace, Addr bbAddr, Int nbBack, Addr* ip){
                                       NULL,
                                       linenumPtr);
 
-            VR_(fprintf)(vrTrace->handlerBackAddrList, "%lu\t%s\t%s\t%u\n",addrBack, fnname,filename, linenum);
+            vr_output_printf(vrTrace->back_addr_out, "%lu\t%s\t%s\t%u\n",addrBack, fnname,filename, linenum);
          }
       }
    }else{
@@ -126,12 +126,9 @@ void vr_trace_init0(Vr_Trace* vrTrace){
    vrTrace->back_addr_list=NULL;
    vrTrace->currentIndexFirst=0;
 
-   vrTrace->cover_file=NULL;
-   vrTrace->back_addr_file=NULL;
-   vrTrace->bb_addr_file=NULL;
-   vrTrace->handlerCover=NULL;
-   vrTrace->handlerBackAddrList=NULL;
-   vrTrace->handlerBBAddrList=NULL;
+   vrTrace->cover_out=NULL;
+   vrTrace->back_addr_out=NULL;
+   vrTrace->bb_addr_out=NULL;
 }
 
 void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
@@ -159,26 +156,12 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
       VR_(sprintf)(absfileBBAddr,  "./%s", strBBAddr);
       VR_(sprintf)(absfileCover,  "./%s",  strCover);
    }
-   vrTrace->cover_file = vr_expand_file_name("--output-trace-rep",  absfileCover);
-   vrTrace->back_addr_file  =  vr_expand_file_name("--output-trace-rep",   absfileBackAddr);
-   vrTrace->bb_addr_file  =  vr_expand_file_name("--output-trace-rep",   absfileBBAddr);
-
-   vrTrace->handlerCover = VR_(fopen)(vrTrace->cover_file ,
-                                      VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
-                                      VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
-
-   vrTrace->handlerBackAddrList = VR_(fopen)(vrTrace->back_addr_file,
-                                        VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
-                                        VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
-
-   vrTrace->handlerBBAddrList = VR_(fopen)(vrTrace->bb_addr_file,
-                                           VR_O_WRONLY | VR_O_CREAT | VR_O_EXCL, // VR_O_TRUNC,
-                                           VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
-
-   if( vrTrace->handlerCover==NULL ||    vrTrace->handlerBackAddrList==NULL || vrTrace->handlerBBAddrList==NULL){
-      VR_(umsg)("Error with %s or %s or %s\n",vrTrace->cover_file, vrTrace->back_addr_file, vrTrace->bb_addr_file);
-      VR_(user_error)("backtrace files initialization failed");
-   }
+   vrTrace->cover_out = vr_output_open("--output-trace-rep", absfileCover,
+                                       True, VR_OUTPUT_FORK_EMPTY);
+   vrTrace->back_addr_out = vr_output_open("--output-trace-rep", absfileBackAddr,
+                                           True, VR_OUTPUT_FORK_COPY);
+   vrTrace->bb_addr_out = vr_output_open("--output-trace-rep", absfileBBAddr,
+                                         True, VR_OUTPUT_FORK_COPY);
 }
 
 static UInt vr_freeTraceBack (Vr_Trace_Back* list) {
@@ -226,28 +209,33 @@ void vr_trace_finalize(Vr_Trace* vrTrace){
    vrTrace->trace=NULL;
    vr_freeAddrList(vrTrace->back_addr_list);
 
-   VR_(fclose)(vrTrace->handlerCover);
-   VR_(fclose)(vrTrace->handlerBackAddrList);
-   VR_(fclose)(vrTrace->handlerBBAddrList);
+   vr_output_close(vrTrace->cover_out);
+   vr_output_close(vrTrace->back_addr_out);
+   vr_output_close(vrTrace->bb_addr_out);
+   vrTrace->cover_out=NULL;
+   vrTrace->back_addr_out=NULL;
+   vrTrace->bb_addr_out=NULL;
 }
 
 
 
-static void vr_trace_dump_and_clear_aux (Vr_Trace_Back* listTab[HASH_TABLE_TRACE_SIZE], VR_File* fd, const HChar* fname, UInt indexCov) {
+static void vr_trace_dump_and_clear_aux (Vr_Trace_Back* listTab[HASH_TABLE_TRACE_SIZE], Vr_Output* out, UInt indexCov) {
+  Vr_Output* fd = out;
+  const HChar* fname = vr_output_name(out);
   if (VR_(verbosity) >0){
      VR_(umsg)("Dumping backtrace exclusions list to `%s' [%u] ... ", fname, indexCov);
   }
 
   Vr_Trace_Back * cell;
-  VR_(fprintf)(fd, "cover-%u\n", indexCov);
+  vr_output_printf(fd, "cover-%u\n", indexCov);
   for ( Int indexHash=0; indexHash< HASH_TABLE_TRACE_SIZE;indexHash++){
      for (cell = listTab[indexHash] ; cell != NULL ; cell = cell->next) {
         if(cell->counter!=0){
-           VR_(fprintf)(fd,"[%lu] %d:%lu",cell->bbAddr,  cell->nbBack, cell->ip[0]);
+           vr_output_printf(fd,"[%lu] %d:%lu",cell->bbAddr,  cell->nbBack, cell->ip[0]);
            for( Int i=1; i<cell->nbBack; i++){
-              VR_(fprintf)(fd,",%lu",cell->ip[i]);
+              vr_output_printf(fd,",%lu",cell->ip[i]);
            }
-           VR_(fprintf)(fd,"\t%lu\t%lu\n", cell->counter, cell->indexFirst);
+           vr_output_printf(fd,"\t%lu\t%lu\n", cell->counter, cell->indexFirst);
            cell->counter=0;
         }
         cell->indexFirst=0;
@@ -262,7 +250,21 @@ void vr_trace_dump_and_clear(Vr_Trace* vrTrace, UInt indexCov ){
    if(vrTrace->trace==NULL){
       return;
    }
-   vr_trace_dump_and_clear_aux(vrTrace->trace, vrTrace->handlerCover, vrTrace->cover_file, indexCov);
+   vr_trace_dump_and_clear_aux(vrTrace->trace, vrTrace->cover_out, indexCov);
+   vrTrace->currentIndexFirst=0;
+}
+
+// Same as vr_trace_dump_and_clear without the dump (child of a fork)
+void vr_trace_reset(Vr_Trace* vrTrace){
+   if(vrTrace->trace==NULL){
+      return;
+   }
+   for (Int indexHash=0; indexHash< HASH_TABLE_TRACE_SIZE; indexHash++){
+      for (Vr_Trace_Back* cell = vrTrace->trace[indexHash] ; cell != NULL ; cell = cell->next) {
+         cell->counter=0;
+         cell->indexFirst=0;
+      }
+   }
    vrTrace->currentIndexFirst=0;
 }
 
@@ -285,9 +287,9 @@ static inline HChar containCmpToC(Bool containCmp){
 void vr_trace_set_debugdata_for_bbAddr(Vr_Trace* vrTrace, Addr bbAddr,
                                        const char* filename, int linenum,
                                        Bool containFloat, Bool containCmp){
-   VR_File * fd=vrTrace->handlerBBAddrList;
+   Vr_Output* fd = vrTrace->bb_addr_out;
 
-   VR_(fprintf)(fd,"[%lu] %s\t%d\t%c\t%c\n", bbAddr, filename, linenum,
+   vr_output_printf(fd,"[%lu] %s\t%d\t%c\t%c\n", bbAddr, filename, linenum,
                 containFloatToC(containFloat),
                 containCmpToC(containCmp));
 }

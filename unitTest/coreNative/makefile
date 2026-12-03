@@ -3,12 +3,12 @@
 # and the sanitizers, impossible inside Valgrind. No installed verrou needed.
 
 SRC=../..
-CORE_SRC=$(SRC)/vr_sys_native.c $(SRC)/vr_expand.c $(SRC)/vr_exclude.c
-CORE_HDR=$(SRC)/vr_sys.h $(SRC)/vr_sys_native.h $(SRC)/vr_expand.h $(SRC)/vr_exclude.h
+CORE_SRC=$(SRC)/vr_sys_native.c $(SRC)/vr_expand.c $(SRC)/vr_output.c $(SRC)/vr_exclude.c
+CORE_HDR=$(SRC)/vr_sys.h $(SRC)/vr_sys_native.h $(SRC)/vr_expand.h $(SRC)/vr_output.h $(SRC)/vr_exclude.h
 SANITIZE=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 CFLAGS=-std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Werror $(SANITIZE) -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -DVR_SYS_NATIVE -I$(SRC)
 
-TESTS=test_sys test_exclude
+TESTS=test_sys test_exclude test_output
 
 .PHONY: check clean
 

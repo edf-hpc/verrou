@@ -39,9 +39,10 @@
 #define STDOUT_FILENO 1
 
 
-static VR_File* vr_IOmatchCLRFileLog;
-static VR_File* vr_IOmatchCLRFileStdout;
-static VR_File* vr_IOmatchCLRFileFilteredStdout;
+// child of a fork: the state of IOMatch is kept, these files start empty
+static Vr_Output* vr_IOmatchCLRFileLog;
+static Vr_Output* vr_IOmatchCLRFileStdout;
+static Vr_Output* vr_IOmatchCLRFileFilteredStdout;
 
 #define LINE_SIZEMAX 40000
 #define FILTER_SIZEMAX 512
@@ -385,7 +386,7 @@ static void vr_applyCmd(Vr_applyKey key, const HChar* cmd,  Bool noIntrusiveOnly
       vr_set_instrument_state ("IO Match CLR", False, True);
     }
     if( IOMatch_log_level>0 ){
-       VR_(fprintf)(vr_IOmatchCLRFileLog,"apply: stop\n");
+       vr_output_printf(vr_IOmatchCLRFileLog, "apply: stop\n");
     }
     return;
   case startKey:
@@ -395,32 +396,32 @@ static void vr_applyCmd(Vr_applyKey key, const HChar* cmd,  Bool noIntrusiveOnly
       vr_set_instrument_state ("IO Match CLR", True, True);
     }
     if( IOMatch_log_level>0 ){
-       VR_(fprintf)(vr_IOmatchCLRFileLog,"apply: start\n");
+       vr_output_printf(vr_IOmatchCLRFileLog, "apply: start\n");
     }
     return;
   case stopSoftKey:
     vr_set_instrument_state ("IO Match CLR", False, False);
     if( IOMatch_log_level>0 ){
-       VR_(fprintf)(vr_IOmatchCLRFileLog,"apply: stop soft\n");
+       vr_output_printf(vr_IOmatchCLRFileLog, "apply: stop soft\n");
     }
     return;
   case startSoftKey:
     vr_set_instrument_state ("IO Match CLR", True, False);
     if( IOMatch_log_level>0 ){
-       VR_(fprintf)(vr_IOmatchCLRFileLog,"apply: start soft\n");
+       vr_output_printf(vr_IOmatchCLRFileLog, "apply: start soft\n");
     }
     return;
   case displayCounterKey:
     vr_ppOpCount();
     if( IOMatch_log_level>0 ){
-       VR_(fprintf)(vr_IOmatchCLRFileLog,"apply: display_counter\n");
+       vr_output_printf(vr_IOmatchCLRFileLog, "apply: display_counter\n");
     }
     return;
   case nbInstrKey:
     {
      UInt nbInstr=vr_count_fp_instrumented();
      if( IOMatch_log_level>0 ){
-        VR_(fprintf)(vr_IOmatchCLRFileLog,"fp_instr: %u\n", nbInstr );
+        vr_output_printf(vr_IOmatchCLRFileLog, "fp_instr: %u\n", nbInstr );
      }
      return;
     }
@@ -432,7 +433,7 @@ static void vr_applyCmd(Vr_applyKey key, const HChar* cmd,  Bool noIntrusiveOnly
       SizeT ret;
       ret=vr_dumpCov();
       if( IOMatch_log_level>0 ){
-         VR_(fprintf)(vr_IOmatchCLRFileLog,"apply: dump_cover : %lu\n", ret);
+         vr_output_printf(vr_IOmatchCLRFileLog, "apply: dump_cover : %lu\n", ret);
       }
       return;
     }
@@ -446,11 +447,11 @@ static void vr_applyCmd(Vr_applyKey key, const HChar* cmd,  Bool noIntrusiveOnly
      VG_(get_and_pp_StackTrace)(VG_(get_running_tid)(), VG_(clo_backtrace_size));
      return;
   case panicKey:
-      VR_(fprintf)(vr_IOmatchCLRFileLog, "apply: panic\n");
+      vr_output_printf(vr_IOmatchCLRFileLog, "apply: panic\n");
       VR_(tool_panic)("apply: panic");
   case exitKey:
       if( IOMatch_log_level>0 ){
-          VR_(fprintf)(vr_IOmatchCLRFileLog, "apply: exit\n");
+          vr_output_printf(vr_IOmatchCLRFileLog, "apply: exit\n");
       }
       if(vr_filter){
          vr_close_filter();
@@ -502,8 +503,8 @@ void vr_IOmatch_apply_clr(const HChar* cmd, Bool noIntrusiveOnly){
 
 
 
-static VR_File* openOutputIOMatchFile(const HChar * fileName, const HChar * fileNameIOMatch, const HChar * strPost);
-static VR_File* openOutputIOMatchFile(const HChar * fileName, const HChar * fileNameIOMatch, const HChar * strPost){
+static Vr_Output* openOutputIOMatchFile(const HChar * fileName, const HChar * fileNameIOMatch, const HChar * strPost);
+static Vr_Output* openOutputIOMatchFile(const HChar * fileName, const HChar * fileNameIOMatch, const HChar * strPost){
   /*Open output File*/
   HChar strFilename[VR_PATH_MAX];
   UInt sizeFilename;
@@ -529,17 +530,9 @@ static VR_File* openOutputIOMatchFile(const HChar * fileName, const HChar * file
      VR_(user_error)("vr_IOmatch_clr : output filename too long");
   }
 
-  const HChar * strFilenameExpanded=   vr_expand_file_name("--IOmatch-clr",  strFilename);
-
-  VR_(umsg)("Open IOMatchClr output file : `%s'... \n", strFilenameExpanded);
-  VR_File* vr_IOmatchCLRFile = VR_(fopen)(strFilenameExpanded,
-                                         VR_O_WRONLY | VR_O_CREAT | VR_O_TRUNC,
-                                         VR_S_IRUSR|VR_S_IWUSR|VR_S_IRGRP|VR_S_IROTH);
-
-  if(vr_IOmatchCLRFile==NULL){
-      VR_(umsg)("ERROR (fopen) %s\n",strFilenameExpanded);
-      VR_(user_error)("vr_IOmatch_clr : missing write file");
-  }
+  Vr_Output* vr_IOmatchCLRFile = vr_output_open("--IOmatch-clr", strFilename,
+                                                False, VR_OUTPUT_FORK_EMPTY);
+  VR_(umsg)("Open IOMatchClr output file : `%s'... \n", vr_output_name(vr_IOmatchCLRFile));
   return vr_IOmatchCLRFile;
 };
 
@@ -687,7 +680,7 @@ static Bool vrIO_Parse_default(void){
       }
       if (vr_valid_apply_cmd(defaultAction)){
          if(IOMatch_log_level>0){
-             VR_(fprintf)(vr_IOmatchCLRFileLog, "default action [%lu] : %s\n",vr_nbDefault ,defaultAction);
+             vr_output_printf(vr_IOmatchCLRFileLog, "default action [%lu] : %s\n",vr_nbDefault ,defaultAction);
          }
          if(vr_nbDefault>=DEFAULT_MAX){
             VR_(user_error)("vr_IOmatch_clr : too many default actions");
@@ -740,7 +733,7 @@ static Bool vrIO_Parse_init(void){
        }
        if (vr_valid_apply_cmd(initAction)){
          if( IOMatch_log_level>0){
-            VR_(fprintf)(vr_IOmatchCLRFileLog, "init action [%lu] : %s\n",vr_nbInit , initAction);
+            vr_output_printf(vr_IOmatchCLRFileLog, "init action [%lu] : %s\n",vr_nbInit , initAction);
          }
          if(vr_nbInit>=DEFAULT_MAX){
             VR_(user_error)("vr_IOmatch_clr : too many init actions");
@@ -766,7 +759,7 @@ static Bool vrIO_Parse_postinit(void){
        }
        if (vr_valid_apply_cmd(postinitAction)){
          if( IOMatch_log_level>0){
-            VR_(fprintf)(vr_IOmatchCLRFileLog, "postinit action [%lu] : %s\n",vr_nbpostInit , postinitAction);
+            vr_output_printf(vr_IOmatchCLRFileLog, "postinit action [%lu] : %s\n",vr_nbpostInit , postinitAction);
          }
          if(vr_nbpostInit>=DEFAULT_MAX){
             VR_(user_error)("vr_IOmatch_clr : too many post-init actions");
@@ -792,7 +785,7 @@ static Bool vrIO_Parse_bmatch(void){
       }
       const HChar* matchPattern=vr_IOmatch_CmdLine+vr_bmatchKeyStrSize;
       if( IOMatch_log_level>0){
-         VR_(fprintf)(vr_IOmatchCLRFileLog, "bmatch pattern [%lu] : %s\n",vr_nbMatch ,matchPattern);
+         vr_output_printf(vr_IOmatchCLRFileLog, "bmatch pattern [%lu] : %s\n",vr_nbMatch ,matchPattern);
       }
       vr_match_tab[vr_nbMatch].match_pattern=VR_STRDUP(matchPattern);
       vr_match_tab[vr_nbMatch].is_break_match_pattern=True;
@@ -815,7 +808,7 @@ static Bool vrIO_Parse_cmatch(void){
       }
       const HChar* matchPattern=vr_IOmatch_CmdLine+vr_cmatchKeyStrSize;
       if( IOMatch_log_level>0){
-         VR_(fprintf)(vr_IOmatchCLRFileLog, "cmatch pattern [%lu] : %s\n",vr_nbMatch ,matchPattern);
+         vr_output_printf(vr_IOmatchCLRFileLog, "cmatch pattern [%lu] : %s\n",vr_nbMatch ,matchPattern);
       }
       vr_match_tab[vr_nbMatch].match_pattern=VR_STRDUP(matchPattern);
       vr_match_tab[vr_nbMatch].is_break_match_pattern=False;
@@ -1061,14 +1054,14 @@ static inline Bool isApplyMatchBreakable(Bool* isMatchPtr,//inout,
       }
       (current_match->count_match)++;
       if(IOMatch_log_level>0){
-         VR_(fprintf)(vr_IOmatchCLRFileLog,"match [%lu]: %s\n",matchIndex ,vr_writeLineBuffCurrent);
+         vr_output_printf(vr_IOmatchCLRFileLog, "match [%lu]: %s\n",matchIndex ,vr_writeLineBuffCurrent);
       }
       if(vr_filter){
          if(IOMatch_verbose>1){
             VR_(umsg)("match(filtered): |%s|\n", filteredBuf);
          }
          if(IOMatch_log_level>0){
-            VR_(fprintf)(vr_IOmatchCLRFileLog,"match(filtered): %s\n", filteredBuf);
+            vr_output_printf(vr_IOmatchCLRFileLog, "match(filtered): %s\n", filteredBuf);
          }
       }
       //Loop apply to DO
@@ -1114,7 +1107,7 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
           HChar* filteredBuf=vr_writeLineBuffCurrent;
 
           if(vr_dumpStdout){
-             VR_(fprintf)(vr_IOmatchCLRFileStdout,"%s\n", vr_writeLineBuffCurrent);
+             vr_output_printf(vr_IOmatchCLRFileStdout, "%s\n", vr_writeLineBuffCurrent);
           }
           if(vr_filter){
              // apply filter
@@ -1134,14 +1127,14 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
              }
              filteredBuf=vr_filtered_buff;
              if(vr_dumpFilteredStdout){
-                VR_(fprintf)(vr_IOmatchCLRFileFilteredStdout,"%s\n", vr_filtered_buff);
+                vr_output_printf(vr_IOmatchCLRFileFilteredStdout, "%s\n", vr_filtered_buff);
              }
           }
 
           if(first){
              if( !ignoreEmptyLine || (filteredBuf[0]!=0) ){
                 if( IOMatch_log_level>0){
-                   VR_(fprintf)(vr_IOmatchCLRFileLog,"post-init:\n");
+                   vr_output_printf(vr_IOmatchCLRFileLog, "post-init:\n");
                 }
                 vr_IOmatch_apply_clr("post-init", False);
                 vr_countPostInit+=1;
@@ -1189,8 +1182,8 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
 
              if( matchFound==False){
                 if(IOMatch_log_level>1){
-                   VR_(fprintf)(vr_IOmatchCLRFileLog,"line unmatch          : |%s|\n", vr_writeLineBuffCurrent);
-                   VR_(fprintf)(vr_IOmatchCLRFileLog,"line(filtered) unmatch: |%s|\n", filteredBuf);
+                   vr_output_printf(vr_IOmatchCLRFileLog, "line unmatch          : |%s|\n", vr_writeLineBuffCurrent);
+                   vr_output_printf(vr_IOmatchCLRFileLog, "line(filtered) unmatch: |%s|\n", filteredBuf);
                 }
                 if(IOMatch_verbose>1){
                    VR_(umsg)("line unmatch          : |%s|\n", vr_writeLineBuffCurrent);
@@ -1216,7 +1209,7 @@ void vr_IOmatch_clr_checkmatch(const HChar* writeLine,SizeT size){
 void vr_IOmatch_clr_finalize (void){
   if(vr_countPostInit==0 && vr_nbpostInit!=0){
      if( IOMatch_log_level>0 ){
-        VR_(fprintf)(vr_IOmatchCLRFileLog,"post-init:\n");
+        vr_output_printf(vr_IOmatchCLRFileLog, "post-init:\n");
      }
      vr_IOmatch_apply_clr("post-init", True);
   }
@@ -1232,7 +1225,7 @@ void vr_IOmatch_clr_finalize (void){
   }
 
   if(IOMatch_log_level>0){
-     VR_(fprintf)(vr_IOmatchCLRFileLog,"match pattern count\n");
+     vr_output_printf(vr_IOmatchCLRFileLog, "match pattern count\n");
   }
   if(IOMatch_verbose>0){
      VR_(umsg)("match pattern count\n");
@@ -1240,7 +1233,7 @@ void vr_IOmatch_clr_finalize (void){
   for(SizeT matchIndex=0; matchIndex< vr_nbMatch; matchIndex++){
      SizeT count=vr_match_tab[matchIndex].count_match;
      if(IOMatch_log_level>0){
-        VR_(fprintf)(vr_IOmatchCLRFileLog,"\t%lu : %s\n", count, vr_match_tab[matchIndex].match_pattern);
+        vr_output_printf(vr_IOmatchCLRFileLog, "\t%lu : %s\n", count, vr_match_tab[matchIndex].match_pattern);
      }
      if(IOMatch_verbose>0){
         VR_(umsg)("\t%lu : %s\n", count, vr_match_tab[matchIndex].match_pattern);
@@ -1257,11 +1250,14 @@ void vr_IOmatch_clr_finalize (void){
      VR_(free)(vr_match_tab[i].match_pattern);
    }
 
-   VR_(fclose)(vr_IOmatchCLRFileLog);
+   vr_output_close(vr_IOmatchCLRFileLog);
+   vr_IOmatchCLRFileLog=NULL;
    if(vr_dumpStdout){
-     VR_(fclose)(vr_IOmatchCLRFileStdout);
+     vr_output_close(vr_IOmatchCLRFileStdout);
+     vr_IOmatchCLRFileStdout=NULL;
    }
    if(vr_IOmatchCLRFileFilteredStdout!=NULL){
-     VR_(fclose)(vr_IOmatchCLRFileFilteredStdout);
+     vr_output_close(vr_IOmatchCLRFileFilteredStdout);
+     vr_IOmatchCLRFileFilteredStdout=NULL;
    }
 }

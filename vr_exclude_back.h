@@ -28,10 +28,9 @@ struct Vr_Back_ {
    Vr_Exclude_Back* exclude[HASH_TABLE_SIZE];
    Vr_Exclude_Back* gen_exclude[HASH_TABLE_SIZE];
    Vr_Addr_List*    addr_list;
-   HChar* gen_exclude_file;
-   VgFile * handlerGenExclude;
-   HChar* gen_addr_file;
-   VgFile * handlerAddrList;
+   // files written at the end, the whole lists (also by a child of a fork)
+   Vr_Output* gen_exclude_out;
+   Vr_Output* gen_addr_out;
 };
 
 

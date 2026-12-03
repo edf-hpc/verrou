@@ -1708,6 +1708,7 @@ IRSB* vr_instrument ( VgCallbackClosure* closure,
 
 static void vr_fini(Int exitcode)
 {
+  vr_output_fini();
 
 #ifdef PROFILING_EXACT
   unsigned int num;

@@ -104,7 +104,7 @@ class InFile(Str):
 
 class OutFile(Str):
     def __init__(self, name, target, **kw):
-        Str.__init__(self, name, 'vr_expand_output_file_name(&%s, "%s", str);' % (target, name),
+        Str.__init__(self, name, 'vr_output_end_file_name(&%s, "%s", str);' % (target, name),
                      complete="file", **kw)
 
 

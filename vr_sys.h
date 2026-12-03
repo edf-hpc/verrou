@@ -84,6 +84,8 @@
 #define vr_sys_printf         VG_(printf)
 #define vr_sys_sprintf        VG_(sprintf)
 #define vr_sys_snprintf       VG_(snprintf)
+// Returns size if the output is truncated (the libc: the full length)
+#define vr_sys_vsnprintf      VG_(vsnprintf)
 
 // Verbosity level of the tool (-v, -q): an lvalue
 #define vr_sys_verbosity      VG_(clo_verbosity)

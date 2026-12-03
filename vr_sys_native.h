@@ -76,6 +76,7 @@ void vr_sys_message_flush (void);
 #define vr_sys_printf         printf
 #define vr_sys_sprintf        sprintf
 #define vr_sys_snprintf       snprintf
+#define vr_sys_vsnprintf      vsnprintf
 
 extern Int vr_sys_verbosity;
 

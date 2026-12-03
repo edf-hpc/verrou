@@ -35,8 +35,10 @@ struct traceBB_T {
 
 typedef struct traceBB_T traceBB_t;
 
-VgFile * vr_out_bb_info = NULL;
-VgFile * vr_out_bb_cov= NULL;
+// child of a fork: info starts with the blocks of the parent (they are not
+// translated again), cov starts empty (counters reset)
+Vr_Output * vr_out_bb_info = NULL;
+Vr_Output * vr_out_bb_cov= NULL;
 
 traceBB_t* traceList=NULL ;
 
@@ -59,7 +61,7 @@ static void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){
 
 traceBB_t* getNewTraceBB(Addr addr);
 traceBB_t* getNewTraceBB(Addr addr){
-  traceBB_t * res = VG_(malloc)("vr.getNewTraceBB", sizeof(traceBB_t));
+  traceBB_t * res = VR_(malloc)("vr.getNewTraceBB", sizeof(traceBB_t));
   res->next=traceList;
   res->counter=0;
   if(res->next !=NULL){
@@ -78,7 +80,7 @@ void freeTraceBBList(void);
 void freeTraceBBList(void){
     while (traceList != NULL) {
       traceBB_t* next= traceList->next;
-      VG_(free)(traceList);
+      VR_(free)(traceList);
       traceList=next;
     }
 }
@@ -92,33 +94,20 @@ void vr_traceBB_initialize(char* path){
   HChar absfileCov[512];
 
   if (path!=NULL) {
-    if(VG_(strlen)(path) >400){
+    if(VR_(strlen)(path) >400){
       VR_(user_error)("too long output path\n");
     }
 
     vr_make_dir("--output-trace-rep", path);
-    VG_(sprintf)(absfileInfo, "%s/%s", path, strInfo);
-    VG_(sprintf)(absfileCov,  "%s/%s", path, strCov);
+    VR_(sprintf)(absfileInfo, "%s/%s", path, strInfo);
+    VR_(sprintf)(absfileCov,  "%s/%s", path, strCov);
   } else {
-    VG_(sprintf)(absfileInfo, "./%s", strInfo);
-    VG_(sprintf)(absfileCov,  "./%s", strCov);
+    VR_(sprintf)(absfileInfo, "./%s", strInfo);
+    VR_(sprintf)(absfileCov,  "./%s", strCov);
   }
 
-  const HChar * strExpInfo= vr_expand_file_name("--trace", absfileInfo);
-  const HChar * strExpCov=  vr_expand_file_name("--trace", absfileCov);
-
-  vr_out_bb_info = VG_(fopen)(strExpInfo,
-			      VKI_O_WRONLY | VKI_O_CREAT | VKI_O_EXCL, // VKI_O_TRUNC,
-			      VKI_S_IRUSR|VKI_S_IWUSR|VKI_S_IRGRP|VKI_S_IROTH);
-
-  vr_out_bb_cov = VG_(fopen)(strExpCov,
-			       VKI_O_WRONLY | VKI_O_CREAT | VKI_O_EXCL, // VKI_O_TRUNC,
-			       VKI_S_IRUSR|VKI_S_IWUSR|VKI_S_IRGRP|VKI_S_IROTH);
-
-  if(vr_out_bb_info==NULL || vr_out_bb_cov==NULL){
-    VG_(umsg)("Error with %s or %s",strExpInfo,strExpCov);
-    VR_(user_error)("trace file initialization failed");
-  }
+  vr_out_bb_info = vr_output_open("--trace", absfileInfo, True, VR_OUTPUT_FORK_COPY);
+  vr_out_bb_cov = vr_output_open("--trace", absfileCov, True, VR_OUTPUT_FORK_EMPTY);
 };
 
 void vr_traceBB_finalize(void);
@@ -126,10 +115,12 @@ void vr_traceBB_finalize(void){
    freeTraceBBList();
 
   if(vr_out_bb_info!=NULL){
-    VG_(fclose)(vr_out_bb_info);
+    vr_output_close(vr_out_bb_info);
+    vr_out_bb_info=NULL;
   }
   if(vr_out_bb_cov !=NULL){
-    VG_(fclose)(vr_out_bb_cov);
+    vr_output_close(vr_out_bb_cov);
+    vr_out_bb_cov=NULL;
   }
 
 }
@@ -146,11 +137,12 @@ void vr_traceBB_resetCov(void){
 
 void vr_traceBB_dumpCov(UInt numPartialCov);
 void vr_traceBB_dumpCov(UInt numPartialCov){
-  VG_(fprintf)(vr_out_bb_cov, "cover-%u\n", numPartialCov);
+  Vr_Output* fd = vr_out_bb_cov;
+  vr_output_printf(fd, "cover-%u\n", numPartialCov);
   traceBB_t* current=traceList;
   while (current != NULL) {
     if(current->counter!=0){
-       VG_(fprintf)(vr_out_bb_cov,"%lu|%u:%u\n",(current->addr),(current->index),(current->counter));
+       vr_output_printf(fd,"%lu|%u:%u\n",(current->addr),(current->index),(current->counter));
     }
     current = current->next;
   }
@@ -158,8 +150,9 @@ void vr_traceBB_dumpCov(UInt numPartialCov){
 
 
 
+static UInt numPartialCov=0;
+
 UInt vr_dumpCov(void){
-  static UInt numPartialCov=0;
 
   if(vr.traceType==VR_BB_COVER){
      if(vr_out_bb_cov==NULL){
@@ -176,13 +169,20 @@ UInt vr_dumpCov(void){
   return numPartialCov-1;
 }
 
+// The cover files of the child start with cover-0 (pyTools/coverTools.py)
+void vr_cover_reset_after_fork(void){
+  vr_traceBB_resetCov();
+  vr_trace_reset(&(vr.traceBack));
+  numPartialCov=0;
+}
+
 
 
 void vr_traceBB_trace_imark(traceBB_t* tr,const HChar * fnname,const HChar * filename,UInt lineNum,
 			    Bool doLineContainFloat, Bool doLineContainFloatCmp);
 void vr_traceBB_trace_imark(traceBB_t* tr,const HChar * fnname,const HChar * filename,UInt lineNum,
 			    Bool doLineContainFloat, Bool doLineContainFloatCmp){
-  VG_(fprintf)(vr_out_bb_info, "%lu|%u : %s : %s : %u : %s : %s\n",
+  vr_output_printf(vr_out_bb_info, "%lu|%u : %s : %s : %u : %s : %s\n",
 	       (tr->addr),(tr->index), fnname, filename, lineNum,
 	       doLineContainFloat?"1":"0",
 	       doLineContainFloatCmp?"1":"0");

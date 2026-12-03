@@ -55,6 +55,7 @@
 
 #include "vr_sys.h"
 #include "vr_expand.h"
+#include "vr_output.h"
 
 #include "verrou.h"
 
@@ -253,6 +254,8 @@ VG_REGPARM(0) void vr_backtrace_dyn_BB (void);
 /* Implem in vr_traceBB_impl.h*/
 //void vr_traceBB_resetCov(void);
 UInt vr_dumpCov(void);
+// Child of a fork: counters of the coverage and numbers of the dumps from 0
+void vr_cover_reset_after_fork(void);
 
 
 
