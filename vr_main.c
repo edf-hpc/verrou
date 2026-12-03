@@ -1811,8 +1811,13 @@ static void print_op(int nbArg, const char* name, const double* args,const doubl
 
 static void vr_post_clo_init(void)
 {
-   // Values coming from the environment take precedence over CLOs
+   // Values coming from the environment take precedence over CLOs. They are
+   // processed as the command line (cloP): Valgrind is already in the mode of
+   // the dynamic options (cloD), and no option of verrou is dynamic (the
+   // configuration is used at the initialization)
+   VG_(set_Clo_Mode)(cloP);
    vr_env_clo();
+   VG_(set_Clo_Mode)(cloD);
 
    if(vr.useIOMatchCLR){
       vr_IOmatch_clr_init(vr.IOMatchScript);

@@ -30,10 +30,13 @@ Kinds of options (the parsing macros of pub_tool_options.h):
 - USet(name, values, code): --name=<v1,v2,...>, the set as a bit field in
   setResult.
 
+No option is dynamic (VG_*_CLO: the command line only, not changed at run
+time by the v.clo command of gdbserver): the configuration is used at the
+initialization. The environment variables are processed as the command line
+(vr_post_clo_init).
+
 Common arguments:
 - env: environment variable equivalent to the option (VERROU_*) ;
-- dynamic: the option can also be changed at run time (VG_*_CLOM with
-  cloPD), else only on the command line (VG_*_CLO) ;
 - complete: bash completion of the value ("file", "dir"), when it is not
   given by the kind.
 
@@ -42,12 +45,11 @@ The options are tried in the order of the table.
 
 
 class Option:
-    def __init__(self, kind, name, env=None, dynamic=True, complete=None):
+    def __init__(self, kind, name, env=None, complete=None):
         assert name.startswith("--") and "=" not in name, name
         self.kind = kind
         self.name = name
         self.env = env
-        self.dynamic = dynamic
         self.complete = complete
 
 
@@ -182,31 +184,31 @@ if(vr.prandomFixedInitialValue<0 ||  vr.prandomFixedInitialValue>1){
         ("ieee", "MCAMODE_IEEE")]),
 
     # Backend checkdenorm
-    Bool("--check-denorm", "vr.checkDenorm", dynamic=False),
+    Bool("--check-denorm", "vr.checkDenorm"),
 
     # Instrumented operations
     USet("--vr-instr", ["add", "sub", "mul", "div", "mAdd", "mSub", "conv", "sqrt"],
          VR_INSTR_CODE, env="VERROU_INSTR"),
 
     # Backend checkcancellation
-    Bool("--check-cancellation", "vr.checkCancellation", dynamic=False),
-    Int("--cc-threshold-double", "vr.cc_threshold_double", dynamic=False),
-    Int("--cc-threshold-float", "vr.cc_threshold_float", dynamic=False),
+    Bool("--check-cancellation", "vr.checkCancellation"),
+    Int("--cc-threshold-double", "vr.cc_threshold_double"),
+    Int("--cc-threshold-float", "vr.cc_threshold_float"),
 
     # NaN, Inf and max float
-    Bool("--check-nan", "vr.checknan", dynamic=False),
-    Bool("--check-inf", "vr.checkinf", dynamic=False),
-    Bool("--check-max-float", "vr.checkFloatMax", dynamic=False),
+    Bool("--check-nan", "vr.checknan"),
+    Bool("--check-inf", "vr.checkinf"),
+    Bool("--check-max-float", "vr.checkFloatMax"),
 
     # Instrumented vectorizations and precisions
-    Bool("--vr-instr-scalar", "vr.instr_vec[VR_VEC_SCAL]", dynamic=False),
-    Bool("--vr-instr-llo", "vr.instr_vec[VR_VEC_LLO]", dynamic=False),
-    Bool("--vr-instr-vec2", "vr.instr_vec[VR_VEC_FULL2]", dynamic=False),
-    Bool("--vr-instr-vec4", "vr.instr_vec[VR_VEC_FULL4]", dynamic=False),
-    Bool("--vr-instr-vec8", "vr.instr_vec[VR_VEC_FULL8]", dynamic=False),
-    Bool("--vr-instr-unk", "vr.instr_vec[VR_VEC_UNK]", dynamic=False),
-    Bool("--vr-instr-flt", "vr.instr_prec[VR_PREC_FLT]", dynamic=False),
-    Bool("--vr-instr-dbl", "vr.instr_prec[VR_PREC_DBL]", dynamic=False),
+    Bool("--vr-instr-scalar", "vr.instr_vec[VR_VEC_SCAL]"),
+    Bool("--vr-instr-llo", "vr.instr_vec[VR_VEC_LLO]"),
+    Bool("--vr-instr-vec2", "vr.instr_vec[VR_VEC_FULL2]"),
+    Bool("--vr-instr-vec4", "vr.instr_vec[VR_VEC_FULL4]"),
+    Bool("--vr-instr-vec8", "vr.instr_vec[VR_VEC_FULL8]"),
+    Bool("--vr-instr-unk", "vr.instr_vec[VR_VEC_UNK]"),
+    Bool("--vr-instr-flt", "vr.instr_prec[VR_PREC_FLT]"),
+    Bool("--vr-instr-dbl", "vr.instr_prec[VR_PREC_DBL]"),
 
     # General options
     Bool("--vr-verbose", "vr.verbose"),
@@ -334,8 +336,8 @@ vr.outputIOMatchFilePattern = VR_(strdup)("vr.process_clo.IOMatch-file-pattern",
         ("fp24", "vprec_preset_fp24"),
         ("PXR24", "vprec_preset_PXR24"),
         ("pxr24", "vprec_preset_PXR24")]),
-    Bool("--vprec-daz", "vr.vprec_conf.daz", env="VERROU_VPREC_DAZ", dynamic=False),
-    Bool("--vprec-ftz", "vr.vprec_conf.ftz", env="VERROU_VPREC_FTZ", dynamic=False),
+    Bool("--vprec-daz", "vr.vprec_conf.daz", env="VERROU_VPREC_DAZ"),
+    Bool("--vprec-ftz", "vr.vprec_conf.ftz", env="VERROU_VPREC_FTZ"),
 ]
 
 # Order in which vr_env_clo reads the environment variables (the order of the

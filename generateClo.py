@@ -34,9 +34,7 @@ def c_string(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def macro(o, kind, name, *args):
-    if o.dynamic:
-        return "VG_%s_CLOM (cloPD, arg, %s)" % (kind, ", ".join([c_string(name)] + list(args)))
+def macro(kind, name, *args):
     return "VG_%s_CLO (arg, %s)" % (kind, ", ".join([c_string(name)] + list(args)))
 
 
@@ -55,15 +53,15 @@ def c_cases():
     for o in OPTIONS:
         if isinstance(o, Enum):
             for v in o.values:
-                res.append((macro(o, "XACT", o.name + "=" + v.value, o.target, v.const), v.code))
+                res.append((macro("XACT", o.name + "=" + v.value, o.target, v.const), v.code))
         elif isinstance(o, Bool):
-            res.append((macro(o, "BOOL", o.name, "bool_val"), o.code))
+            res.append((macro("BOOL", o.name, "bool_val"), o.code))
         elif isinstance(o, Int):
-            res.append((macro(o, "INT", o.name, o.target), None))
+            res.append((macro("INT", o.name, o.target), None))
         elif isinstance(o, Str):
-            res.append((macro(o, "STR", o.name, "str"), o.code))
+            res.append((macro("STR", o.name, "str"), o.code))
         elif isinstance(o, USet):
-            res.append((macro(o, "USET", o.name, c_string(",".join(o.values)), "setResult"), o.code))
+            res.append((macro("USET", o.name, c_string(",".join(o.values)), "setResult"), o.code))
         else:
             raise TypeError(o)
     return res

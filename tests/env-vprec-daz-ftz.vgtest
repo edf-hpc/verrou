@@ -1,0 +1,6 @@
+# options which are not dynamic given by environment variables (processed
+# after the command line, in the mode of the command line)
+prog: denorm
+vgopts: -q --count-op=no --backend=vprec
+env: VERROU_VPREC_DAZ=yes
+env: VERROU_VPREC_FTZ=yes
