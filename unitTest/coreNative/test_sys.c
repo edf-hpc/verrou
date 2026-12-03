@@ -185,7 +185,7 @@ static void test_files (void) {
    CHECK(VR_(is_dir)(TMP_DIR));
    CHECK(!VR_(is_dir)(path));
    CHECK(!VR_(is_dir)(TMP_DIR "/missing"));
-   system("rm -rf '" TMP_DIR "/new dir'");
+   CHECK(system("rm -rf '" TMP_DIR "/new dir'") == 0);
    vr_make_dir("--opt", TMP_DIR "/new dir/sub");
    CHECK(VR_(is_dir)(TMP_DIR "/new dir/sub"));
    vr_make_dir("--opt", TMP_DIR "/new dir/sub"); // already there: nothing

@@ -111,8 +111,15 @@ Bool  vr_sys_string_match (const HChar* pat, const HChar* str);
 
 /*--- Files -----------------------------------------------------------*/
 #define vr_sys_fd_open        open
-#define vr_sys_read           read
-#define vr_sys_write          write
+// Functions, not macros: the libc declares read, write, system, pipe and
+// dup2 warn_unused_result with _FORTIFY_SOURCE, and the core may ignore the
+// result as with Valgrind
+static inline Int vr_sys_read (Int fd, void* buf, Int count) {
+   return (Int)read(fd, buf, (size_t)count);
+}
+static inline Int vr_sys_write (Int fd, const void* buf, Int count) {
+   return (Int)write(fd, buf, (size_t)count);
+}
 #define vr_sys_close          close
 Bool vr_sys_get_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* lineno);
 Bool vr_sys_is_dir (const HChar* name);
@@ -139,11 +146,17 @@ const HChar* vr_sys_get_startup_wd (void);
 /*--- Processes -------------------------------------------------------*/
 #define vr_sys_getenv         getenv
 #define vr_sys_getpid         getpid
-#define vr_sys_system         system
+static inline Int vr_sys_system (const HChar* cmd) {
+   return system(cmd);
+}
 #define vr_sys_fork           fork
 #define vr_sys_waitpid        waitpid
-#define vr_sys_pipe           pipe
-#define vr_sys_dup2           dup2
+static inline Int vr_sys_pipe (Int fd[2]) {
+   return pipe(fd);
+}
+static inline Int vr_sys_dup2 (Int oldfd, Int newfd) {
+   return dup2(oldfd, newfd);
+}
 static inline void vr_sys_execv (const HChar* filename, const HChar** argv) {
    execv(filename, (char* const*)argv);
 }
