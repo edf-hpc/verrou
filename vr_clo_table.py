@@ -23,12 +23,22 @@ options.
 
 Kinds of options (the parsing macros of pub_tool_options.h):
 - Bool(name, target or code): --name=yes|no, the value in bool_val ;
+  consts=(on, off): the constants assigned to the target instead ;
 - Int(name, target): --name=<integer> ;
 - Str(name, code): --name=<string>, the value in str ;
 - Enum(name, target, values): --name=<value>, target = constant of the
   value, then the code of the value ;
-- USet(name, values, code): --name=<v1,v2,...>, the set as a bit field in
-  setResult.
+- USet(name, target, values): --name=<v1,v2,...>, target[constant] = True
+  for each value of the set (the set as a bit field in setResult).
+
+Kinds of file names (--name=<string>, expanded by vr_expand_file_name:
+%p, %q{VAR}, relative to the initial working directory):
+- InFile(name, load): file read at the option, load is the code which
+  reads the expanded name file ;
+- OutFile(name, target): file written at the end of the process, target =
+  its expanded name ;
+- Path(name, target, complete): file or directory used later, target = its
+  expanded name.
 
 No option is dynamic (VG_*_CLO: the command line only, not changed at run
 time by the v.clo command of gdbserver): the configuration is used at the
@@ -37,6 +47,7 @@ initialization. The environment variables are processed as the command line
 
 Common arguments:
 - env: environment variable equivalent to the option (VERROU_*) ;
+- flag: variable set to True when the option is given ;
 - complete: bash completion of the value ("file", "dir"), when it is not
   given by the kind.
 
@@ -45,19 +56,28 @@ The options are tried in the order of the table.
 
 
 class Option:
-    def __init__(self, kind, name, env=None, complete=None):
+    def __init__(self, kind, name, env=None, complete=None, flag=None):
         assert name.startswith("--") and "=" not in name, name
         self.kind = kind
         self.name = name
         self.env = env
         self.complete = complete
+        self.flag = flag
+
+    def with_flag(self, code):
+        if self.flag is None:
+            return code
+        return (code + "\n" if code else "") + "%s = True;" % self.flag
 
 
 class Bool(Option):
-    def __init__(self, name, target=None, code=None, **kw):
+    def __init__(self, name, target=None, code=None, consts=None, **kw):
         Option.__init__(self, "bool", name, **kw)
         assert (target is None) != (code is None), name
-        self.code = code if code is not None else "%s = bool_val;" % target
+        if code is None:
+            value = "bool_val" if consts is None else "bool_val ? %s : %s" % consts
+            code = "%s = %s;" % (target, value)
+        self.code = self.with_flag(code)
 
 
 class Int(Option):
@@ -69,7 +89,28 @@ class Int(Option):
 class Str(Option):
     def __init__(self, name, code, **kw):
         Option.__init__(self, "str", name, **kw)
-        self.code = code
+        self.code = self.with_flag(code)
+
+
+def expand(name):
+    return 'vr_expand_file_name("%s", str)' % name
+
+
+class InFile(Str):
+    def __init__(self, name, load, **kw):
+        Str.__init__(self, name, "HChar* file = %s;\n%s;\nVR_(free)(file);" % (expand(name), load),
+                     complete="file", **kw)
+
+
+class OutFile(Str):
+    def __init__(self, name, target, **kw):
+        Str.__init__(self, name, "%s = %s;" % (target, expand(name)), complete="file", **kw)
+
+
+class Path(Str):
+    def __init__(self, name, target, complete, **kw):
+        assert complete in ("file", "dir"), name
+        Str.__init__(self, name, "%s = %s;" % (target, expand(name)), complete=complete, **kw)
 
 
 class Value:
@@ -94,31 +135,17 @@ class Enum(Option):
 
 
 class USet(Option):
-    def __init__(self, name, values, code, **kw):
+    def __init__(self, name, target, values, **kw):
         Option.__init__(self, "uset", name, **kw)
-        self.values = values
-        self.code = code
+        self.values = [v for v, _ in values]
+        self.code = self.with_flag("\n".join(
+            "if (setResult & (1U << %d)) %s[%s] = True;" % (i, target, const)
+            for i, (_, const) in enumerate(values)))
 
 
 VPREC_NOT_COMPILED = """#ifndef USE_VERROU_VPREC
 VR_(user_error)("verrou is not compiled with vprec backend enabled\\n");
 #endif"""
-
-VR_INSTR_CODE = """UInt instrTab[]={0,0,0,0,0,0,0,0};
-UInt currentFlags=setResult;
-for(UInt i=0; i<8;i++){
-  instrTab[i]=currentFlags%2;
-  currentFlags=currentFlags/2;
-}
-if(instrTab[0]!=0) vr.instr_op[VR_OP_ADD]=True;
-if(instrTab[1]!=0) vr.instr_op[VR_OP_SUB]=True;
-if(instrTab[2]!=0) vr.instr_op[VR_OP_MUL]=True;
-if(instrTab[3]!=0) vr.instr_op[VR_OP_DIV]=True;
-if(instrTab[4]!=0) vr.instr_op[VR_OP_MADD]=True;
-if(instrTab[5]!=0) vr.instr_op[VR_OP_MSUB]=True;
-if(instrTab[6]!=0) vr.instr_op[VR_OP_CONV]=True;
-if(instrTab[7]!=0) vr.instr_op[VR_OP_SQRT]=True;"""
-
 
 OPTIONS = [
     # Backend
@@ -187,8 +214,15 @@ if(vr.prandomFixedInitialValue<0 ||  vr.prandomFixedInitialValue>1){
     Bool("--check-denorm", "vr.checkDenorm"),
 
     # Instrumented operations
-    USet("--vr-instr", ["add", "sub", "mul", "div", "mAdd", "mSub", "conv", "sqrt"],
-         VR_INSTR_CODE, env="VERROU_INSTR"),
+    USet("--vr-instr", "vr.instr_op", [
+        ("add", "VR_OP_ADD"),
+        ("sub", "VR_OP_SUB"),
+        ("mul", "VR_OP_MUL"),
+        ("div", "VR_OP_DIV"),
+        ("mAdd", "VR_OP_MADD"),
+        ("mSub", "VR_OP_MSUB"),
+        ("conv", "VR_OP_CONV"),
+        ("sqrt", "VR_OP_SQRT")], env="VERROU_INSTR"),
 
     # Backend checkcancellation
     Bool("--check-cancellation", "vr.checkCancellation"),
@@ -215,21 +249,14 @@ if(vr.prandomFixedInitialValue<0 ||  vr.prandomFixedInitialValue>1){
     Bool("--count-op", "vr.count", env="VERROU_COUNT_OP"),
 
     # Instrumentation at start
-    Bool("--instr-atstart", env="VERROU_INSTR_ATSTART",
-         code="vr.instrument_hard = bool_val ? VR_INSTR_ON : VR_INSTR_OFF;"),
-    Bool("--instr-atstart-soft", env="VERROU_INSTR_ATSTART_SOFT", code="""\
-vr.instrument_soft = bool_val ? VR_INSTR_ON : VR_INSTR_OFF;
-vr.instrument_soft_used= True;"""),
+    Bool("--instr-atstart", "vr.instrument_hard", env="VERROU_INSTR_ATSTART",
+         consts=("VR_INSTR_ON", "VR_INSTR_OFF")),
+    Bool("--instr-atstart-soft", "vr.instrument_soft", env="VERROU_INSTR_ATSTART_SOFT",
+         consts=("VR_INSTR_ON", "VR_INSTR_OFF"), flag="vr.instrument_soft_used"),
 
     # Exclusion of symbols
-    Str("--gen-exclude", env="VERROU_GEN_EXCLUDE", complete="file", code="""\
-vr.excludeFile = vr_expand_file_name("--gen-exclude", str);
-vr.genExcludeBool = True;"""),
-    Str("--exclude", env="VERROU_EXCLUDE", complete="file",
-        code="""\
-HChar* file = vr_expand_file_name("--exclude", str);
-vr_loadExcludeSet(&vr.exclude, file);
-VR_(free)(file);"""),
+    OutFile("--gen-exclude", "vr.excludeFile", env="VERROU_GEN_EXCLUDE", flag="vr.genExcludeBool"),
+    InFile("--exclude", "vr_loadExcludeSet(&vr.exclude, file)", env="VERROU_EXCLUDE"),
     Enum("--libm", "vr.excludeDetect", values=[
         ("auto_exclude", "True", "vr.loadInterLibm = False;"),
         ("manual_exclude", "False", "vr.loadInterLibm = False;"),
@@ -239,58 +266,34 @@ VR_(free)(file);"""),
         ("manual_exclude", "False")]),
 
     # Traces
-    Str("--trace", env="VERROU_TRACE", complete="file", code="""\
-HChar* file = vr_expand_file_name("--trace", str);
-vr_loadIncludeExcludeTraceSet(&vr.includeTrace, file);
-VR_(free)(file);
-vr.genTrace = True;"""),
-    Str("--trace-exclude", env="VERROU_TRACE_EXCLUDE", complete="file",
-        code="""\
-HChar* file = vr_expand_file_name("--trace-exclude", str);
-vr_loadIncludeExcludeTraceSet(&vr.excludeTrace, file);
-VR_(free)(file);"""),
+    InFile("--trace", "vr_loadIncludeExcludeTraceSet(&vr.includeTrace, file)",
+           env="VERROU_TRACE", flag="vr.genTrace"),
+    InFile("--trace-exclude", "vr_loadIncludeExcludeTraceSet(&vr.excludeTrace, file)",
+           env="VERROU_TRACE_EXCLUDE"),
     Enum("--trace-type", "vr.traceType", env="VERROU_TRACE_TYPE", values=[
         ("back_cover", "VR_BACK_COVER"),
         ("bb_cover", "VR_BB_COVER")]),
 
     # Backtraces
-    Str("--gen-backtrace", env="VERROU_GEN_BACKTRACE", complete="dir", code="""\
-vr.genBackTraceRep = vr_expand_file_name("--gen-backtrace", str);
-vr.genBackTraceBool = True;"""),
-    Str("--exclude-backtrace", env="VERROU_EXCLUDE_BACKTRACE", complete="file", code="""\
-vr.backExcludeFile = vr_expand_file_name("--exclude-backtrace", str);
-if(vr.backExcludeFile==NULL){
-   VR_(umsg)("problem backExcludeFile\\n");
-}
-vr.useBackTraceBool = True;"""),
-    Str("--output-trace-rep", env="VERROU_OUTPUT_TRACE_REP", complete="dir",
-        code='vr.outputTraceRep = vr_expand_file_name("--output-trace-rep", str);'),
+    Path("--gen-backtrace", "vr.genBackTraceRep", "dir", env="VERROU_GEN_BACKTRACE",
+         flag="vr.genBackTraceBool"),
+    Path("--exclude-backtrace", "vr.backExcludeFile", "file", env="VERROU_EXCLUDE_BACKTRACE",
+         flag="vr.useBackTraceBool"),
+    Path("--output-trace-rep", "vr.outputTraceRep", "dir", env="VERROU_OUTPUT_TRACE_REP"),
 
     # Instrumentation of the given source lines only
-    Str("--gen-source", env="VERROU_GEN_SOURCE", complete="file", code="""\
-vr.includeSourceFile = vr_expand_file_name("--gen-source", str);
-vr.genIncludeSource = True;"""),
-    Str("--source", env="VERROU_SOURCE", complete="file", code="""\
-HChar* file = vr_expand_file_name("--source", str);
-vr.includeSource = vr_loadIncludeSourceList(vr.includeSource, file);
-VR_(free)(file);
-vr.sourceActivated = True;"""),
-    Str("--warn-unknown-source", env="VERROU_WARN_UNKNOWN_SOURCE", complete="file", code="""\
-HChar* file = vr_expand_file_name("--warn-unknown-source", str);
-vr.excludeSourceRead = vr_loadIncludeSourceList(vr.excludeSourceRead, file);
-VR_(free)(file);
-vr.sourceExcludeActivated = True;"""),
+    OutFile("--gen-source", "vr.includeSourceFile", env="VERROU_GEN_SOURCE",
+            flag="vr.genIncludeSource"),
+    InFile("--source", "vr.includeSource = vr_loadIncludeSourceList(vr.includeSource, file)",
+           env="VERROU_SOURCE", flag="vr.sourceActivated"),
+    InFile("--warn-unknown-source",
+           "vr.excludeSourceRead = vr_loadIncludeSourceList(vr.excludeSourceRead, file)",
+           env="VERROU_WARN_UNKNOWN_SOURCE", flag="vr.sourceExcludeActivated"),
 
     # Dumps of the cancellations and denormalized numbers
-    Str("--cc-gen-file", complete="file", code="""\
-vr.cancellationDumpFile = vr_expand_file_name("--cc-gen-file", str);
-vr.dumpCancellation = True;"""),
-    Str("--cdi-gen-file", complete="file", code="""\
-vr.denormInputDumpFile = vr_expand_file_name("--cdi-gen-file", str);
-vr.dumpDenormIn = True;"""),
-    Str("--cdo-gen-file", complete="file", code="""\
-vr.denormOutputDumpFile = vr_expand_file_name("--cdo-gen-file", str);
-vr.dumpDenormOut = True;"""),
+    OutFile("--cc-gen-file", "vr.cancellationDumpFile", flag="vr.dumpCancellation"),
+    OutFile("--cdi-gen-file", "vr.denormInputDumpFile", flag="vr.dumpDenormIn"),
+    OutFile("--cdo-gen-file", "vr.denormOutputDumpFile", flag="vr.dumpDenormOut"),
     Bool("--count-denorm", "vr.counterDenorm", env="VERROU_COUNT_DENORM"),
 
     # Seed of the pseudo-random number generator
@@ -301,11 +304,9 @@ if(vr.firstSeed==(ULong)(-1)){
 }"""),
 
     # IOMatch
-    Str("--IOmatch-clr", env="VERROU_IOMATCH_CLR", complete="file", code="""\
-vr.IOMatchScript = vr_expand_file_name("--IOmatch-clr", str);
-vr.useIOMatchCLR=True;"""),
-    Str("--output-IOmatch-rep", env="VERROU_OUTPUT_IOMATCH_REP", complete="dir",
-        code='vr.outputIOMatchRep = vr_expand_file_name("--output-IOmatch-rep", str);'),
+    Path("--IOmatch-clr", "vr.IOMatchScript", "file", env="VERROU_IOMATCH_CLR",
+         flag="vr.useIOMatchCLR"),
+    Path("--output-IOmatch-rep", "vr.outputIOMatchRep", "dir", env="VERROU_OUTPUT_IOMATCH_REP"),
     Str("--IOmatch-file-pattern", env="VERROU_IOMATCH_FILE_PATTERN", code="""\
 vr.IOMatchFileDescriptor=-1;
 vr.outputIOMatchFilePattern = VR_STRDUP(str);"""),
