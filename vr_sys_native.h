@@ -115,6 +115,7 @@ Bool  vr_sys_string_match (const HChar* pat, const HChar* str);
 #define vr_sys_write          write
 #define vr_sys_close          close
 Bool vr_sys_get_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* lineno);
+Bool vr_sys_is_dir (const HChar* name);
 
 typedef FILE VR_File;
 VR_File* vr_sys_fopen (const HChar* name, Int flags, Int mode);

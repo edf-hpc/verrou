@@ -150,15 +150,7 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
          VR_(user_error)("too long output path\n");
       }
 
-      if(!vr_is_dir(rep) ){
-         HChar mkdCmd[512];
-         VR_(sprintf)(mkdCmd, "mkdir -p %s", rep);
-         VR_(umsg)("Cmd : %s\n",mkdCmd);
-         Int r=VR_(system)(mkdCmd);
-         if(r){
-            VR_(user_error)("not able to create directory");
-         }
-      }
+      vr_make_dir("--output-trace-rep", rep);
       VR_(sprintf)(absfileBackAddr, "%s/%s", rep, strBackAddr);
       VR_(sprintf)(absfileBBAddr,  "%s/%s", rep, strBBAddr);
       VR_(sprintf)(absfileCover,  "%s/%s", rep, strCover);

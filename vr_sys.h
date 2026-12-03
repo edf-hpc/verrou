@@ -141,6 +141,12 @@ static inline void vr_sys_user_error(const HChar* format, ...) {
 // Next non-blank line, without the comments (#): returns True at the end
 // of the file (semantics of the suppression files of Valgrind)
 #define vr_sys_get_line       VG_(get_line)
+// True if the name is an existing directory
+static inline Bool vr_sys_is_dir (const HChar* name) {
+   struct vg_stat buf;
+   SysRes res = VG_(stat)(name, &buf);
+   return !sr_isError(res) && VKI_S_ISDIR(buf.mode);
+}
 
 // Buffered output files
 typedef VgFile VR_File;

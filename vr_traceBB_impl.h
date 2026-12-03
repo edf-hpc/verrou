@@ -36,56 +36,23 @@ struct traceBB_T {
 typedef struct traceBB_T traceBB_t;
 
 VgFile * vr_out_bb_info = NULL;
-//VgFile * vr_out_bb_info_backtrace= NULL;
-//VgFile * vr_out_bb_trace= NULL;
 VgFile * vr_out_bb_cov= NULL;
 
 traceBB_t* traceList=NULL ;
 
-/* Trace */
-//static void vr_trace_dyn_IRSB(HWord index, HWord counterPtr){
-//  VG_(fprintf)(vr_out_bb_trace,"%u\n",(UInt)index);
-//}
-
+/* Counter of the executions of a block */
 static void vr_count_dyn_IRSB(HWord index, HWord counterPtr){
-  //  VG_(fprintf)(vr_out_bb_trace,"%u\n",(UInt)index);
   *((UInt*)counterPtr) +=1;
 }
 
-//static void vr_countAndTrace_dyn_IRSB(HWord index, HWord counterPtr){
-//  VG_(fprintf)(vr_out_bb_trace,"%u\n",(UInt)index);
-//  *((UInt*)counterPtr) +=1;
-//}
-
-
-//typedef enum typeInstr{ instrTrace, instrCount, instrCountAndTrace} typeInstr_t;
-
-static void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){//, typeInstr_t select) {
+static void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){
 
   IRExpr** argv = mkIRExprVec_2 (mkIRExpr_HWord ((HWord)index),
 				 mkIRExpr_HWord ((HWord)counterPtr));
-  IRDirty* di;
-
-  /* switch (select){ */
-  /* case instrTrace: */
-  /*   di = unsafeIRDirty_0_N(2, */
-  /*       		   "vr_trace_dyn_IRSB", */
-  /*       		   VG_(fnptr_to_fnentry)( &vr_trace_dyn_IRSB ), */
-  /*       		   argv); */
-  /*   break; */
-  /* case instrCount: */
-    di = unsafeIRDirty_0_N(2,
+  IRDirty* di = unsafeIRDirty_0_N(2,
 			   "vr_count_dyn_IRSB",
 			   VG_(fnptr_to_fnentry)( &vr_count_dyn_IRSB ),
 			   argv);
-  /*   break; */
-  /* case instrCountAndTrace: */
-  /*   di = unsafeIRDirty_0_N(2, */
-  /*       		   "vr_countAndTrace_dyn_IRSB", */
-  /*       		   VG_(fnptr_to_fnentry)( &vr_countAndTrace_dyn_IRSB), */
-  /*       		   argv); */
-  /*   break; */
-  /* } */
 
   addStmtToIRSB (out, IRStmt_Dirty (di));
 }
@@ -116,17 +83,6 @@ void freeTraceBBList(void){
     }
 }
 
-Bool vr_is_dir ( const HChar* f );
-Bool vr_is_dir ( const HChar* f )
-{ //copy of /coregrind/m_libcfile.c which is not public
-   struct vg_stat buf;
-   SysRes res = VG_(stat)(f, &buf);
-   return sr_isError(res) ? False
-     : VKI_S_ISDIR(buf.mode) ? True : False;
-}
-
-
-
 void vr_traceBB_initialize(char* path);
 void vr_traceBB_initialize(char* path){
   const HChar * strInfo="./trace_bb_info.log-%p";
@@ -140,15 +96,7 @@ void vr_traceBB_initialize(char* path){
       VR_(user_error)("too long output path\n");
     }
 
-    if(!vr_is_dir(path) ){
-      HChar mkdCmd[512];
-      VG_(sprintf)(mkdCmd, "mkdir -p %s", path);
-      VG_(umsg)("Cmd : %s\n",mkdCmd);
-      Int r=VG_(system)(mkdCmd);
-      if(r){
-	VR_(user_error)("not able to create directory");
-      }
-    }
+    vr_make_dir("--output-trace-rep", path);
     VG_(sprintf)(absfileInfo, "%s/%s", path, strInfo);
     VG_(sprintf)(absfileCov,  "%s/%s", path, strCov);
   } else {
@@ -167,7 +115,7 @@ void vr_traceBB_initialize(char* path){
 			       VKI_O_WRONLY | VKI_O_CREAT | VKI_O_EXCL, // VKI_O_TRUNC,
 			       VKI_S_IRUSR|VKI_S_IWUSR|VKI_S_IRGRP|VKI_S_IROTH);
 
-  if(/*vr_out_bb_trace==NULL || */ vr_out_bb_info==NULL /*|| vr_out_bb_info_backtrace==NULL */|| vr_out_bb_cov==NULL){
+  if(vr_out_bb_info==NULL || vr_out_bb_cov==NULL){
     VG_(umsg)("Error with %s or %s",strExpInfo,strExpCov);
     VR_(user_error)("trace file initialization failed");
   }
@@ -180,12 +128,6 @@ void vr_traceBB_finalize(void){
   if(vr_out_bb_info!=NULL){
     VG_(fclose)(vr_out_bb_info);
   }
-/*  if(vr_out_bb_trace!=NULL){
-    VG_(fclose)(vr_out_bb_trace);
-    }
-  if(vr_out_bb_info_backtrace !=NULL){
-    VG_(fclose)(vr_out_bb_info_backtrace);
-    }*/
   if(vr_out_bb_cov !=NULL){
     VG_(fclose)(vr_out_bb_cov);
   }
@@ -245,35 +187,3 @@ void vr_traceBB_trace_imark(traceBB_t* tr,const HChar * fnname,const HChar * fil
 	       doLineContainFloat?"1":"0",
 	       doLineContainFloatCmp?"1":"0");
 }
-
-
-/* void vr_traceBB_trace_backtrace(traceBB_t* tr); */
-/* void vr_traceBB_trace_backtrace(traceBB_t* tr){ */
-/*   Addr ips[256]; */
-
-/*   const HChar * fnname; */
-/*   const HChar * objname; */
-
-/*   int n_ips=VG_(get_StackTrace)(VG_(get_running_tid)(), */
-/* 				ips, 256, */
-/* 				NULL, NULL, */
-/* 				0); */
-/*   DiEpoch de = VG_(current_DiEpoch)(); */
-/*   VG_(fprintf)(vr_out_bb_info_backtrace, "begin: %p\n",  (void*)(tr->irsb)); */
-
-/*   int i; */
-/*   for (i = n_ips - 1; i >= 0; i--) { */
-/*     Vg_FnNameKind kind = VG_(get_fnname_kind_from_IP)(de, ips[i]); */
-/*     if (Vg_FnNameMain == kind || Vg_FnNameBelowMain == kind) */
-/*       n_ips = i + 1; */
-/*     if (Vg_FnNameMain == kind) */
-/*       break; */
-/*   } */
-
-/*   for(i=0; i<n_ips;i++){ */
-/*     Addr addr = ips[i]; */
-/*     VG_(get_fnname)(de, addr, &fnname); */
-/*     VG_(get_objname)(de, addr, &objname); */
-/*     VG_(fprintf)(vr_out_bb_info_backtrace, "%p : %s - %s\n", (void*)addr, fnname, objname); */
-/*   } */
-/* } */

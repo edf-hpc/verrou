@@ -266,7 +266,6 @@ void vr_addBackGen(Vr_Back* vrBack, Int nbBack, Addr* ip){
 }
 
 
-Bool vr_is_dir ( const HChar* f ); // declaration : implem in .vr_traceBB_impl.h
 
 void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
    for(int i=0; i < HASH_TABLE_SIZE; i++){
@@ -290,15 +289,7 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
             VR_(user_error)("too long output path\n");
          }
 
-         if(!vr_is_dir(rep) ){
-            HChar mkdCmd[512];
-            VR_(sprintf)(mkdCmd, "mkdir -p %s", rep);
-            VR_(umsg)("Cmd : %s\n",mkdCmd);
-            Int r=VR_(system)(mkdCmd);
-            if(r){
-               VR_(user_error)("not able to create directory");
-            }
-         }
+         vr_make_dir("--gen-backtrace", rep);
          VR_(sprintf)(absfileAddr, "%s/%s", rep, strAddr);
          VR_(sprintf)(absfileBack,  "%s/%s", rep, strBack);
       } else {

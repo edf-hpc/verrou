@@ -198,6 +198,11 @@ Bool vr_sys_string_match (const HChar* pat, const HChar* str) {
 
 /*--- Files -----------------------------------------------------------*/
 
+Bool vr_sys_is_dir (const HChar* name) {
+   struct stat buf;
+   return stat(name, &buf) == 0 && S_ISDIR(buf.st_mode);
+}
+
 // Same buffering as Valgrind: one buffer shared by all the descriptors
 // (a file must be read to the end before another one)
 static Int vr_sys_get_char (Int fd, HChar* out_buf) {
