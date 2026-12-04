@@ -20,6 +20,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
 #define IFV_FCTNAME(FCT) interflop_verrou_##FCT##_UPWARD
@@ -42,6 +64,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -65,6 +109,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -88,6 +154,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -111,6 +199,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -134,6 +244,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -157,6 +289,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -180,6 +334,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -203,6 +379,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -226,6 +424,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -249,6 +469,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -272,6 +514,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -295,6 +559,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -318,6 +604,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -341,6 +649,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -364,6 +694,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -387,6 +739,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -410,6 +784,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -433,6 +829,28 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #ifdef USE_VERROU_OPTIM
@@ -456,6 +874,50 @@
 
   void IFV_FCTNAME(madd_double)(double a, double b, double c, double* res, void* context);
   void IFV_FCTNAME(madd_float) (float a,  float b,  float c,  float*  res, void* context);
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);
 #endif //USE_VERROU_OPTIM
 #undef IFV_FCTNAME
 #define IFV_FCTNAME(FCT) interflop_verrou_##FCT
+#ifdef USE_VERROU_SQRT
+  void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context);
+  void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context);
+#endif
+  void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context);
+  void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context);
+  void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context);

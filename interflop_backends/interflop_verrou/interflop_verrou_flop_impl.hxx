@@ -82,6 +82,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float) (double a, float* res, void* c
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_NEAREST) (double a, double* res,void* context) {
   typedef RoundingNearest<SqrtOp <double> > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -158,6 +302,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_NEAREST) (float a, float b, float c, floa
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEAREST) (double a, float* res, void* context){
   typedef RoundingNearest<CastOp<double,float> > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEAREST) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_NEAREST) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEAREST) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_NEAREST) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEAREST) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_NEAREST) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEAREST) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_NEAREST) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEAREST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_NEAREST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEAREST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_NEAREST) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_OPTIM
@@ -243,6 +531,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_UPWARD) (double a, float* res, 
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_UPWARD) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_UPWARD) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_UPWARD) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_UPWARD) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_UPWARD) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_UPWARD) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_UPWARD) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_UPWARD) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_UPWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_DOWNWARD) (double a, double* res,void* context) {
   typedef RoundingDownward<SqrtOp <double> > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -319,6 +751,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_DOWNWARD) (float a, float b, float c, flo
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_DOWNWARD) (double a, float* res, void* context){
   typedef RoundingDownward<CastOp<double,float> > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_DOWNWARD) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_DOWNWARD) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_DOWNWARD) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_DOWNWARD) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_DOWNWARD) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_DOWNWARD) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_DOWNWARD) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_DOWNWARD) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_DOWNWARD) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -403,6 +979,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_FARTHEST) (double a, float* res
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_FARTHEST) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_FARTHEST) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_FARTHEST) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_FARTHEST) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_FARTHEST) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_FARTHEST) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_FARTHEST) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_FARTHEST) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_FARTHEST) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_FARTHEST) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_FARTHEST) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_ZERO) (double a, double* res,void* context) {
   typedef RoundingZero<SqrtOp <double> > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -479,6 +1199,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_ZERO) (float a, float b, float c, float* 
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_ZERO) (double a, float* res, void* context){
   typedef RoundingZero<CastOp<double,float> > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_ZERO) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_ZERO) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_ZERO) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_ZERO) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_ZERO) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -563,6 +1427,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_AWAY_ZERO) (double a, float* re
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_AWAY_ZERO) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_AWAY_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_AWAY_ZERO) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_AWAY_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_AWAY_ZERO) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_AWAY_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_AWAY_ZERO) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_AWAY_ZERO) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_AWAY_ZERO) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_FLOAT) (double a, double* res,void* context) {
   typedef RoundingFloat<SqrtOp <double> > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -639,6 +1647,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_FLOAT) (float a, float b, float c, float*
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_FLOAT) (double a, float* res, void* context){
   typedef RoundingFloat<CastOp<double,float> > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_FLOAT) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_FLOAT) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_FLOAT) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_FLOAT) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_FLOAT) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_FLOAT) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_FLOAT) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_FLOAT) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_FLOAT) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_FLOAT) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_FLOAT) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_FLOAT) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -723,6 +1875,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_RANDOM) (double a, float* res, 
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_RANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_RANDOM_DET) (double a, double* res,void* context) {
   typedef RoundingRandom<SqrtOp <double> ,vr_rand_det<SqrtOp <double> > > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -799,6 +2095,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_RANDOM_DET) (float a, float b, float c, f
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_RANDOM_DET) (double a, float* res, void* context){
   typedef RoundingRandom<CastOp<double,float> ,vr_rand_det<CastOp <double,float> > > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM_DET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_DET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_DET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_DET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_RANDOM_DET) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -883,6 +2323,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_RANDOM_COMDET) (double a, float
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM_COMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_COMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_COMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_COMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_RANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_RANDOM_SCOMDET) (double a, double* res,void* context) {
   typedef RoundingPRandom<SqrtOp <double> ,vr_rand_scomdet<SqrtOp <double> > > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -959,6 +2543,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_RANDOM_SCOMDET) (float a, float b, float 
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_RANDOM_SCOMDET) (double a, float* res, void* context){
   typedef RoundingPRandom<CastOp<double,float> ,vr_rand_scomdet<CastOp <double,float> > > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM_SCOMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_SCOMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_RANDOM_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_SCOMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_SCOMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_RANDOM_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_RANDOM_SCOMDET) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -1043,6 +2771,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS) (double a, float* res
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_NEARNESS) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_NEARNESS_DET) (double a, double* res,void* context) {
   typedef RoundingNearness<SqrtOp <double> ,vr_rand_det<SqrtOp <double> > > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -1119,6 +2991,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_NEARNESS_DET) (float a, float b, float c,
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_DET) (double a, float* res, void* context){
   typedef RoundingNearness<CastOp<double,float> ,vr_rand_det<CastOp <double,float> > > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_DET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_DET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_DET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_DET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS_DET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_NEARNESS_DET) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -1203,6 +3219,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_COMDET) (double a, flo
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_COMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_COMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_COMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_COMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_NEARNESS_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_NEARNESS_SCOMDET) (double a, double* res,void* context) {
   typedef RoundingSNearness<SqrtOp <double> ,vr_rand_scomdet<SqrtOp <double> > > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -1279,6 +3439,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_NEARNESS_SCOMDET) (float a, float b, floa
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_SCOMDET) (double a, float* res, void* context){
   typedef RoundingSNearness<CastOp<double,float> ,vr_rand_scomdet<CastOp <double,float> > > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_SCOMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_SCOMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_NEARNESS_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_SCOMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_SCOMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_NEARNESS_SCOMDET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -1363,6 +3667,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_PRANDOM) (double a, float* res,
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_PRANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_PRANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_PRANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_PRANDOM) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_PRANDOM) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_PRANDOM) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_PRANDOM_DET) (double a, double* res,void* context) {
   typedef RoundingPRandom<SqrtOp <double> ,vr_rand_p<SqrtOp <double>,vr_rand_det> > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -1439,6 +3887,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_PRANDOM_DET) (float a, float b, float c, 
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_PRANDOM_DET) (double a, float* res, void* context){
   typedef RoundingPRandom<CastOp<double,float> ,vr_rand_p<CastOp <double,float>,vr_rand_det> > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM_DET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_PRANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM_DET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_PRANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM_DET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_PRANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM_DET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_PRANDOM_DET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_PRANDOM_DET) (a[i], b[i], res + i, context);
+  }
 }
 
 #ifdef USE_VERROU_SQRT
@@ -1523,6 +4115,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_PRANDOM_COMDET) (double a, floa
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM_COMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_PRANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM_COMDET) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_PRANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM_COMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_PRANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM_COMDET) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_PRANDOM_COMDET) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_PRANDOM_COMDET) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_SR_MONOTONIC) (double a, double* res,void* context) {
   typedef RoundingSRMonotonic<SqrtOp <double> ,vr_rand_det<SqrtOp <double> > > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -1603,6 +4339,150 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_SR_MONOTONIC) (double a, float*
 
 #ifdef USE_VERROU_SQRT
 
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_SR_MONOTONIC) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_SR_MONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_SR_MONOTONIC) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_SR_MONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_SR_MONOTONIC) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_SR_MONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_SR_MONOTONIC) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_SR_MONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_SR_MONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_SR_MONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_SR_MONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+#ifdef USE_VERROU_SQRT
+
 IFV_INLINE void IFV_FCTNAME(sqrt_double_SR_SMONOTONIC) (double a, double* res,void* context) {
   typedef RoundingSRSMonotonic<SqrtOp <double> ,vr_rand_det<SqrtOp <double> > > Op;
   *res=Op::apply(Op::PackArgs(a));
@@ -1679,6 +4559,150 @@ IFV_INLINE void IFV_FCTNAME(madd_float_SR_SMONOTONIC) (float a, float b, float c
 IFV_INLINE void IFV_FCTNAME(cast_double_to_float_SR_SMONOTONIC) (double a, float* res, void* context){
   typedef RoundingSRSMonotonic<CastOp<double,float> ,vr_rand_det<CastOp <double,float> > > Op;
   *res=Op::apply(Op::PackArgs(a));
+}
+
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_SR_SMONOTONIC) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sqrt_double_SR_SMONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_SR_SMONOTONIC) (const double* a, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_double_SR_SMONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_SR_SMONOTONIC) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sqrt_float_SR_SMONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+#ifdef USE_VERROU_SQRT
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_SR_SMONOTONIC) (const float* a, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sqrt_float_SR_SMONOTONIC) (a[i], res + i, context);
+  }
+}
+#endif
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(add_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(add_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(add_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(sub_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(sub_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(sub_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(mul_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(mul_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(mul_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 2; i++) {
+    IFV_FCTNAME(div_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_SR_SMONOTONIC) (const double* a, const double* b, double* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_double_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 4; i++) {
+    IFV_FCTNAME(div_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
+}
+
+
+IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_SR_SMONOTONIC) (const float* a, const float* b, float* res, void* context) {
+  for (int i = 0; i < 8; i++) {
+    IFV_FCTNAME(div_float_SR_SMONOTONIC) (a[i], b[i], res + i, context);
+  }
 }
 
 #endif //USE_VERROU_OPTIM
