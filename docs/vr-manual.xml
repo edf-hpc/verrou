@@ -625,7 +625,9 @@ det2
               the parent at the fork. A child which calls
               <computeroutput>exec</computeroutput> creates no file. A name without
               <computeroutput>%p</computeroutput> would be the same as in the parent: the
-              child does not write this file, with a warning.</para>
+              child does not write this file, with a warning. Limitation: the process of
+              the IOMatch command <computeroutput>filter_line_exec</computeroutput> is
+              shared by the parent and the child.</para>
 	      <para>This option can be activated with the environment variable <command>VERROU_SEED_FORK</command>.</para>
             </listitem>
           </varlistentry>
@@ -1380,6 +1382,15 @@ det2
 	    </para>
 	    <para>
 	      The first argument of <computeroutput>CMD</computeroutput> has to be a path absolute (or relative if there is no CWD change). This option is not (yet) able to read the <computeroutput>$PATH</computeroutput> environment variable. All the space are used to separate command arguments. To prevent this behaviour, the only way is to escape the space by a backslash.</para>
+	    <para>
+	      Limitation: the process of <computeroutput>CMD</computeroutput> is started once,
+	      at the beginning of the execution. The child of a
+	      <computeroutput>fork</computeroutput> without <computeroutput>exec</computeroutput>
+	      keeps the pipes of its parent to this process: if the parent and the child both
+	      write lines read by IOMatch, a filtered line can be read by the wrong process,
+	      and the end of the child also ends the filter of the parent. Use
+	      <computeroutput>filter_line_exec</computeroutput> only with programs whose matched
+	      lines are written by one process.</para>
 	  </listitem>
 
 	</varlistentry>

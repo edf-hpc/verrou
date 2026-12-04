@@ -194,7 +194,8 @@
           start with the content of the file of the parent at the fork. A\n\
           child which calls exec creates no file. A name without %%p would be\n\
           the same as in the parent: the child does not write this file, with\n\
-          a warning.\n\
+          a warning. Limitation: the process of the IOMatch command\n\
+          filter_line_exec is shared by the parent and the child.\n\
 \n\
           This option can be activated with the environment variable\n\
           VERROU_SEED_FORK.\n\
