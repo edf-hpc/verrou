@@ -1,0 +1,4 @@
+cmatch pattern [0] : IOMatch open*
+post-init:
+match [0]: IOMatch open filename: iomatch-file.res
+apply: exit

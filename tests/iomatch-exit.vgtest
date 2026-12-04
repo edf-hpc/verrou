@@ -1,0 +1,5 @@
+prog: iomatch-file
+vgopts: --IOmatch-clr=iomatch-exit.script --IOmatch-file-pattern=*.res
+stderr_filter: filter_iomatch_count
+post: cat iomatch-exit.script.log-*
+cleanup: rm -f iomatch-file.res iomatch-exit.script.log-*

@@ -64,6 +64,9 @@ struct Vr_Output_ {
 };
 
 static Vr_Output* vr_output_list = NULL;
+// Process of the outputs: the child of VR_(fork) (no fork hook) does not
+// flush them when it exits
+static Int vr_output_pid = -1;
 
 static void vr_output_write (Vr_Output* out, const HChar* buf, SizeT size) {
    while (size > 0) {
@@ -140,6 +143,7 @@ Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
    out->copy_size = 0;
    out->next = vr_output_list;
    vr_output_list = out;
+   vr_output_pid = VR_(getpid)();
    vr_output_create(out);
    return out;
 }
@@ -261,6 +265,7 @@ void vr_output_fork_pre (void) {
 }
 
 void vr_output_fork_child (void) {
+   vr_output_pid = VR_(getpid)();
    for (Vr_Output* out = vr_output_list; out != NULL; out = out->next) {
       Bool created = (out->fd >= 0 && !out->sink);
       if (out->fd >= 0) {
@@ -304,6 +309,19 @@ void vr_output_fork_child (void) {
          VR_(free)(*o->name);
          *o->name = name;
       }
+   }
+}
+
+void vr_output_flush_all (void) {
+   if (vr_output_pid != VR_(getpid)()) {
+      return;
+   }
+   vr_output_pid = -1; // once: an error of a write exits again
+   for (Vr_Output* out = vr_output_list; out != NULL; out = out->next) {
+      if (out->fd < 0) {
+         vr_output_create(out); // as vr_output_close
+      }
+      vr_output_flush(out);
    }
 }
 

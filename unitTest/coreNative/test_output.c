@@ -119,8 +119,9 @@ static void test_same_name (void) {
    CHECK(system("rm -rf " TMP_DIR "/same && mkdir -p " TMP_DIR "/same") == 0);
    Vr_Output* out = vr_output_open("--same", TMP_DIR "/same/out", False, VR_OUTPUT_FORK_EMPTY);
    Vr_Output* copy = vr_output_open("--same-copy", TMP_DIR "/same/copy", False, VR_OUTPUT_FORK_COPY);
-   HChar* end = NULL;
-   HChar* endPid = NULL;
+   // registered until the end of the process, as the options of verrou
+   static HChar* end = NULL;
+   static HChar* endPid = NULL;
    vr_output_end_file_name(&end, "--end", TMP_DIR "/same/end");
    vr_output_end_file_name(&endPid, "--end-pid", TMP_DIR "/same/end-%p");
    HChar* endParent = strdup(end);
@@ -152,7 +153,41 @@ static void test_same_name (void) {
    CHECK(err != NULL && strstr(err, "Warning: --end=" TMP_DIR "/same/end: the name does not depend on the pid") != NULL);
    CHECK(err != NULL && strstr(err, "--end-pid") == NULL);
    CHECK_STR(end, endParent);
-   free(end); free(endPid); free(endParent); free(endPidParent);
+   free(endParent); free(endPidParent);
+}
+
+// exit before the end (VR_(exit), VR_(user_error)): the buffers are written,
+// but not by the child of VR_(fork) (no fork hook, as the IOMatch filter)
+static void test_exit (void) {
+   CHECK(system("rm -rf " TMP_DIR "/exit && mkdir -p " TMP_DIR "/exit") == 0);
+   Vr_Output* empty = vr_output_open("--empty", TMP_DIR "/exit/empty-%p", True, VR_OUTPUT_FORK_EMPTY);
+   Vr_Output* copy = vr_output_open("--copy", TMP_DIR "/exit/copy-%p", True, VR_OUTPUT_FORK_COPY);
+   vr_output_printf(empty, "p1\n");
+   vr_output_printf(copy, "p1\n");
+
+   fflush(stdout);
+   fflush(stderr);
+   pid_t raw = VR_(fork)();
+   if (raw == 0) {
+      VR_(exit)(0);
+   }
+   CHECK(wait_child(raw) == 0);
+
+   pid_t child = do_fork();
+   if (child == 0) {
+      vr_output_printf(empty, "c1\n");
+      vr_output_printf(copy, "c1\n");       // in memory: file not created
+      VR_(user_error)("test of the exit");
+   }
+   CHECK(wait_child(child) == 1);
+   expect(TMP_DIR "/exit/empty-%d", child, "c1\n");
+   expect(TMP_DIR "/exit/copy-%d", child, "p1\nc1\n");
+
+   vr_output_printf(empty, "p2\n");
+   vr_output_close(empty);
+   vr_output_close(copy);
+   expect(TMP_DIR "/exit/empty-%d", getpid(), "p1\np2\n");
+   expect(TMP_DIR "/exit/copy-%d", getpid(), "p1\n");
 }
 
 // long lines (vr_output_printf beyond its local buffer), buffer of 8 KiB
@@ -175,6 +210,7 @@ int main (void) {
    test_fork();
    test_exec();
    test_same_name();
+   test_exit();
    test_long();
    return test_report("test_output");
 }

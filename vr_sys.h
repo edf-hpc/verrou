@@ -56,6 +56,10 @@
 
 #define VR_(name) vr_sys_##name
 
+// Before an exit of the tool (VR_(exit), VR_(user_error), VR_(tool_panic)):
+// writes the buffers of the output files of this process (vr_output.c)
+void vr_output_flush_all (void);
+
 #if defined(VR_SYS_NATIVE)
 #include "vr_sys_native.h"
 #else
@@ -92,9 +96,17 @@
 
 /*--- Errors and termination ------------------------------------------*/
 // Internal error of verrou (a bug): report with stack traces, then exit
-#define vr_sys_tool_panic     VG_(tool_panic)
+__attribute__((noreturn))
+static inline void vr_sys_tool_panic(const HChar* str) {
+   vr_output_flush_all();
+   VG_(tool_panic)(str);
+}
 #define vr_sys_assert_fail    VG_(assert_fail)
-#define vr_sys_exit           VG_(exit)
+__attribute__((noreturn))
+static inline void vr_sys_exit(Int status) {
+   vr_output_flush_all();
+   VG_(exit)(status);
+}
 
 // Error of the user or of the environment (option, script, rule file,
 // output directory...): "Error: " and the message (a final \n is added if
@@ -109,7 +121,7 @@ static inline void vr_sys_user_error(const HChar* format, ...) {
    SizeT len = VG_(strlen)(msg);
    VG_(umsg)("Error: %s%s", msg, (len > 0 && msg[len-1] == '\n') ? "" : "\n");
    VG_(message_flush)();
-   VG_(exit)(1);
+   vr_sys_exit(1);
 }
 
 /*--- Memory (cc: cost centre, a name for the allocation statistics) ---*/

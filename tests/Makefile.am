@@ -60,6 +60,7 @@ EXTRA_DIST = \
 	monitor-rounding.stderr.exp monitor-rounding.vgtest \
 	iomatch-file.stderr.exp iomatch-file.stdout.exp iomatch-file.vgtest iomatch-file.script \
 	iomatch-close.stderr.exp iomatch-close.stdout.exp iomatch-close.vgtest iomatch-close.script \
+	iomatch-exit.stderr.exp iomatch-exit.stdout.exp iomatch-exit.post.exp iomatch-exit.vgtest iomatch-exit.script \
 	iomatch-nomatch.stderr.exp iomatch-nomatch.stdout.exp iomatch-nomatch.vgtest iomatch-nomatch.script \
 	iomatch-panic-init.stderr.exp iomatch-panic-init.stdout.exp iomatch-panic-init.vgtest iomatch-panic-init.script \
 	iomatch-user-error.stderr.exp iomatch-user-error.stdout.exp iomatch-user-error.vgtest iomatch-user-error.script \

@@ -76,6 +76,7 @@ void vr_sys_message_flush (void) {
 /*--- Errors and termination ------------------------------------------*/
 
 void vr_sys_tool_panic (const HChar* str) {
+   vr_output_flush_all();
    fprintf(stderr, "\nverrou: the 'impossible' happened:\n   %s\n", str);
    abort();
 }
@@ -103,7 +104,12 @@ void vr_sys_user_error (const HChar* format, ...) {
    SizeT len = strlen(msg);
    vr_sys_umsg("Error: %s%s", msg, (len > 0 && msg[len-1] == '\n') ? "" : "\n");
    fflush(stderr);
-   exit(1);
+   vr_sys_exit(1);
+}
+
+void vr_sys_exit (Int status) {
+   vr_output_flush_all();
+   exit(status);
 }
 
 /*--- Memory: as Valgrind, no NULL returned ---------------------------*/

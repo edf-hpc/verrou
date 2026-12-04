@@ -1,0 +1,3 @@
+# apply: exit: the log of IOMatch is written before the exit
+cmatch: IOMatch open*
+apply: exit

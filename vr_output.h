@@ -8,9 +8,10 @@
 
    Files written during the execution: created by vr_output_open, written by
    vr_output_printf (buffered), closed at the end of the process by
-   vr_output_close. Before a fork, the parent flushes them; the child
-   creates its own files only when it needs them, so that a child which
-   calls exec creates no file. According to Vr_OutputFork, the file of the
+   vr_output_close, or flushed by an exit before the end (VR_(exit),
+   VR_(user_error), VR_(tool_panic): vr_output_flush_all). Before a fork,
+   the parent flushes them; the child creates its own files only when it
+   needs them, so that a child which calls exec creates no file. According to Vr_OutputFork, the file of the
    child:
    - VR_OUTPUT_FORK_EMPTY (logs, counters reset in the child): starts empty,
      created at the first write of the child (or by vr_output_close) ;
