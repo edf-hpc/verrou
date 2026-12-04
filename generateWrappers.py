@@ -30,6 +30,7 @@ import re
 import itertools
 import collections
 from generateOperatorNames import operatorPrefix
+sys.dont_write_bytecode=True # no __pycache__ in the backend directory
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "interflop_backends", "interflop_verrou"))
 import gen_interflop_verrou_flop_impl as verrouFlopImpl
 

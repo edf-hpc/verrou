@@ -532,6 +532,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_UPWARD) (double a, float* res, 
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_UPWARD) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeUpward, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_UPWARD) (a[i], res + i, context);
   }
@@ -540,6 +545,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_UPWARD) (con
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_UPWARD) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeUpward, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_UPWARD) (a[i], res + i, context);
   }
@@ -548,6 +558,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_UPWARD) (con
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_UPWARD) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeUpward, float, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_float_UPWARD) (a[i], res + i, context);
   }
@@ -556,6 +571,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_UPWARD) (cons
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_UPWARD) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeUpward, float, 8>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sqrt_float_UPWARD) (a[i], res + i, context);
   }
@@ -563,6 +583,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_UPWARD) (cons
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeUpward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -570,6 +595,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeUpward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -577,6 +607,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeUpward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -584,6 +619,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeUpward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(add_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -591,6 +631,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeUpward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -598,6 +643,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeUpward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -605,6 +655,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeUpward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -612,6 +667,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeUpward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sub_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -619,6 +679,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeUpward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -626,6 +691,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeUpward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -633,6 +703,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeUpward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -640,6 +715,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeUpward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(mul_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -647,6 +727,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeUpward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -654,6 +739,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_UPWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeUpward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -661,6 +751,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_UPWARD) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeUpward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -668,6 +763,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_UPWARD) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_UPWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeUpward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(div_float_UPWARD) (a[i], b[i], res + i, context);
   }
@@ -756,6 +856,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_DOWNWARD) (double a, float* res
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_DOWNWARD) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeDownward, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_DOWNWARD) (a[i], res + i, context);
   }
@@ -764,6 +869,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_DOWNWARD) (c
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_DOWNWARD) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeDownward, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_DOWNWARD) (a[i], res + i, context);
   }
@@ -772,6 +882,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_DOWNWARD) (c
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_DOWNWARD) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeDownward, float, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_float_DOWNWARD) (a[i], res + i, context);
   }
@@ -780,6 +895,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_DOWNWARD) (co
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_DOWNWARD) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeDownward, float, 8>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sqrt_float_DOWNWARD) (a[i], res + i, context);
   }
@@ -787,6 +907,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_DOWNWARD) (co
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeDownward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -794,6 +919,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeDownward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -801,6 +931,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeDownward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -808,6 +943,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeDownward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(add_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -815,6 +955,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeDownward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -822,6 +967,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeDownward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -829,6 +979,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeDownward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -836,6 +991,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeDownward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sub_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -843,6 +1003,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeDownward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -850,6 +1015,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeDownward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -857,6 +1027,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeDownward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -864,6 +1039,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeDownward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(mul_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -871,6 +1051,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeDownward, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -878,6 +1063,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_DOWNWARD) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeDownward, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -885,6 +1075,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_DOWNWARD) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeDownward, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -892,6 +1087,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_DOWNWARD) (con
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_DOWNWARD) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeDownward, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(div_float_DOWNWARD) (a[i], b[i], res + i, context);
   }
@@ -1204,6 +1404,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_ZERO) (double a, float* res, vo
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_ZERO) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeZero, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_ZERO) (a[i], res + i, context);
   }
@@ -1212,6 +1417,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_ZERO) (const
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_ZERO) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeZero, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_ZERO) (a[i], res + i, context);
   }
@@ -1220,6 +1430,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_ZERO) (const
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_ZERO) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeZero, float, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_float_ZERO) (a[i], res + i, context);
   }
@@ -1228,6 +1443,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_ZERO) (const 
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_ZERO) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeZero, float, 8>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sqrt_float_ZERO) (a[i], res + i, context);
   }
@@ -1235,6 +1455,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_ZERO) (const 
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1242,6 +1467,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1249,6 +1479,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1256,6 +1491,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(add_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1263,6 +1503,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1270,6 +1515,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1277,6 +1527,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1284,6 +1539,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sub_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1291,6 +1551,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1298,6 +1563,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1305,6 +1575,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1312,6 +1587,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(mul_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1319,6 +1599,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1326,6 +1611,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1333,6 +1623,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_ZERO) (const 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1340,6 +1635,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_ZERO) (const f
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(div_float_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1428,6 +1728,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_AWAY_ZERO) (double a, float* re
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_AWAY_ZERO) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeAwayZero, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_AWAY_ZERO) (a[i], res + i, context);
   }
@@ -1436,6 +1741,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_AWAY_ZERO) (
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_AWAY_ZERO) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeAwayZero, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_AWAY_ZERO) (a[i], res + i, context);
   }
@@ -1444,6 +1754,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_AWAY_ZERO) (
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_AWAY_ZERO) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeAwayZero, float, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_float_AWAY_ZERO) (a[i], res + i, context);
   }
@@ -1452,6 +1767,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_AWAY_ZERO) (c
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_AWAY_ZERO) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeAwayZero, float, 8>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sqrt_float_AWAY_ZERO) (a[i], res + i, context);
   }
@@ -1459,6 +1779,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_AWAY_ZERO) (c
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeAwayZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1466,6 +1791,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeAwayZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1473,6 +1803,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeAwayZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1480,6 +1815,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeAwayZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(add_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1487,6 +1827,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeAwayZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1494,6 +1839,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeAwayZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1501,6 +1851,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeAwayZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1508,6 +1863,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeAwayZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sub_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1515,6 +1875,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeAwayZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1522,6 +1887,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeAwayZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1529,6 +1899,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeAwayZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1536,6 +1911,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeAwayZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(mul_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1543,6 +1923,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeAwayZero, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1550,6 +1935,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_AWAY_ZERO) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeAwayZero, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1557,6 +1947,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_AWAY_ZERO) (c
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeAwayZero, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1564,6 +1959,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_AWAY_ZERO) (co
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_AWAY_ZERO) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeAwayZero, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(div_float_AWAY_ZERO) (a[i], b[i], res + i, context);
   }
@@ -1876,6 +2276,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_RANDOM) (double a, float* res, 
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeRandom, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_RANDOM) (a[i], res + i, context);
   }
@@ -1884,6 +2289,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM) (con
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeRandom, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_RANDOM) (a[i], res + i, context);
   }
@@ -1892,6 +2302,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM) (con
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeRandom, float, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_float_RANDOM) (a[i], res + i, context);
   }
@@ -1900,6 +2315,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM) (cons
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM) (const float* a, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeRandom, float, 8>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sqrt_float_RANDOM) (a[i], res + i, context);
   }
@@ -1907,6 +2327,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM) (cons
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeRandom, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1914,6 +2339,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeRandom, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1921,6 +2351,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeRandom, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1928,6 +2363,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeRandom, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(add_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1935,6 +2375,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeRandom, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1942,6 +2387,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeRandom, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1949,6 +2399,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeRandom, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1956,6 +2411,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeRandom, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(sub_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1963,6 +2423,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeRandom, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1970,6 +2435,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeRandom, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1977,6 +2447,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeRandom, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1984,6 +2459,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeRandom, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(mul_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1991,6 +2471,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeRandom, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -1998,6 +2483,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeRandom, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -2005,6 +2495,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM) (cons
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeRandom, float, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_float_RANDOM) (a[i], b[i], res + i, context);
   }
@@ -2012,6 +2507,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM) (const
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM) (const float* a, const float* b, float* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeRandom, float, 8>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 8; i++) {
     IFV_FCTNAME(div_float_RANDOM) (a[i], b[i], res + i, context);
   }

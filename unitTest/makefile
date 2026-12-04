@@ -1,5 +1,5 @@
 
-SUBREPLIST=coreNative backendStdlib ddCover checkRounding checkStatRounding checkUCB-vecto check-libM ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython checkVPREC verrou_control exclude ddMetamodelTest verrouWrapper refCorpus clientRequestAPI seedForkThread
+SUBREPLIST=coreNative backendStdlib ddCover checkRounding checkStatRounding checkUCB-vecto check-libM ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython checkVPREC verrou_control exclude ddMetamodelTest verrouWrapper refCorpus clientRequestAPI seedForkThread vectorBackend
 
 SUBREPLISTPYTHON=ddCover checkStatRounding ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython ddMetamodelTest
 

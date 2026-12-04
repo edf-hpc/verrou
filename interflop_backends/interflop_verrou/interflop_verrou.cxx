@@ -277,6 +277,9 @@ double verrou_prandom_pvalue (void) {
 }
 
 
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+#include "vr_simd_op.hxx"
+#endif
 #include "interflop_verrou_flop_impl.hxx"
 
 

@@ -20,6 +20,12 @@ roundingTab+=["SR_MONOTONIC","SR_SMONOTONIC"]
 listOfVectorOp=["sqrt","add","sub","mul","div"]
 vectorWidths={"double":[2,4], "float":[4,8]}
 
+# Rounding modes with a SIMD implementation (vr_simd_op.hxx, VERROU_SIMD): the other ones loop
+# over the scalar operator
+simdRoundings={"UPWARD":"ModeUpward", "DOWNWARD":"ModeDownward", "ZERO":"ModeZero",
+               "AWAY_ZERO":"ModeAwayZero", "RANDOM":"ModeRandom"}
+simdOps={"add":"OpAdd", "sub":"OpSub", "mul":"OpMul", "div":"OpDiv", "sqrt":"OpSqrt"}
+
 def hasVectorOperator(op, fpType, width, rounding):
     """Whether IFV_FCTNAME(<op>_<fpType>_x<width>[_<rounding>]) exists (rounding None: the
     rounding mode selected at run time)"""
@@ -78,14 +84,14 @@ IFV_INLINE void IFV_FCTNAME(/OP/_double_to_float_/ROUNDING_NAME/) (double a, flo
 
 protoVectorUnary="""
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(/OP/_/TYPE/_x/WIDTH//ROUNDING/) (const /TYPE/* a, /TYPE/* res, void* context) {
-  for (int i = 0; i < /WIDTH/; i++) {
+/SIMD/  for (int i = 0; i < /WIDTH/; i++) {
     IFV_FCTNAME(/OP/_/TYPE//ROUNDING/) (a[i], res + i, context);
   }
 }
 """
 protoVectorBinary="""
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(/OP/_/TYPE/_x/WIDTH//ROUNDING/) (const /TYPE/* a, const /TYPE/* b, /TYPE/* res, void* context) {
-  for (int i = 0; i < /WIDTH/; i++) {
+/SIMD/  for (int i = 0; i < /WIDTH/; i++) {
     IFV_FCTNAME(/OP/_/TYPE//ROUNDING/) (a[i], b[i], res + i, context);
   }
 }
@@ -110,6 +116,12 @@ def genVectorImpl(handler, roundingmode):
         for fpType in listOfType:
             for width in vectorWidths[fpType]:
                 res=(protoVectorUnary if op=="sqrt" else protoVectorBinary)
+                simd=""
+                if roundingmode in simdRoundings:
+                    simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n"
+                    simd+="  if (vr_simd::apply<vr_simd::%s, vr_simd::%s, %s, %d>(a, %s, res)) {\n"%(simdOps[op], simdRoundings[roundingmode], fpType, width, "a" if op=="sqrt" else "b")
+                    simd+="    return;\n  }\n#endif\n"
+                res=res.replace("/SIMD/", simd)
                 res=res.replace("/OP/",op).replace("/TYPE/",fpType).replace("/WIDTH/",str(width)).replace("/ROUNDING/",suffix)
                 if op=="sqrt":
                     res="#ifdef USE_VERROU_SQRT\n" + res + "#endif"
