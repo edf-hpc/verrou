@@ -196,6 +196,42 @@ AM_CONDITIONAL([USE_VERROU_OPTIM], test x$vg_cv_verrou_optim = xyes,[])
 AC_SUBST(vg_cv_verrou_optim)
 
 
+#--enable-verrou-simd : SIMD vector operators (std::experimental::simd, C++17)
+AC_CACHE_CHECK([verrou simd], vg_cv_verrou_simd,
+  [AC_ARG_ENABLE(verrou-simd,
+    [  --enable-verrou-simd         SIMD vector operators of the verrou backend (yes, no or auto: if the compiler provides std::experimental::simd ; same results as without)],
+    [vg_cv_verrou_simd=$enableval],
+    [vg_cv_verrou_simd=auto])])
+
+if test "$vg_cv_verrou_simd" != no; then
+  AC_LANG_PUSH(C++)
+  safe_CXXFLAGS_simd="$CXXFLAGS"
+  CXXFLAGS="$safe_CXXFLAGS_simd -std=c++17 -fno-builtin"
+  AC_MSG_CHECKING([for std::experimental::simd])
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+      #include <experimental/simd>
+]], [[
+      namespace stdx = std::experimental;
+      stdx::fixed_size_simd<double, 4> a(1.), b(2.);
+      return stdx::all_of(a + b > 0.) ? 0 : 1;
+    ]])],
+    [AC_MSG_RESULT([yes]) ; vg_cv_verrou_simd=yes],
+    [AC_MSG_RESULT([no])
+     if test "$vg_cv_verrou_simd" = yes; then
+       AC_MSG_ERROR([A C++17 compiler with std::experimental::simd is required for --enable-verrou-simd])
+     fi
+     vg_cv_verrou_simd=no])
+  CXXFLAGS="$safe_CXXFLAGS_simd"
+  AC_LANG_POP(C++)
+fi
+if test "$vg_cv_verrou_simd" = yes && test "$vg_cv_verrou_fma" != yes; then
+  AC_MSG_WARN([--enable-verrou-simd needs --enable-verrou-fma: the vector operators loop over the scalar ones])
+fi
+
+AM_CONDITIONAL([USE_VERROU_SIMD], test x$vg_cv_verrou_simd = xyes,[])
+AC_SUBST(vg_cv_verrou_simd)
+
+
 
 #--enable-xoshiro
 AC_CACHE_CHECK([verrou xoshiro prng], vg_cv_verrou_xoshiro,
