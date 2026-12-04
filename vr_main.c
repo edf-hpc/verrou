@@ -2153,8 +2153,12 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
                      UWord* args, UInt nArgs, SysRes res){
    Bool ok= !sr_isError(res);
    Bool isOpen= (syscallno==VR_OPEN_AT_SYSCALLNO) || (syscallno==VR_OPEN_SYSCALLNO);
-   // name given by the application
-   const HChar* path= (syscallno==VR_OPEN_AT_SYSCALLNO) ? (const HChar*)args[1] : (const HChar*)args[0];
+   Bool isCreat= (syscallno==VR_CREAT_SYSCALLNO);
+   // open, openat, creat: name given by the application
+   const HChar* path= NULL;
+   if(isOpen || isCreat){
+      path= (syscallno==VR_OPEN_AT_SYSCALLNO) ? (const HChar*)args[1] : (const HChar*)args[0];
+   }
 
    if(ok && isOpen && vr.excludeDetect){
       Int fd= (Int)sr_Res(res);
@@ -2167,7 +2171,7 @@ void vr_post_syscall(ThreadId tid, UInt syscallno,
    if(!vr.useIOMatchCLR){
       return;
    }
-   if(ok && (isOpen || (syscallno==VR_CREAT_SYSCALLNO))){
+   if(ok && (isOpen || isCreat)){
       VR_IOMATCH_EVENT(vr_on_open((Int)sr_Res(res), path));
    }
    if(ok && (syscallno==VR_WRITE_SYSCALLNO)){
