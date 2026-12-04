@@ -79,7 +79,9 @@ static Int vr_output_pid = -1;
 
 static void vr_output_write (Vr_Output* out, const HChar* buf, SizeT size) {
    while (size > 0) {
-      Int n = VR_(write)(out->fd, buf, size > (1 << 30) ? (1 << 30) : (Int)size);
+      // VR_(write) takes and returns an Int: at most 1 GiB per call
+      const SizeT maxChunk = 1024 * 1024 * 1024;
+      Int n = VR_(write)(out->fd, buf, (Int)(size > maxChunk ? maxChunk : size));
       if (n <= 0) {
          VR_(user_error)("%s: impossible to write in the file %s\n", out->option_name, out->name);
       }
@@ -179,8 +181,7 @@ Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
 // Output directory: created with its parents (mkdir -p) if it does not
 // exist, user error if it is impossible
 static void vr_make_dir (const HChar* option_name, const HChar* path) {
-   if (VR_(is_dir)(path))
-      return;
+   if (VR_(is_dir)(path)) return;
    // the name is given to the shell between quotes
    if (VR_(strchr)(path, '\'') != NULL) {
       VR_(user_error)("%s=%s: impossible to create the directory (name with a quote)\n",
@@ -312,12 +313,14 @@ static Int vr_output_nb_ends = 0;
 void vr_output_end_file_name (HChar** name, const HChar* option_name, const HChar* format) {
    Int i;
    for (i = 0; i < vr_output_nb_ends; i++) {
-      if (vr_output_ends[i].name == name)
+      if (vr_output_ends[i].name == name) {
          break;
+      }
    }
    if (i == vr_output_nb_ends) {
-      if (vr_output_nb_ends == VR_OUTPUT_END_MAX)
+      if (vr_output_nb_ends == VR_OUTPUT_END_MAX) {
          VR_(tool_panic)("vr_output_end_file_name: too many output files");
+      }
       vr_output_nb_ends++;
    } else {
       VR_(free)(vr_output_ends[i].format);
@@ -326,8 +329,9 @@ void vr_output_end_file_name (HChar** name, const HChar* option_name, const HCha
    vr_output_ends[i].option_name = option_name;
    vr_output_ends[i].format = VR_STRDUP(format);
    vr_output_ends[i].not_written = NULL;
-   if (*name != NULL)
+   if (*name != NULL) {
       VR_(free)(*name);
+   }
    *name = vr_expand_file_name(option_name, format);
 }
 
