@@ -238,10 +238,7 @@ extern Vr_State vr;
 #include "vr_clreq.h"
 
 // Functions declarations
-UInt vr_count_fp_instrumented (void);
-UInt vr_count_fp_not_instrumented (void);
-void vr_ppOpCount (void);
-void vr_resetCount(void);
+#include "vr_count.h"
 
 void vr_register_cache(unsigned int*, unsigned int);
 void vr_clean_cache(void);
