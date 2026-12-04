@@ -128,6 +128,7 @@ VERROU_SOURCES_COMMON = \
 	vr_expand.c\
 	vr_output.c\
 	vr_seed.c\
+	vr_traceBB.c\
 	interflop_backends/backend_mcaquad/common/tinymt64.c\
 	interflop_backends/interflop_verrou/interflop_verrou.cxx\
 	interflop_backends/backend_checkcancellation/interflop_checkcancellation.cxx\

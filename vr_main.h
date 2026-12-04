@@ -251,11 +251,7 @@ void vr_clean_cache_seed(void);
 
 VG_REGPARM(0) void vr_backtrace_dyn_BB (void);
 
-/* Implem in vr_traceBB_impl.h*/
-//void vr_traceBB_resetCov(void);
-UInt vr_dumpCov(void);
-// Child of a fork: counters of the coverage and numbers of the dumps from 0
-void vr_cover_reset_after_fork(void);
+#include "vr_traceBB.h"
 
 
 

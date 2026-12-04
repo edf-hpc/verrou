@@ -1,4 +1,9 @@
-#include "vr_main.h"
+
+/*--------------------------------------------------------------------*/
+/*--- Verrou: a FPU instrumentation tool.                          ---*/
+/*--- Coverage of the basic blocks.                                ---*/
+/*---                                                vr_traceBB.c  ---*/
+/*--------------------------------------------------------------------*/
 
 /*
    This file is part of Verrou, a FPU instrumentation tool.
@@ -24,30 +29,21 @@
    The GNU General Public License is contained in the file COPYING.
 */
 
-
-
-struct traceBB_T {
-  UInt index;
-  UInt counter;
-  Addr addr;
-  struct traceBB_T*  next;
-};
-
-typedef struct traceBB_T traceBB_t;
+#include "vr_main.h"
 
 // child of a fork: info starts with the blocks of the parent (they are not
 // translated again), cov starts empty (counters reset)
-Vr_Output * vr_out_bb_info = NULL;
-Vr_Output * vr_out_bb_cov= NULL;
+static Vr_Output * vr_out_bb_info = NULL;
+static Vr_Output * vr_out_bb_cov= NULL;
 
-traceBB_t* traceList=NULL ;
+static traceBB_t* traceList=NULL ;
 
 /* Counter of the executions of a block */
 static void vr_count_dyn_IRSB(HWord index, HWord counterPtr){
   *((UInt*)counterPtr) +=1;
 }
 
-static void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){
+void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){
 
   IRExpr** argv = mkIRExprVec_2 (mkIRExpr_HWord ((HWord)index),
 				 mkIRExpr_HWord ((HWord)counterPtr));
@@ -59,7 +55,6 @@ static void vr_traceIRSB (IRSB* out, UInt  index, UInt* counterPtr){
   addStmtToIRSB (out, IRStmt_Dirty (di));
 }
 
-traceBB_t* getNewTraceBB(Addr addr);
 traceBB_t* getNewTraceBB(Addr addr){
   traceBB_t * res = VR_MALLOC(sizeof(traceBB_t));
   res->next=traceList;
@@ -76,8 +71,7 @@ traceBB_t* getNewTraceBB(Addr addr){
   return res;
 }
 
-void freeTraceBBList(void);
-void freeTraceBBList(void){
+static void freeTraceBBList(void){
     while (traceList != NULL) {
       traceBB_t* next= traceList->next;
       VR_(free)(traceList);
@@ -85,7 +79,6 @@ void freeTraceBBList(void){
     }
 }
 
-void vr_traceBB_initialize(char* path);
 void vr_traceBB_initialize(char* path){
   vr_out_bb_info = vr_output_open_in_dir("--output-trace-rep", path, "trace_bb_info.log-%p",
                                          True, VR_OUTPUT_FORK_COPY);
@@ -93,7 +86,6 @@ void vr_traceBB_initialize(char* path){
                                         True, VR_OUTPUT_FORK_EMPTY);
 };
 
-void vr_traceBB_finalize(void);
 void vr_traceBB_finalize(void){
    freeTraceBBList();
 
@@ -108,8 +100,7 @@ void vr_traceBB_finalize(void){
 
 }
 
-void vr_traceBB_resetCov(void);
-void vr_traceBB_resetCov(void){
+static void vr_traceBB_resetCov(void){
   traceBB_t* current=traceList;
   while (current != NULL) {
     current->counter=0;
@@ -118,8 +109,7 @@ void vr_traceBB_resetCov(void){
 }
 
 
-void vr_traceBB_dumpCov(UInt numPartialCov);
-void vr_traceBB_dumpCov(UInt numPartialCov){
+static void vr_traceBB_dumpCov(UInt numPartialCov){
   Vr_Output* fd = vr_out_bb_cov;
   vr_output_printf(fd, "cover-%u\n", numPartialCov);
   traceBB_t* current=traceList;
@@ -161,8 +151,6 @@ void vr_cover_reset_after_fork(void){
 
 
 
-void vr_traceBB_trace_imark(traceBB_t* tr, const HChar* fnname, const HChar* filename, UInt lineNum,
-                            Bool doLineContainFloat, Bool doLineContainFloatCmp);
 void vr_traceBB_trace_imark(traceBB_t* tr, const HChar* fnname, const HChar* filename, UInt lineNum,
                             Bool doLineContainFloat, Bool doLineContainFloatCmp){
   vr_output_printf(vr_out_bb_info, "%lu|%u : %s : %s : %u : %s : %s\n",
