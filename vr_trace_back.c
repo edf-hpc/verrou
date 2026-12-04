@@ -32,6 +32,7 @@
 
 #include "vr_main.h"
 #include "vr_trace_back.h"
+#include "vr_instrument.h"
 
 
 static UInt vr_freeTraceBack (Vr_Trace_Back* list);
@@ -273,7 +274,6 @@ void vr_trace_set_debugdata_for_bbAddr(Vr_Trace* vrTrace, Addr bbAddr,
 }
 
 
-extern Int reduced_nb_below_main(Addr*ips, Int nb); //defined in vr_main.c
 
 VG_REGPARM(0) void vr_trace_dyn_IRSB(HWord addrBB);
 VG_REGPARM(0) void vr_trace_dyn_IRSB(HWord addrBB){

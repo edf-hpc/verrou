@@ -89,7 +89,7 @@ endif
 
 VR_GENERATED_FILE=vr_gen_iop_is_instrumented.h vr_gen_iop_switch.h vr_gen_wrappers.h vr_gen_select_verrou.h vr_gen_select_backends.h vr_gen_operator_tables.h vr_gen_operator_ids.h vr_gen_clo.h
 # code generation frontend
-vr_main.c vr_operators.c: ${VR_GENERATED_FILE}
+vr_main.c vr_operators.c vr_instrument_op.c vr_instrument.c: ${VR_GENERATED_FILE}
 vr_clo.c: vr_gen_clo.h
 
 .PHONY: clean_generated
@@ -133,6 +133,8 @@ VERROU_SOURCES_COMMON = \
 	vr_traceBB.c\
 	vr_count.c\
 	vr_operators.c\
+	vr_instrument_op.c\
+	vr_instrument.c\
 	interflop_backends/backend_mcaquad/common/tinymt64.c\
 	interflop_backends/interflop_verrou/interflop_verrou.cxx\
 	interflop_backends/backend_checkcancellation/interflop_checkcancellation.cxx\
