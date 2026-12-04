@@ -24,11 +24,14 @@
 
 # The GNU Lesser General Public License is contained in the file COPYING.
 
+import os
 import sys
 import re
 import itertools
 import collections
 from generateOperatorNames import operatorPrefix
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "interflop_backends", "interflop_verrou"))
+import gen_interflop_verrou_flop_impl as verrouFlopImpl
 
 FctNameRegExp=re.compile(r"(.*)FCTNAME\(([^,]*),([^)]*)\)(.*)")
 FctConvNameRegExp=re.compile(r"(.*)FCTCONVNAME\(([^,]*),([^)]*)\)(.*)")
@@ -38,6 +41,12 @@ FctConvNameUnfusedRegExp=re.compile(r"(.*)FCTCONVNAMEUNFUSED\(([^,]*),([^)]*)\)(
 # BACKEND_UNFUSED(type, out, args) : the FMA with one call for the mul and one for the add or sub
 # BACKEND_NEAREST(type, out, args) : the nearest operator, used when the instrumentation is stopped
 BackendRegExp=re.compile(r"(\s*)(BACKEND_NEAREST|BACKEND_UNFUSED|BACKEND)\((.*)\);")
+# BACKEND_VEC_BEGIN(type, width, out, args) ... BACKEND_VEC_END : the operations of a packed
+# instruction (out and args are arrays). Replaced by one call of the vector operator of the backend
+# if it exists (vectorOperator), else the lines between the markers are kept (loop over the scalar
+# operator).
+VecBeginRegExp=re.compile(r"(\s*)BACKEND_VEC_BEGIN\((.*)\);")
+VecEndRegExp=re.compile(r"\s*BACKEND_VEC_END;")
 # (regExp, unfused, conv)
 FunctionRegExps=[(FctConvNameRegExp, False, True), (FctConvNameUnfusedRegExp, True, True),
                  (FctNameRegExp, False, False), (FctNameUnfusedRegExp, True, False)]
@@ -209,6 +218,17 @@ def generateOperators(fileOut, fileNameTemplate, listOfBackend, listOfOp, post="
             writeEndif(fileOut, backendGuards(backend))
 
 
+def vectorOperator(backend, op, post, typeVal, width, rounding):
+    """Name of the vector operator of the backend, or None if the wrapper loops over the scalar
+    operator: the NEAREST rounding is inlined in the wrappers (vr_nearest_inline.h), and the
+    post-backends (checkcancellation, check_float_max) have no vector operators."""
+    if backend!="verrou" or post!="" or rounding=="NEAREST":
+        return None
+    if not verrouFlopImpl.hasVectorOperator(op, typeVal, width, rounding):
+        return None
+    return "interflop_%s_%s_%s_x%d%s"%(backend, op, typeVal, width, "" if rounding==None else "_"+rounding)
+
+
 def applyTemplate(fileOut, templateStr, backend, op, post, rounding=None, soft=False, skipConv=False, naninf=False, guards=[]):
     fileOut.write("// generation of operation %s backend %s%s\n"%(op,backend, " with NaN/Inf check" if naninf else ""))
     nanInfSuffix="_naninf" if naninf else ""
@@ -265,7 +285,11 @@ def applyTemplate(fileOut, templateStr, backend, op, post, rounding=None, soft=F
     def outputRes(res):
         fileOut.write(res+"\n")
 
-    for line in templateStr:
+    lines=list(templateStr)
+    index=0
+    while index<len(lines):
+        line=lines[index]
+        index+=1
         result=None
         for (regExp,unfused,conv) in FunctionRegExps:
             result=regExp.match(line)
@@ -281,6 +305,22 @@ def applyTemplate(fileOut, templateStr, backend, op, post, rounding=None, soft=F
             continue
 
         if skip:
+            continue
+
+        result=VecBeginRegExp.match(line)
+        if result!=None:
+            end=next(i for i in range(index, len(lines)) if VecEndRegExp.match(lines[i]))
+            block=lines[index:end]
+            (typeVal,width,out,*args)=[field.strip() for field in result.group(2).split(",")]
+            width=int(width)
+            name=vectorOperator(backend, op, post, typeVal, width, rounding)
+            if name==None or any("BACKEND_NEAREST(" in l for l in block):
+                lines=lines[:index]+block+lines[end+1:] # the loop over the scalar operator
+            else:
+                outputRes(result.group(1)+call(name, args, out, contextName))
+                if naninf:
+                    outputRes(result.group(1)+"for(int lane=0; lane<%d; lane++){ vr_nanInfCheck_%s(%s[lane]); }"%(width, typeVal, out))
+                index=end+1
             continue
 
         result=BackendRegExp.match(line)

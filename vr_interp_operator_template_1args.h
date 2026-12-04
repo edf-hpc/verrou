@@ -45,8 +45,10 @@ static VG_REGPARM(1) void FCTNAME(64Fx2,)(/*OUT*/V128* output) {
   const double* arg1=arg1CopyDouble;
   double* res=(double*) output;
   PREBACKEND;
+  BACKEND_VEC_BEGIN(double, 2, res, arg1);
   BACKEND(double, res, arg1[0]);
   BACKEND(double, res+1, arg1[1]);
+  BACKEND_VEC_END;
   POSTBACKEND;
 }
 
@@ -66,9 +68,11 @@ static VG_REGPARM(1) void FCTCONVNAME(64Fx2,)(/*OUT*/V128* output) {
 static VG_REGPARM(1) void FCTNAME(64Fx4,) (/*OUT*/V256* output){
   double* res=(double*) output;
   PREBACKEND;
+  BACKEND_VEC_BEGIN(double, 4, res, arg1CopyDouble);
   for(int i=0; i<4; i++){
      BACKEND(double, res+i, arg1CopyDouble[i]);
   }
+  BACKEND_VEC_END;
   POSTBACKEND;
 }
 
@@ -111,9 +115,11 @@ static VG_REGPARM(1) void FCTNAME(32Fx8,) (/*OUT*/V256* output){
   float* res=(float*) output;
   float* arg1=arg1CopyFloat;
   PREBACKEND;
+  BACKEND_VEC_BEGIN(float, 8, res, arg1);
   for(int i=0; i<8; i++){
      BACKEND(float, res+i, arg1[i]);
   }
+  BACKEND_VEC_END;
   POSTBACKEND;
 }
 
@@ -121,9 +127,11 @@ static VG_REGPARM(1) void FCTNAME(32Fx4,) (/*OUT*/V128* output){
   float* res=(float*) output;
   const float* arg1=arg1CopyFloat;
   PREBACKEND;
+  BACKEND_VEC_BEGIN(float, 4, res, arg1);
   for(int i=0; i<4;i++){
      BACKEND(float, res+i, arg1[i]);
   }
+  BACKEND_VEC_END;
   POSTBACKEND;
 }
 

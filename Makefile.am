@@ -100,11 +100,11 @@ clean_generated:
 	find -name "*.o" -exec rm \{\} \;
 	find -name "*.so" -exec rm \{\} \;
 
-vr_gen_wrappers.h: generateWrappers.py generateOperatorNames.py vr_interp_operator_template_cast.h vr_interp_operator_template_1args.h vr_interp_operator_template_2args.h vr_interp_operator_template_3args.h
+vr_gen_wrappers.h: generateWrappers.py generateOperatorNames.py interflop_backends/interflop_verrou/gen_interflop_verrou_flop_impl.py vr_interp_operator_template_cast.h vr_interp_operator_template_1args.h vr_interp_operator_template_2args.h vr_interp_operator_template_3args.h
 	./generateWrappers.py
-vr_gen_operator_tables.h: generateWrappers.py generateOperatorNames.py
+vr_gen_operator_tables.h: generateWrappers.py generateOperatorNames.py interflop_backends/interflop_verrou/gen_interflop_verrou_flop_impl.py
 	./generateWrappers.py
-vr_gen_operator_ids.h: generateWrappers.py generateOperatorNames.py
+vr_gen_operator_ids.h: generateWrappers.py generateOperatorNames.py interflop_backends/interflop_verrou/gen_interflop_verrou_flop_impl.py
 	./generateWrappers.py
 vr_gen_iop_is_instrumented.h: generateIopSwitch.py
 	./generateIopSwitch.py
