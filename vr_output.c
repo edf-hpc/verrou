@@ -148,6 +148,20 @@ Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
    return out;
 }
 
+Vr_Output* vr_output_open_in_dir (const HChar* option_name, const HChar* dir,
+                                  const HChar* basename,
+                                  Bool exclusive, Vr_OutputFork fork) {
+   if (dir == NULL) {
+      return vr_output_open(option_name, basename, exclusive, fork);
+   }
+   vr_make_dir(option_name, dir);
+   HChar* format = VR_MALLOC(VR_(strlen)(dir) + VR_(strlen)(basename) + 2);
+   VR_(sprintf)(format, "%s/%s", dir, basename);
+   Vr_Output* out = vr_output_open(option_name, format, exclusive, fork);
+   VR_(free)(format);
+   return out;
+}
+
 const HChar* vr_output_name (const Vr_Output* out) {
    return out->name;
 }

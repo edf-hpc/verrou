@@ -40,6 +40,11 @@ typedef struct Vr_Output_ Vr_Output;
    if it is impossible. */
 Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
                            Bool exclusive, Vr_OutputFork fork);
+/* File basename (a format) in the directory dir, created if needed, or in
+   the current directory if dir is NULL. */
+Vr_Output* vr_output_open_in_dir (const HChar* option_name, const HChar* dir,
+                                  const HChar* basename,
+                                  Bool exclusive, Vr_OutputFork fork);
 __attribute__((format(printf, 2, 3)))
 void vr_output_printf (Vr_Output* out, const HChar* format, ...);
 const HChar* vr_output_name (const Vr_Output* out);

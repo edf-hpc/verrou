@@ -190,6 +190,19 @@ static void test_exit (void) {
    expect(TMP_DIR "/exit/copy-%d", getpid(), "p1\n");
 }
 
+// file in a directory created if needed, or in the current directory
+static void test_in_dir (void) {
+   CHECK(system("rm -rf '" TMP_DIR "/in dir'") == 0);
+   Vr_Output* out = vr_output_open_in_dir("--rep", TMP_DIR "/in dir/sub", "f-%p", True, VR_OUTPUT_FORK_EMPTY);
+   vr_output_printf(out, "a\n");
+   vr_output_close(out);
+   expect(TMP_DIR "/in dir/sub/f-%d", getpid(), "a\n");
+   Vr_Output* cur = vr_output_open_in_dir("--rep", NULL, TMP_DIR "/cur-%p", False, VR_OUTPUT_FORK_EMPTY);
+   vr_output_printf(cur, "b\n");
+   vr_output_close(cur);
+   expect(TMP_DIR "/cur-%d", getpid(), "b\n");
+}
+
 // long lines (vr_output_printf beyond its local buffer), buffer of 8 KiB
 static void test_long (void) {
    char* big = malloc(20001);
@@ -211,6 +224,7 @@ int main (void) {
    test_exec();
    test_same_name();
    test_exit();
+   test_in_dir();
    test_long();
    return test_report("test_output");
 }

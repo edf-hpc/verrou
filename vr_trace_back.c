@@ -135,33 +135,12 @@ void vr_trace_init_rep(Vr_Trace* vrTrace, const HChar* rep){
    vr_trace_init0(vrTrace);
    vrTrace->trace=VR_CALLOC(HASH_TABLE_TRACE_SIZE, sizeof(Vr_Trace_Back*));
 
-   const HChar * strBackAddr="backAddrInfo-%p";
-   const HChar * strBBAddr="bbAddrInfo-%p";
-   const HChar * strCover="backCoverInfo-%p";
-   HChar absfileBackAddr[512];
-   HChar absfileBBAddr[512];
-   HChar absfileCover[512];
-
-   if (rep!=NULL) {
-      if(VR_(strlen)(rep) >400){
-         VR_(user_error)("too long output path\n");
-      }
-
-      vr_make_dir("--output-trace-rep", rep);
-      VR_(sprintf)(absfileBackAddr, "%s/%s", rep, strBackAddr);
-      VR_(sprintf)(absfileBBAddr,  "%s/%s", rep, strBBAddr);
-      VR_(sprintf)(absfileCover,  "%s/%s", rep, strCover);
-   } else {
-      VR_(sprintf)(absfileBackAddr, "./%s", strBackAddr);
-      VR_(sprintf)(absfileBBAddr,  "./%s", strBBAddr);
-      VR_(sprintf)(absfileCover,  "./%s",  strCover);
-   }
-   vrTrace->cover_out = vr_output_open("--output-trace-rep", absfileCover,
-                                       True, VR_OUTPUT_FORK_EMPTY);
-   vrTrace->back_addr_out = vr_output_open("--output-trace-rep", absfileBackAddr,
-                                           True, VR_OUTPUT_FORK_COPY);
-   vrTrace->bb_addr_out = vr_output_open("--output-trace-rep", absfileBBAddr,
-                                         True, VR_OUTPUT_FORK_COPY);
+   vrTrace->cover_out = vr_output_open_in_dir("--output-trace-rep", rep, "backCoverInfo-%p",
+                                              True, VR_OUTPUT_FORK_EMPTY);
+   vrTrace->back_addr_out = vr_output_open_in_dir("--output-trace-rep", rep, "backAddrInfo-%p",
+                                                  True, VR_OUTPUT_FORK_COPY);
+   vrTrace->bb_addr_out = vr_output_open_in_dir("--output-trace-rep", rep, "bbAddrInfo-%p",
+                                                True, VR_OUTPUT_FORK_COPY);
 }
 
 static UInt vr_freeTraceBack (Vr_Trace_Back* list) {

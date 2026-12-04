@@ -87,27 +87,10 @@ void freeTraceBBList(void){
 
 void vr_traceBB_initialize(char* path);
 void vr_traceBB_initialize(char* path){
-  const HChar * strInfo="./trace_bb_info.log-%p";
-  const HChar * strCov="./trace_bb_cov.log-%p";
-
-  HChar absfileInfo[512];
-  HChar absfileCov[512];
-
-  if (path!=NULL) {
-    if(VR_(strlen)(path) >400){
-      VR_(user_error)("too long output path\n");
-    }
-
-    vr_make_dir("--output-trace-rep", path);
-    VR_(sprintf)(absfileInfo, "%s/%s", path, strInfo);
-    VR_(sprintf)(absfileCov,  "%s/%s", path, strCov);
-  } else {
-    VR_(sprintf)(absfileInfo, "./%s", strInfo);
-    VR_(sprintf)(absfileCov,  "./%s", strCov);
-  }
-
-  vr_out_bb_info = vr_output_open("--trace", absfileInfo, True, VR_OUTPUT_FORK_COPY);
-  vr_out_bb_cov = vr_output_open("--trace", absfileCov, True, VR_OUTPUT_FORK_EMPTY);
+  vr_out_bb_info = vr_output_open_in_dir("--output-trace-rep", path, "trace_bb_info.log-%p",
+                                         True, VR_OUTPUT_FORK_COPY);
+  vr_out_bb_cov = vr_output_open_in_dir("--output-trace-rep", path, "trace_bb_cov.log-%p",
+                                        True, VR_OUTPUT_FORK_EMPTY);
 };
 
 void vr_traceBB_finalize(void);

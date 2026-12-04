@@ -277,27 +277,10 @@ void vr_back_init(Vr_Back* vrBack, Bool genExclude, const HChar* rep){
    vrBack->gen_addr_out=NULL;
 
    if(genExclude){
-      const HChar * strAddr="backAddrInfo-%p";
-      const HChar * strBack="backInfo-%p";
-      HChar absfileAddr[512];
-      HChar absfileBack[512];
-
-      if (rep!=NULL) {
-         if(VR_(strlen)(rep) >400){
-            VR_(user_error)("too long output path\n");
-         }
-
-         vr_make_dir("--gen-backtrace", rep);
-         VR_(sprintf)(absfileAddr, "%s/%s", rep, strAddr);
-         VR_(sprintf)(absfileBack,  "%s/%s", rep, strBack);
-      } else {
-         VR_(sprintf)(absfileAddr, "./%s", strAddr);
-         VR_(sprintf)(absfileBack,  "./%s", strBack);
-      }
-      vrBack->gen_exclude_out = vr_output_open("--gen-backtrace", absfileBack,
-                                               True, VR_OUTPUT_FORK_EMPTY);
-      vrBack->gen_addr_out = vr_output_open("--gen-backtrace", absfileAddr,
-                                            True, VR_OUTPUT_FORK_EMPTY);
+      vrBack->gen_exclude_out = vr_output_open_in_dir("--gen-backtrace", rep, "backInfo-%p",
+                                                      True, VR_OUTPUT_FORK_EMPTY);
+      vrBack->gen_addr_out = vr_output_open_in_dir("--gen-backtrace", rep, "backAddrInfo-%p",
+                                                   True, VR_OUTPUT_FORK_EMPTY);
    }
 }
 
