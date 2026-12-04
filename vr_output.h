@@ -25,7 +25,8 @@
 
    A name which does not depend on the pid (no %p) is the same in the child:
    the child writes nothing in it (it would overwrite or mix the file of the
-   parent), with a warning when it would have written it. */
+   parent), with a warning when it would have written it. The name of such a
+   file written at the end becomes /dev/null in the child. */
 
 #include "vr_sys.h"
 

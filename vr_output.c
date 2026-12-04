@@ -46,19 +46,28 @@ static void vr_output_warn_not_written (const HChar* option_name, const HChar* f
 
 #define VR_OUTPUT_BUFSIZE 8192
 
+typedef enum {
+   VR_OUTPUT_OPEN,      // file created by this process: writes buffered
+   VR_OUTPUT_DEFERRED,  // child of a fork, EMPTY: created at the first write
+   VR_OUTPUT_IN_MEMORY, // child of a fork, COPY: writes kept in memory, file
+                        // created at the end (after the copy of the parent's file)
+   VR_OUTPUT_SINK       // child of a fork, same name as the parent: not written
+} Vr_OutputState;
+
 struct Vr_Output_ {
    const HChar* option_name;
    HChar* format;
    HChar* name;           // expansion of format in this process
-   Int flags;             // flags of the creation
+   Int flags;             // open flags of the creation
    Vr_OutputFork fork;
-   Int fd;                // -1: not created in this process
-   Bool sink;             // child of a fork, same name as the parent: not written
+   Vr_OutputState state;
+   Int fd;                // VR_OUTPUT_OPEN only
+   Bool warned;           // VR_OUTPUT_SINK: warning already printed
    HChar* buf;            // writes not in the file yet
    SizeT used;
    SizeT cap;
    Long size;             // bytes written in the file
-   HChar* copy_from;      // COPY: file of the parent to copy at the creation...
+   HChar* copy_from;      // parent's file, copied at the creation...
    Long copy_size;        // ... its size at the fork
    Vr_Output* next;
 };
@@ -81,14 +90,21 @@ static void vr_output_write (Vr_Output* out, const HChar* buf, SizeT size) {
 }
 
 static void vr_output_flush (Vr_Output* out) {
-   if (out->fd >= 0 && out->used > 0) {
+   if (out->state == VR_OUTPUT_OPEN && out->used > 0) {
       vr_output_write(out, out->buf, out->used);
       out->used = 0;
    }
 }
 
-// Beginning of the file of the parent, at the fork
-static void vr_output_copy (Vr_Output* out) {
+static void vr_output_warn_sink (Vr_Output* out) {
+   if (!out->warned) {
+      vr_output_warn_not_written(out->option_name, out->format, out->name);
+      out->warned = True;
+   }
+}
+
+// Beginning of the parent's file, at the fork
+static void vr_output_copy_parent (Vr_Output* out) {
    Int src = VR_(fd_open)(out->copy_from, VR_O_RDONLY, 0);
    if (src < 0) {
       VR_(umsg)("Warning: %s: impossible to read %s (file of the parent process): %s starts without it\n",
@@ -110,21 +126,33 @@ static void vr_output_copy (Vr_Output* out) {
    out->copy_from = NULL;
 }
 
-// Creation of the file in this process (the writes in memory follow)
+// Creation of the file in this process (the buffer follows)
 static void vr_output_create (Vr_Output* out) {
-   if (out->sink) {
-      vr_output_warn_not_written(out->option_name, out->format, out->name);
-      out->fd = VR_(fd_open)("/dev/null", VR_O_WRONLY, 0);
-   } else {
-      out->fd = VR_(fd_open)(out->name, out->flags, VR_OUTPUT_MODE);
-   }
+   out->fd = VR_(fd_open)(out->name, out->flags, VR_OUTPUT_MODE);
    if (out->fd < 0) {
       VR_(user_error)("%s: impossible to create the file %s\n", out->option_name, out->name);
    }
+   out->state = VR_OUTPUT_OPEN;
    out->size = 0;
    if (out->copy_from != NULL) {
-      vr_output_copy(out);
+      vr_output_copy_parent(out);
    }
+}
+
+// Everything written so far is in the file (end of the process)
+static void vr_output_complete (Vr_Output* out) {
+   switch (out->state) {
+   case VR_OUTPUT_SINK:
+      vr_output_warn_sink(out);
+      return;
+   case VR_OUTPUT_DEFERRED:
+   case VR_OUTPUT_IN_MEMORY:
+      vr_output_create(out); // created at the latest at the end
+      break;
+   case VR_OUTPUT_OPEN:
+      break;
+   }
+   vr_output_flush(out);
 }
 
 Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
@@ -135,7 +163,7 @@ Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
    out->name = vr_expand_file_name(option_name, format);
    out->flags = VR_O_WRONLY | VR_O_CREAT | (exclusive ? VR_O_EXCL : VR_O_TRUNC);
    out->fork = fork;
-   out->sink = False;
+   out->warned = False;
    out->cap = VR_OUTPUT_BUFSIZE;
    out->buf = VR_MALLOC(out->cap);
    out->used = 0;
@@ -166,11 +194,32 @@ const HChar* vr_output_name (const Vr_Output* out) {
    return out->name;
 }
 
-static void vr_output_append (Vr_Output* out, const HChar* str, SizeT len) {
-   if (out->fd < 0 && (out->fork == VR_OUTPUT_FORK_EMPTY || out->sink)) {
-      vr_output_create(out);
+// VR_OUTPUT_IN_MEMORY: the buffer grows until the end
+static void vr_output_reserve (Vr_Output* out, SizeT needed) {
+   if (needed <= out->cap) {
+      return;
    }
-   if (out->fd >= 0) {
+   while (out->cap < needed) {
+      out->cap *= 2;
+   }
+   HChar* buf = VR_MALLOC(out->cap);
+   VR_(memcpy)(buf, out->buf, out->used);
+   VR_(free)(out->buf);
+   out->buf = buf;
+}
+
+static void vr_output_append (Vr_Output* out, const HChar* str, SizeT len) {
+   switch (out->state) {
+   case VR_OUTPUT_SINK:
+      vr_output_warn_sink(out);
+      return;
+   case VR_OUTPUT_IN_MEMORY:
+      vr_output_reserve(out, out->used + len);
+      break;
+   case VR_OUTPUT_DEFERRED:
+      vr_output_create(out);
+      /* fall through */
+   case VR_OUTPUT_OPEN:
       if (out->used + len > out->cap) {
          vr_output_flush(out);
       }
@@ -178,15 +227,7 @@ static void vr_output_append (Vr_Output* out, const HChar* str, SizeT len) {
          vr_output_write(out, str, len);
          return;
       }
-   } else if (out->used + len > out->cap) {
-      // COPY in a child: in memory until vr_output_close
-      while (out->used + len > out->cap) {
-         out->cap *= 2;
-      }
-      HChar* buf = VR_MALLOC(out->cap);
-      VR_(memcpy)(buf, out->buf, out->used);
-      VR_(free)(out->buf);
-      out->buf = buf;
+      break;
    }
    VR_(memcpy)(out->buf + out->used, str, len);
    out->used += len;
@@ -218,11 +259,10 @@ void vr_output_printf (Vr_Output* out, const HChar* format, ...) {
 }
 
 void vr_output_close (Vr_Output* out) {
-   if (out->fd < 0) {
-      vr_output_create(out); // created at the latest at the end
+   vr_output_complete(out);
+   if (out->state == VR_OUTPUT_OPEN) {
+      VR_(close)(out->fd);
    }
-   vr_output_flush(out);
-   VR_(close)(out->fd);
    Vr_Output** p = &vr_output_list;
    while (*p != out) {
       p = &(*p)->next;
@@ -239,10 +279,11 @@ void vr_output_close (Vr_Output* out) {
 
 #define VR_OUTPUT_END_MAX 16
 typedef struct {
-   HChar** name;
+   HChar** name;          // variable of the caller: the name to write
    const HChar* option_name;
    HChar* format;
-   HChar* parent_name; // child of a fork, same name as the parent: not written
+   HChar* not_written;    // child of a fork, same name as the parent: this
+                          // name, and *name is /dev/null
 } Vr_OutputEnd;
 static Vr_OutputEnd vr_output_ends[VR_OUTPUT_END_MAX];
 static Int vr_output_nb_ends = 0;
@@ -263,7 +304,7 @@ void vr_output_end_file_name (HChar** name, const HChar* option_name, const HCha
    vr_output_ends[i].name = name;
    vr_output_ends[i].option_name = option_name;
    vr_output_ends[i].format = VR_STRDUP(format);
-   vr_output_ends[i].parent_name = NULL;
+   vr_output_ends[i].not_written = NULL;
    if (*name != NULL)
       VR_(free)(*name);
    *name = vr_expand_file_name(option_name, format);
@@ -278,51 +319,66 @@ void vr_output_fork_pre (void) {
    }
 }
 
+// In the child: the parent's file stays the parent's one
+static void vr_output_fork_child_file (Vr_Output* out) {
+   Vr_OutputState parent_state = out->state;
+   if (parent_state == VR_OUTPUT_OPEN) {
+      VR_(close)(out->fd); // descriptor of the child only (buffer empty)
+   }
+   out->warned = False;
+   if (parent_state == VR_OUTPUT_SINK) {
+      return;
+   }
+
+   HChar* name = vr_expand_file_name(out->option_name, out->format);
+   if (VR_(strcmp)(name, out->name) == 0) {
+      VR_(free)(name);
+      out->state = VR_OUTPUT_SINK;
+      out->used = 0; // the parent's writes in memory: not the child's ones
+      VR_(free)(out->copy_from);
+      out->copy_from = NULL;
+      return;
+   }
+
+   if (out->fork == VR_OUTPUT_FORK_EMPTY) {
+      out->state = VR_OUTPUT_DEFERRED;
+      VR_(free)(out->name);
+   } else if (parent_state == VR_OUTPUT_OPEN) {
+      // the parent's file is the beginning of the child's one
+      out->state = VR_OUTPUT_IN_MEMORY;
+      out->copy_from = out->name;
+      out->copy_size = out->size;
+   } else {
+      // parent in memory too (fork of a child): its copy_from and its writes
+      // in memory are the beginning of the child's file
+      VR_(free)(out->name);
+   }
+   out->name = name;
+}
+
+// In the child: a name which does not depend on the pid is not written
+static void vr_output_fork_child_end (Vr_OutputEnd* o) {
+   if (o->not_written != NULL) {
+      return;
+   }
+   HChar* name = vr_expand_file_name(o->option_name, o->format);
+   if (VR_(strcmp)(name, *o->name) == 0) {
+      VR_(free)(name);
+      o->not_written = *o->name;
+      *o->name = VR_STRDUP("/dev/null");
+   } else {
+      VR_(free)(*o->name);
+      *o->name = name;
+   }
+}
+
 void vr_output_fork_child (void) {
    vr_output_pid = VR_(getpid)();
    for (Vr_Output* out = vr_output_list; out != NULL; out = out->next) {
-      Bool created = (out->fd >= 0 && !out->sink);
-      if (out->fd >= 0) {
-         VR_(close)(out->fd); // descriptor of the child only (buffer empty)
-         out->fd = -1;
-      }
-      if (out->sink) {
-         continue;
-      }
-      HChar* name = vr_expand_file_name(out->option_name, out->format);
-      if (VR_(strcmp)(name, out->name) == 0) {
-         VR_(free)(name);
-         out->sink = True;
-         out->used = 0; // a COPY in memory of the parent (fork of a child)
-         VR_(free)(out->copy_from);
-         out->copy_from = NULL;
-         continue;
-      }
-      if (out->fork == VR_OUTPUT_FORK_COPY && created) {
-         out->copy_from = out->name;
-         out->copy_size = out->size;
-      } else {
-         // EMPTY, or COPY of a child not created: the file of an ancestor
-         // and the writes in memory of the parent are kept
-         VR_(free)(out->name);
-      }
-      out->name = name;
+      vr_output_fork_child_file(out);
    }
-
    for (Int i = 0; i < vr_output_nb_ends; i++) {
-      Vr_OutputEnd* o = &vr_output_ends[i];
-      if (o->parent_name != NULL) {
-         continue;
-      }
-      HChar* name = vr_expand_file_name(o->option_name, o->format);
-      if (VR_(strcmp)(name, *o->name) == 0) {
-         VR_(free)(name);
-         o->parent_name = *o->name;
-         *o->name = VR_STRDUP("/dev/null");
-      } else {
-         VR_(free)(*o->name);
-         *o->name = name;
-      }
+      vr_output_fork_child_end(&vr_output_ends[i]);
    }
 }
 
@@ -332,18 +388,15 @@ void vr_output_flush_all (void) {
    }
    vr_output_pid = -1; // once: an error of a write exits again
    for (Vr_Output* out = vr_output_list; out != NULL; out = out->next) {
-      if (out->fd < 0) {
-         vr_output_create(out); // as vr_output_close
-      }
-      vr_output_flush(out);
+      vr_output_complete(out);
    }
 }
 
 void vr_output_fini (void) {
    for (Int i = 0; i < vr_output_nb_ends; i++) {
       Vr_OutputEnd* o = &vr_output_ends[i];
-      if (o->parent_name != NULL) {
-         vr_output_warn_not_written(o->option_name, o->format, o->parent_name);
+      if (o->not_written != NULL) {
+         vr_output_warn_not_written(o->option_name, o->format, o->not_written);
       }
    }
 }
