@@ -44,6 +44,9 @@
 #include <experimental/simd>
 #include <cstdint>
 #include <functional>
+#if defined(__x86_64__)
+#include <immintrin.h>
+#endif
 
 namespace vr_simd {
 
@@ -135,9 +138,37 @@ inline Vec<I, N> laneIndex () {
   return Vec<I, N>([](auto i) { return I(int(i)); });
 }
 
-// Integer whose bit i is the lane i of the mask of integers m
+// Integer whose bit i is the lane i of the mask of integers m.
+// x86_64 with a native register: movmskpd or movmskps (the lanes of the
+// mask are 0 or -1) ; otherwise a reduction of the bits of the lanes.
 template<class I, int N>
 inline uint32_t maskToBits (const typename Vec<I, N>::mask_type& m) {
+#if defined(__x86_64__) && !defined(VR_SIMD_FIXED_SIZE)
+#ifdef __AVX2__
+  if constexpr (sizeof(I) * N == 32) {
+    Vec<I, N> v(0);
+    stdx::where(m, v) = I(-1);
+    const __m256i r = static_cast<__m256i>(v);
+    if constexpr (sizeof(I) == 8) {
+      return uint32_t(_mm256_movemask_pd(_mm256_castsi256_pd(r)));
+    } else {
+      return uint32_t(_mm256_movemask_ps(_mm256_castsi256_ps(r)));
+    }
+  }
+#endif
+#ifdef __SSE2__
+  if constexpr (sizeof(I) * N == 16) {
+    Vec<I, N> v(0);
+    stdx::where(m, v) = I(-1);
+    const __m128i r = static_cast<__m128i>(v);
+    if constexpr (sizeof(I) == 8) {
+      return uint32_t(_mm_movemask_pd(_mm_castsi128_pd(r)));
+    } else {
+      return uint32_t(_mm_movemask_ps(_mm_castsi128_ps(r)));
+    }
+  }
+#endif
+#endif
   Vec<I, N> v(0);
   stdx::where(m, v) = Vec<I, N>(I(1)) << laneIndex<I, N>();
   return uint32_t(stdx::reduce(v, std::bit_or<>()));
