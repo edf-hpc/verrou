@@ -1,32 +1,32 @@
 #pragma once
 
-/* Output files of verrou and the processes created by fork without exec.
+/* Verrou output files, and processes created by fork without exec.
 
-   The name of a file is the expansion of a format given by an option
-   (vr_expand.h): a child of a fork expands it again, so that %p is its own
-   pid, and never writes in the files of its parent.
+   A file name is the expansion of an option's format (vr_expand.h). A fork
+   child expands it again, so that %p is its own pid: it never writes in its
+   parent's files.
 
-   Files written during the execution: created by vr_output_open, written by
-   vr_output_printf (buffered), closed at the end of the process by
-   vr_output_close, or flushed by an exit before the end (VR_(exit),
-   VR_(user_error), VR_(tool_panic): vr_output_flush_all). Before a fork,
-   the parent flushes them; the child creates its own files only when it
-   needs them, so that a child which calls exec creates no file. According to Vr_OutputFork, the file of the
-   child:
+   Files written during the execution: vr_output_open creates them,
+   vr_output_printf writes them (buffered), vr_output_close closes them at
+   the end of the process. An early exit (VR_(exit), VR_(user_error),
+   VR_(tool_panic)) flushes them with vr_output_flush_all. The parent
+   flushes them before a fork. The child creates its own files only when it
+   needs them, so a child which calls exec creates no file. The child's file
+   depends on Vr_OutputFork:
    - VR_OUTPUT_FORK_EMPTY (logs, counters reset in the child): starts empty,
-     created at the first write of the child (or by vr_output_close) ;
-   - VR_OUTPUT_FORK_COPY (dictionaries written incrementally, whose entries
-     known before the fork are not written again by the child): starts with
-     the content of the file of the parent at the fork, followed by the
-     writes of the child, kept in memory until vr_output_close.
+     created at the child's first write (or by vr_output_close) ;
+   - VR_OUTPUT_FORK_COPY (dictionaries written incrementally: the child does
+     not write again the entries known before the fork): starts with the
+     parent's file as it was at the fork, followed by the child's writes,
+     kept in memory until vr_output_close.
 
-   Files written at the end of the process (vr_output_end_file_name): only
-   their name is expanded again in the child.
+   Files written at the end of the process (vr_output_end_file_name): the
+   child only expands their name again.
 
-   A name which does not depend on the pid (no %p) is the same in the child:
-   the child writes nothing in it (it would overwrite or mix the file of the
-   parent), with a warning when it would have written it. The name of such a
-   file written at the end becomes /dev/null in the child. */
+   A name without %p is the same in the child: the child writes nothing in
+   it (it would overwrite or mix its parent's file), and warns when it would
+   have written it. Such a file written at the end is named /dev/null in the
+   child. */
 
 #include "vr_sys.h"
 

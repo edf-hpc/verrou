@@ -85,7 +85,7 @@ static void vr_rand_set_thread_seed (ULong seed) {
 #endif
 }
 
-/*--- States of the generators of the threads --------------------------*/
+/*--- Generator states of the threads ---------------------------------*/
 
 typedef struct {
    Bool used;
@@ -121,16 +121,16 @@ static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
    return s;
 }
 
-// generators of the thread of rank rank, set in the backends
+// sets in the backends the generators of the thread of this rank
 static void vr_seed_set_thread_generators (UInt rank) {
    if (rank == 0)
-      return; // those of the seed of the process
+      return; // the process seed's generators
    vr_rand_set_thread_seed(vr_seed_mix(vr.firstSeed, VR_SEED_KIND_THREAD, rank));
 }
 
-// state of the thread of slot s (not running), built from the state of the
-// backends (rank 0: kept as is, so the backends must have the generators of
-// the seed of the process when a rank 0 is built: vr_seed_set)
+// builds the generator state of thread s (not running) from the backends'
+// current state. Rank 0 keeps that state as is: the backends must hold the
+// process seed's generators when a rank 0 is built (vr_seed_set).
 static void vr_seed_init_thread_state (Vr_ThreadSeed* s) {
    vr_rand_state_save(&vr_tmpState);
    vr_seed_set_thread_generators(s->rank);
@@ -159,8 +159,8 @@ Bool vr_seed_set (ULong seed) {
       verrou_updatep_prandom_double(vr.prandomFixedInitialValue);
    }
    if (vr.seedPerThread) {
-      // the backends have the generators of the seed of the process: those
-      // of the running thread, then the ones of the other threads
+      // the backends hold the process seed's generators: build the other
+      // threads' states, then set the running thread's generators
       UInt currentRank = 0;
       if (vr_currentTid < vr_threadsSize && vr_threads[vr_currentTid].used)
          currentRank = vr_threads[vr_currentTid].rank;

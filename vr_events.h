@@ -28,7 +28,7 @@ void vr_on_open (Int fd, const HChar* path);
 void vr_on_write (Int fd, const HChar* buf, SizeT size);
 void vr_on_close (Int fd);
 
-/* Threads and processes (seed of the random generators, vr_seed.h):
+/* Threads and processes (random generator seeds, vr_seed.h):
    - vr_on_thread_create: thread childTid created by parentTid (Valgrind:
      before the creation) ;
    - vr_on_thread_run: thread tid runs the code of the application (Valgrind:

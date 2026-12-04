@@ -73,7 +73,7 @@ struct Vr_Output_ {
 };
 
 static Vr_Output* vr_output_list = NULL;
-// Process of the outputs: the child of VR_(fork) (no fork hook) does not
+// Process owning the outputs: a VR_(fork) child (no fork hook) does not
 // flush them when it exits
 static Int vr_output_pid = -1;
 
@@ -177,7 +177,7 @@ Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
 }
 
 // Output directory: created with its parents (mkdir -p) if it does not
-// exist, error of the user if it is impossible
+// exist, user error if it is impossible
 static void vr_make_dir (const HChar* option_name, const HChar* path) {
    if (VR_(is_dir)(path))
       return;
@@ -300,7 +300,7 @@ void vr_output_close (Vr_Output* out) {
 
 #define VR_OUTPUT_END_MAX 16
 typedef struct {
-   HChar** name;          // variable of the caller: the name to write
+   HChar** name;          // caller's variable: the name to write
    const HChar* option_name;
    HChar* format;
    HChar* not_written;    // child of a fork, same name as the parent: this
@@ -344,7 +344,7 @@ void vr_output_fork_pre (void) {
 static void vr_output_fork_child_file (Vr_Output* out) {
    Vr_OutputState parent_state = out->state;
    if (parent_state == VR_OUTPUT_OPEN) {
-      VR_(close)(out->fd); // descriptor of the child only (buffer empty)
+      VR_(close)(out->fd); // the child's descriptor only (buffer empty)
    }
    out->warned = False;
    if (parent_state == VR_OUTPUT_SINK) {

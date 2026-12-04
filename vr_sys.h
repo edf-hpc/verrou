@@ -56,8 +56,8 @@
 
 #define VR_(name) vr_sys_##name
 
-// Before an exit of the tool (VR_(exit), VR_(user_error), VR_(tool_panic)):
-// writes the buffers of the output files of this process (vr_output.c)
+// Before the tool exits (VR_(exit), VR_(user_error), VR_(tool_panic)):
+// writes this process's output file buffers (vr_output.c)
 void vr_output_flush_all (void);
 
 #if defined(VR_SYS_NATIVE)
@@ -108,7 +108,7 @@ static inline void vr_sys_exit(Int status) {
    VG_(exit)(status);
 }
 
-// Error of the user or of the environment (option, script, rule file,
+// User or environment error (option, script, rule file,
 // output directory...): "Error: " and the message (a final \n is added if
 // missing), then exit with code 1, without the report of an internal error
 __attribute__((noreturn)) PRINTF_CHECK(1, 2)
