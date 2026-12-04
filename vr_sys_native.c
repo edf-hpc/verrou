@@ -133,8 +133,7 @@ void* vr_sys_calloc (const HChar* cc, SizeT n, SizeT bytes_per_elem) {
 }
 
 HChar* vr_sys_strdup (const HChar* cc, const HChar* s) {
-   if (s == NULL)
-      return NULL;
+   if (s == NULL) return NULL;
    SizeT len = strlen(s) + 1;
    HChar* d = vr_sys_malloc(cc, len);
    memcpy(d, s, len);
@@ -149,17 +148,29 @@ Long vr_sys_strtoll10 (const HChar* str, HChar** endptr) {
    const HChar* str0 = str;
    Bool neg = False, converted = False;
    Long n = 0;
-   while (isspace((UChar)*str)) str++;
-   if (*str == '-') { str++; neg = True; }
-   else if (*str == '+') { str++; }
+   while (isspace((UChar)*str)) {
+      str++;
+   }
+   if (*str == '-') {
+      str++;
+      neg = True;
+   } else if (*str == '+') {
+      str++;
+   }
    while (*str >= '0' && *str <= '9') {
       converted = True;
       n = 10 * n + (*str - '0');
       str++;
    }
-   if (!converted) str = str0;
-   if (neg) n = -n;
-   if (endptr) *endptr = (HChar*)str;
+   if (!converted) {
+      str = str0;
+   }
+   if (neg) {
+      n = -n;
+   }
+   if (endptr) {
+      *endptr = (HChar*)str;
+   }
    return n;
 }
 
@@ -167,15 +178,23 @@ ULong vr_sys_strtoull10 (const HChar* str, HChar** endptr) {
    const HChar* str0 = str;
    Bool converted = False;
    ULong n = 0;
-   while (isspace((UChar)*str)) str++;
-   if (*str == '+') { str++; }
+   while (isspace((UChar)*str)) {
+      str++;
+   }
+   if (*str == '+') {
+      str++;
+   }
    while (*str >= '0' && *str <= '9') {
       converted = True;
       n = 10 * n + (ULong)(*str - '0');
       str++;
    }
-   if (!converted) str = str0;
-   if (endptr) *endptr = (HChar*)str;
+   if (!converted) {
+      str = str0;
+   }
+   if (endptr) {
+      *endptr = (HChar*)str;
+   }
    return n;
 }
 
@@ -198,7 +217,9 @@ Bool vr_sys_string_match (const HChar* pat, const HChar* str) {
          return False;
       }
    }
-   while (*pat == '*') pat++;
+   while (*pat == '*') {
+      pat++;
+   }
    return *pat == 0;
 }
 
@@ -221,8 +242,7 @@ static Int vr_sys_get_char (Int fd, HChar* out_buf) {
       buf_size = (Int)r;
       buf_used = 0;
    }
-   if (buf_size == 0)
-      return 0;
+   if (buf_size == 0) return 0;
    *out_buf = buf[buf_used];
    buf_used++;
    return 1;
@@ -242,9 +262,12 @@ static Bool vr_sys_get_nbnc_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* line
       buf[0] = 0;
       while (True) {
          n = vr_sys_get_char(fd, &ch);
-         if (n == 1 && !isspace((UChar)ch)) break;
-         if (n == 1 && ch == '\n')
+         if (n == 1 && !isspace((UChar)ch)) {
+            break;
+         }
+         if (n == 1 && ch == '\n') {
             (*lineno)++;
+         }
          if (n <= 0) return True;
       }
 
@@ -259,11 +282,13 @@ static Bool vr_sys_get_nbnc_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* line
          }
          if (i > 0 && i == nBuf - 1) {
             *nBufp = nBuf = nBuf * 2;
-            if (nBuf >= 100000)
+            if (nBuf >= 100000) {
                vr_sys_tool_panic("VR_(get_line): line longer than 100000 chars");
+            }
             HChar* newBuf = realloc(buf, nBuf);
-            if (newBuf == NULL)
+            if (newBuf == NULL) {
                vr_sys_tool_panic("VR_(get_line): out of memory");
+            }
             *bufpp = buf = newBuf;
          }
          buf[i++] = ch; buf[i] = 0;
@@ -278,8 +303,7 @@ static Bool vr_sys_get_nbnc_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* line
 // As VG_(get_line): also True on a location line of a suppression
 // (fun:..., obj:..., ...)
 Bool vr_sys_get_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* lineno) {
-   if (vr_sys_get_nbnc_line(fd, bufpp, nBufp, lineno))
-      return True;
+   if (vr_sys_get_nbnc_line(fd, bufpp, nBufp, lineno)) return True;
    const HChar* buf = *bufpp;
    return strncmp(buf, "fun:", 4) == 0
       || strncmp(buf, "obj:", 4) == 0
@@ -289,7 +313,8 @@ Bool vr_sys_get_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* lineno) {
 // getcwd at the first call (the start of the native tests)
 const HChar* vr_sys_get_startup_wd (void) {
    static HChar* startup_wd = NULL;
-   if (startup_wd == NULL)
+   if (startup_wd == NULL) {
       startup_wd = getcwd(NULL, 0);
+   }
    return startup_wd;
 }

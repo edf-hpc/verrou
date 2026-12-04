@@ -45,8 +45,9 @@ static void vr_expand_error (const HChar* option_name, const HChar* format, cons
 }
 
 static SizeT vr_expand_append (HChar* out, SizeT j, const HChar* s, SizeT len) {
-   if (out != NULL)
+   if (out != NULL) {
       VR_(memcpy)(out + j, s, len);
+   }
    return j + len;
 }
 
@@ -73,12 +74,14 @@ static SizeT vr_expand (const HChar* option_name, const HChar* format, HChar* ou
          f++;
       } else if (*f == 'q') {
          f++;
-         if (*f != '{')
+         if (*f != '{') {
             vr_expand_error(option_name, format, "expected '{' after '%q'");
+         }
          const HChar* name = ++f;
          while (*f != '}') {
-            if (*f == 0)
+            if (*f == 0) {
                vr_expand_error(option_name, format, "missing '}' in %q specifier");
+            }
             f++;
          }
          SizeT nameLen = (SizeT)(f - name);
@@ -101,11 +104,13 @@ static SizeT vr_expand (const HChar* option_name, const HChar* format, HChar* ou
 }
 
 HChar* vr_expand_file_name (const HChar* option_name, const HChar* format) {
-   if (format[0] == 0)
+   if (format[0] == 0) {
       vr_expand_error(option_name, format, "no file name given");
-   if (format[0] == '~')
+   }
+   if (format[0] == '~') {
       vr_expand_error(option_name, format,
                       "file name beginning with '~' (not expanded by the shell: use $HOME)");
+   }
 
    Int pid = VR_(getpid)();
    if (vr_expand_last_pid != pid) {
@@ -125,8 +130,9 @@ HChar* vr_expand_file_name (const HChar* option_name, const HChar* format) {
    // the expansion may begin with / even if format does not (%q{VAR})
    if (out[0] != '/') {
       const HChar* base_dir = VR_(get_startup_wd)();
-      if (base_dir == NULL)
+      if (base_dir == NULL) {
          vr_expand_error(option_name, format, "the working directory does not exist: use an absolute path");
+      }
       SizeT baseLen = VR_(strlen)(base_dir);
       HChar* absOut = VR_MALLOC(baseLen + 1 + len + 1);
       VR_(memcpy)(absOut, base_dir, baseLen);

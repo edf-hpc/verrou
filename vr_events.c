@@ -43,10 +43,8 @@ void vr_on_module_load (const HChar* path) {
 // IOMatch on a file (--IOMatch-file-pattern): the first opened file whose
 // name matches is the matched output, until it is closed
 void vr_on_open (Int fd, const HChar* path) {
-   if (!vr.useIOMatchCLR || vr.outputIOMatchFilePattern == NULL)
-      return;
-   if (!VR_(string_match)(vr.outputIOMatchFilePattern, path))
-      return;
+   if (!vr.useIOMatchCLR || vr.outputIOMatchFilePattern == NULL) return;
+   if (!VR_(string_match)(vr.outputIOMatchFilePattern, path)) return;
    if (vr.IOMatchFileDescriptor != -1) {
       VR_(user_error)("--IOmatch-file-pattern=%s matches several opened files: %s\n",
                       vr.outputIOMatchFilePattern, path);
@@ -58,16 +56,16 @@ void vr_on_open (Int fd, const HChar* path) {
 }
 
 void vr_on_write (Int fd, const HChar* buf, SizeT size) {
-   if (!vr.useIOMatchCLR || vr.IOMatchFileDescriptor == -1 || fd != vr.IOMatchFileDescriptor)
+   if (!vr.useIOMatchCLR || vr.IOMatchFileDescriptor == -1 || fd != vr.IOMatchFileDescriptor) {
       return;
+   }
    if (size > 0) {
       vr_IOmatch_clr_checkmatch(buf, size);
    }
 }
 
 void vr_on_close (Int fd) {
-   if (!vr.useIOMatchCLR || vr.outputIOMatchFilePattern == NULL)
-      return;
+   if (!vr.useIOMatchCLR || vr.outputIOMatchFilePattern == NULL) return;
    // -1: no matched output (close(-1) of the application ignored)
    if (vr.IOMatchFileDescriptor != -1 && fd == vr.IOMatchFileDescriptor) {
       vr.IOMatchFileDescriptor = -1;

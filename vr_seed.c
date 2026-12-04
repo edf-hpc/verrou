@@ -103,8 +103,9 @@ static Vr_RandState vr_tmpState;   // state of the running thread, saved
 static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
    if (tid >= vr_threadsSize) {
       UInt newSize = vr_threadsSize == 0 ? 16 : 2 * vr_threadsSize;
-      while (newSize <= tid)
+      while (newSize <= tid) {
          newSize *= 2;
+      }
       Vr_ThreadSeed* t = VR_MALLOC(newSize * sizeof(Vr_ThreadSeed));
       VR_(memset)(t, 0, newSize * sizeof(Vr_ThreadSeed));
       if (vr_threads != NULL) {
@@ -123,8 +124,7 @@ static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
 
 // sets in the backends the generators of the thread of this rank
 static void vr_seed_set_thread_generators (UInt rank) {
-   if (rank == 0)
-      return; // the process seed's generators
+   if (rank == 0) return; // the process seed's generators
    vr_rand_set_thread_seed(vr_seed_mix(vr.firstSeed, VR_SEED_KIND_THREAD, rank));
 }
 
@@ -162,11 +162,13 @@ Bool vr_seed_set (ULong seed) {
       // the backends hold the process seed's generators: build the other
       // threads' states, then set the running thread's generators
       UInt currentRank = 0;
-      if (vr_currentTid < vr_threadsSize && vr_threads[vr_currentTid].used)
+      if (vr_currentTid < vr_threadsSize && vr_threads[vr_currentTid].used) {
          currentRank = vr_threads[vr_currentTid].rank;
+      }
       for (UInt tid = 0; tid < vr_threadsSize; tid++) {
-         if (vr_threads[tid].used && tid != vr_currentTid)
+         if (vr_threads[tid].used && tid != vr_currentTid) {
             vr_seed_init_thread_state(&vr_threads[tid]);
+         }
       }
       vr_seed_set_thread_generators(currentRank);
    }
@@ -175,8 +177,7 @@ Bool vr_seed_set (ULong seed) {
 
 void vr_seed_thread_create (UInt parentTid, UInt childTid) {
    (void)parentTid;
-   if (!vr.seedPerThread)
-      return;
+   if (!vr.seedPerThread) return;
    Vr_ThreadSeed* s = vr_seed_slot(childTid);
    s->used = True;
    s->rank = vr_nextRank++;
@@ -188,8 +189,7 @@ void vr_seed_thread_create (UInt parentTid, UInt childTid) {
 }
 
 void vr_seed_thread_run (UInt tid) {
-   if (!vr.seedPerThread || tid == vr_currentTid)
-      return;
+   if (!vr.seedPerThread || tid == vr_currentTid) return;
    if (vr_currentTid < vr_threadsSize && vr_threads[vr_currentTid].used) {
       vr_rand_state_save(&vr_threads[vr_currentTid].state);
    }
@@ -215,8 +215,9 @@ void vr_seed_fork_pre (void) {
 
 Bool vr_seed_fork_child (UInt tid) {
    // the child has only the thread which called fork: rank 0 of the child
-   for (UInt t = 0; t < vr_threadsSize; t++)
+   for (UInt t = 0; t < vr_threadsSize; t++) {
       vr_threads[t].used = False;
+   }
    vr_nextRank = 1;
    vr_currentTid = tid;
    if (vr.seedPerThread) {
