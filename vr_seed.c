@@ -48,15 +48,49 @@ static ULong vr_seed_mix (ULong seed, ULong kind, ULong n) {
    return vr_splitmix64(seed ^ vr_splitmix64((kind << 56) ^ n));
 }
 
-/*--- States of the generators of the threads --------------------------*/
+/*--- Generators of the backends (verrou, mcaquad) ---------------------*/
 
 typedef struct {
-   Bool  used;
-   UInt  rank;      // rank of creation (0: main thread of the process)
-   void* verrou;    // state of the verrou backend while the thread does not run
+   void* verrou;
 #ifdef USE_VERROU_QUADMATH
    void* mcaquad;
 #endif
+} Vr_RandState;
+
+static void vr_rand_state_alloc (Vr_RandState* st) {
+   st->verrou = VR_MALLOC(verrou_rand_state_size());
+#ifdef USE_VERROU_QUADMATH
+   st->mcaquad = VR_MALLOC(mcaquad_rand_state_size());
+#endif
+}
+
+static void vr_rand_state_save (Vr_RandState* st) {
+   verrou_rand_state_save(st->verrou);
+#ifdef USE_VERROU_QUADMATH
+   mcaquad_rand_state_save(st->mcaquad);
+#endif
+}
+
+static void vr_rand_state_restore (const Vr_RandState* st) {
+   verrou_rand_state_restore(st->verrou);
+#ifdef USE_VERROU_QUADMATH
+   mcaquad_rand_state_restore(st->mcaquad);
+#endif
+}
+
+static void vr_rand_set_thread_seed (ULong seed) {
+   verrou_set_thread_seed(seed);
+#ifdef USE_VERROU_QUADMATH
+   mcaquad_set_thread_seed(seed);
+#endif
+}
+
+/*--- States of the generators of the threads --------------------------*/
+
+typedef struct {
+   Bool used;
+   UInt rank;           // rank of creation (0: main thread of the process)
+   Vr_RandState state;  // while the thread does not run
 } Vr_ThreadSeed;
 
 static Vr_ThreadSeed* vr_threads = NULL;
@@ -64,10 +98,7 @@ static UInt vr_threadsSize = 0;
 static UInt vr_currentTid = 0;     // thread whose state is in the backends
 static UInt vr_nextRank = 1;
 static ULong vr_forkCount = 0;     // forks done by this process
-static void* vr_tmpVerrou = NULL;  // state of the running thread, saved
-#ifdef USE_VERROU_QUADMATH
-static void* vr_tmpMcaquad = NULL;
-#endif
+static Vr_RandState vr_tmpState;   // state of the running thread, saved
 
 static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
    if (tid >= vr_threadsSize) {
@@ -84,11 +115,8 @@ static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
       vr_threadsSize = newSize;
    }
    Vr_ThreadSeed* s = &vr_threads[tid];
-   if (s->verrou == NULL) {
-      s->verrou = VR_MALLOC(verrou_rand_state_size());
-#ifdef USE_VERROU_QUADMATH
-      s->mcaquad = VR_MALLOC(mcaquad_rand_state_size());
-#endif
+   if (s->state.verrou == NULL) {
+      vr_rand_state_alloc(&s->state);
    }
    return s;
 }
@@ -97,35 +125,21 @@ static Vr_ThreadSeed* vr_seed_slot (UInt tid) {
 static void vr_seed_set_thread_generators (UInt rank) {
    if (rank == 0)
       return; // those of the seed of the process
-   ULong seed = vr_seed_mix(vr.firstSeed, VR_SEED_KIND_THREAD, rank);
-   verrou_set_thread_seed(seed);
-#ifdef USE_VERROU_QUADMATH
-   mcaquad_set_thread_seed(seed);
-#endif
+   vr_rand_set_thread_seed(vr_seed_mix(vr.firstSeed, VR_SEED_KIND_THREAD, rank));
 }
 
 // state of the thread of slot s (not running), built from the state of the
 // backends (rank 0: kept as is, so the backends must have the generators of
 // the seed of the process when a rank 0 is built: vr_seed_set)
 static void vr_seed_init_thread_state (Vr_ThreadSeed* s) {
-   verrou_rand_state_save(vr_tmpVerrou);
-#ifdef USE_VERROU_QUADMATH
-   mcaquad_rand_state_save(vr_tmpMcaquad);
-#endif
+   vr_rand_state_save(&vr_tmpState);
    vr_seed_set_thread_generators(s->rank);
-   verrou_rand_state_save(s->verrou);
-   verrou_rand_state_restore(vr_tmpVerrou);
-#ifdef USE_VERROU_QUADMATH
-   mcaquad_rand_state_save(s->mcaquad);
-   mcaquad_rand_state_restore(vr_tmpMcaquad);
-#endif
+   vr_rand_state_save(&s->state);
+   vr_rand_state_restore(&vr_tmpState);
 }
 
 void vr_seed_init (UInt mainTid) {
-   vr_tmpVerrou = VR_MALLOC(verrou_rand_state_size());
-#ifdef USE_VERROU_QUADMATH
-   vr_tmpMcaquad = VR_MALLOC(mcaquad_rand_state_size());
-#endif
+   vr_rand_state_alloc(&vr_tmpState);
    vr_currentTid = mainTid;
    if (vr.seedPerThread) {
       Vr_ThreadSeed* s = vr_seed_slot(mainTid);
@@ -177,11 +191,7 @@ void vr_seed_thread_run (UInt tid) {
    if (!vr.seedPerThread || tid == vr_currentTid)
       return;
    if (vr_currentTid < vr_threadsSize && vr_threads[vr_currentTid].used) {
-      Vr_ThreadSeed* cur = &vr_threads[vr_currentTid];
-      verrou_rand_state_save(cur->verrou);
-#ifdef USE_VERROU_QUADMATH
-      mcaquad_rand_state_save(cur->mcaquad);
-#endif
+      vr_rand_state_save(&vr_threads[vr_currentTid].state);
    }
    Vr_ThreadSeed* s = vr_seed_slot(tid);
    if (!s->used) {
@@ -190,10 +200,7 @@ void vr_seed_thread_run (UInt tid) {
       s->rank = vr_nextRank++;
       vr_seed_init_thread_state(s);
    }
-   verrou_rand_state_restore(s->verrou);
-#ifdef USE_VERROU_QUADMATH
-   mcaquad_rand_state_restore(s->mcaquad);
-#endif
+   vr_rand_state_restore(&s->state);
    vr_currentTid = tid;
 }
 
