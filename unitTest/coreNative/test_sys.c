@@ -161,13 +161,12 @@ static void test_expand_file_name (void) {
 }
 
 static void test_files (void) {
-   const char* path = tmp_path("fopen.txt");
-   VR_File* f = VR_(fopen)(path, VR_O_CREAT|VR_O_TRUNC|VR_O_WRONLY, VR_S_IRUSR|VR_S_IWUSR);
-   CHECK(f != NULL);
-   VR_(fprintf)(f, "%s\t%d\n", "fn", 12);
-   VR_(fclose)(f);
+   const char* path = tmp_path("fd_open.txt");
+   Int fd = VR_(fd_open)(path, VR_O_CREAT|VR_O_TRUNC|VR_O_WRONLY, VR_S_IRUSR|VR_S_IWUSR);
+   CHECK(fd >= 0);
+   CHECK(VR_(write)(fd, "fn\t12\n", 6) == 6);
+   VR_(close)(fd);
    CHECK_STR(read_file(path), "fn\t12\n");
-   CHECK(VR_(fopen)(tmp_path("missing/dir/file"), VR_O_RDONLY, 0) == NULL);
    CHECK(VR_(fd_open)(tmp_path("missing/dir/file"), VR_O_RDONLY, 0) == -1);
 
    Int fds[2];

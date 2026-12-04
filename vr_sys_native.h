@@ -125,11 +125,6 @@ static inline Int vr_sys_write (Int fd, const void* buf, Int count) {
 Bool vr_sys_get_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* lineno);
 Bool vr_sys_is_dir (const HChar* name);
 
-typedef FILE VR_File;
-VR_File* vr_sys_fopen (const HChar* name, Int flags, Int mode);
-#define vr_sys_fprintf        fprintf
-#define vr_sys_fclose         fclose
-
 const HChar* vr_sys_get_startup_wd (void);
 
 #define VR_O_RDONLY  O_RDONLY

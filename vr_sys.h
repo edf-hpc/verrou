@@ -162,12 +162,6 @@ static inline Bool vr_sys_is_dir (const HChar* name) {
    return !sr_isError(res) && VKI_S_ISDIR(buf.mode);
 }
 
-// Buffered output files
-typedef VgFile VR_File;
-#define vr_sys_fopen          VG_(fopen)
-#define vr_sys_fprintf        VG_(fprintf)
-#define vr_sys_fclose         VG_(fclose)
-
 // Working directory at the start of the process (NULL if it does not
 // exist anymore): base of the relative file names (vr_expand.h)
 #define vr_sys_get_startup_wd VG_(get_startup_wd)

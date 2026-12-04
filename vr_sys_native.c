@@ -286,19 +286,6 @@ Bool vr_sys_get_line (Int fd, HChar** bufpp, SizeT* nBufp, Int* lineno) {
       || strcmp(buf, "...") == 0;
 }
 
-VR_File* vr_sys_fopen (const HChar* name, Int flags, Int mode) {
-   Int fd = open(name, flags, mode);
-   if (fd < 0)
-      return NULL;
-   const HChar* fmode = (flags & O_ACCMODE) == O_RDONLY ? "r"
-                      : (flags & O_ACCMODE) == O_WRONLY ? ((flags & O_APPEND) ? "a" : "w")
-                      : ((flags & O_APPEND) ? "a+" : "r+");
-   VR_File* fp = fdopen(fd, fmode);
-   if (fp == NULL)
-      close(fd);
-   return fp;
-}
-
 // getcwd at the first call (the start of the native tests)
 const HChar* vr_sys_get_startup_wd (void) {
    static HChar* startup_wd = NULL;
