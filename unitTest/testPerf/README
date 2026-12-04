@@ -4,3 +4,6 @@ make
 
 #run the 4 executables with PREFIX
 PREFIX="verrou  --rounding-mode=random " ./run.sh 2>/dev/null
+
+#cost of the packed operations (AVX, SSE and scalar versions of the same loops), in ns per element
+VERROU=verrou ./vecBench.sh

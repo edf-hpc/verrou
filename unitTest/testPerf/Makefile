@@ -12,7 +12,7 @@ include ../flag.mk
 FMAFLAG=-march=native $(AVX512FLAG) -DSTENCIL_WITH_FMA
 
 
-all: $(BIN)-O3-FLOAT $(BIN)-O3-DOUBLE $(BIN)-O0-FLOAT $(BIN)-O0-DOUBLE $(BIN)-O3-FLOAT-FMA $(BIN)-O3-DOUBLE-FMA $(BIN)-O0-FLOAT-FMA $(BIN)-O0-DOUBLE-FMA $(BIN)-O3-DOUBLE-FMA-OMP $(BIN)-O3-FLOAT-FMA-OMP
+all: vec $(BIN)-O3-FLOAT $(BIN)-O3-DOUBLE $(BIN)-O0-FLOAT $(BIN)-O0-DOUBLE $(BIN)-O3-FLOAT-FMA $(BIN)-O3-DOUBLE-FMA $(BIN)-O0-FLOAT-FMA $(BIN)-O0-DOUBLE-FMA $(BIN)-O3-DOUBLE-FMA-OMP $(BIN)-O3-FLOAT-FMA-OMP
 
 $(BIN)-O3-FLOAT: $(SRC) $(BUILDDEP)
 	$(CPP) $(FLAGS) -O3 -DFLOAT $(SRC) -o $@
@@ -46,5 +46,17 @@ $(BIN)-O3-FLOAT-FMA-OMP: $(SRC) $(BUILDDEP)
 	$(CPP) $(FLAGS) -O3 -DFLOAT $(FMAFLAG) -fopenmp $(SRC) -o $@
 
 
+# Packed operations (vecKernel.c): AVX (no FMA), SSE and scalar versions of the same loops
+VEC_BINS=$(foreach t,DOUBLE FLOAT,$(foreach v,AVX SSE SCAL,vecKernel-$(t)-$(v)))
+VEC_FLAGS_AVX=-mavx2 -mno-fma $(AVX512FLAG)
+VEC_FLAGS_SSE=-mno-avx
+VEC_FLAGS_SCAL=-mavx2 -mno-fma $(AVX512FLAG) -fno-tree-vectorize
+.PHONY: vec
+vec: $(VEC_BINS)
+
+vecKernel-%: vecKernel.c $(BUILDDEP)
+	gcc -Wall -g -O3 -fno-math-errno -D$(word 1,$(subst -, ,$*)) $(VEC_FLAGS_$(word 2,$(subst -, ,$*))) vecKernel.c -o $@ -lm
+
 clean:
+	rm -f $(VEC_BINS)
 	rm $(BIN)-O3-FLOAT $(BIN)-O3-DOUBLE $(BIN)-O0-FLOAT $(BIN)-O0-DOUBLE $(BIN)-O3-FLOAT-FMA $(BIN)-O3-DOUBLE-FMA $(BIN)-O0-FLOAT-FMA $(BIN)-O0-DOUBLE-FMA $(BIN)-O3-DOUBLE-FMA-OMP $(BIN)-O3-FLOAT-FMA-OMP

@@ -8,3 +8,9 @@ stencil-O3-FLOAT
 stencil-O3-FLOAT-FMA
 stencil-O3-DOUBLE-FMA-OMP
 stencil-O3-FLOAT-FMA-OMP
+vecKernel-DOUBLE-AVX
+vecKernel-DOUBLE-SSE
+vecKernel-DOUBLE-SCAL
+vecKernel-FLOAT-AVX
+vecKernel-FLOAT-SSE
+vecKernel-FLOAT-SCAL
