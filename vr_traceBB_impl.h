@@ -161,12 +161,12 @@ void vr_cover_reset_after_fork(void){
 
 
 
-void vr_traceBB_trace_imark(traceBB_t* tr,const HChar * fnname,const HChar * filename,UInt lineNum,
-			    Bool doLineContainFloat, Bool doLineContainFloatCmp);
-void vr_traceBB_trace_imark(traceBB_t* tr,const HChar * fnname,const HChar * filename,UInt lineNum,
-			    Bool doLineContainFloat, Bool doLineContainFloatCmp){
+void vr_traceBB_trace_imark(traceBB_t* tr, const HChar* fnname, const HChar* filename, UInt lineNum,
+                            Bool doLineContainFloat, Bool doLineContainFloatCmp);
+void vr_traceBB_trace_imark(traceBB_t* tr, const HChar* fnname, const HChar* filename, UInt lineNum,
+                            Bool doLineContainFloat, Bool doLineContainFloatCmp){
   vr_output_printf(vr_out_bb_info, "%lu|%u : %s : %s : %u : %s : %s\n",
-	       (tr->addr),(tr->index), fnname, filename, lineNum,
-	       doLineContainFloat?"1":"0",
-	       doLineContainFloatCmp?"1":"0");
+                   tr->addr, tr->index, fnname, filename, lineNum,
+                   doLineContainFloat ? "1" : "0",
+                   doLineContainFloatCmp ? "1" : "0");
 }
