@@ -3,10 +3,11 @@
 # usage: ./vecBench.sh [iterations]
 # environment: VERROU (default: verrou), the command which runs verrou;
 #              MODES (default: nearest upward random random_det nearness);
-#              BINS (default: all the vecKernel binaries).
+#              BINS (default: all the vecKernel binaries of the architecture).
 VERROU=${VERROU:-verrou}
 MODES=${MODES:-"nearest upward random random_det nearness"}
-BINS=${BINS:-"vecKernel-DOUBLE-AVX vecKernel-DOUBLE-SSE vecKernel-DOUBLE-SCAL vecKernel-FLOAT-AVX vecKernel-FLOAT-SSE vecKernel-FLOAT-SCAL"}
+if [ "$(uname -m)" = x86_64 ]; then KINDS="AVX SSE SCAL"; else KINDS="VEC SCAL"; fi
+BINS=${BINS:-$(for t in DOUBLE FLOAT; do for k in $KINDS; do echo -n "vecKernel-$t-$k "; done; done)}
 ITER=${1:-20}
 
 make -s vec || exit 1

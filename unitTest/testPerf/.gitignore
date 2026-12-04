@@ -14,3 +14,5 @@ vecKernel-DOUBLE-SCAL
 vecKernel-FLOAT-AVX
 vecKernel-FLOAT-SSE
 vecKernel-FLOAT-SCAL
+vecKernel-DOUBLE-VEC
+vecKernel-FLOAT-VEC

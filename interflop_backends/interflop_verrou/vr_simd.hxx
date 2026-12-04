@@ -50,9 +50,15 @@ namespace vr_simd {
 namespace stdx = std::experimental;
 
 // Native ABI when the target has registers of N elements (masks in registers);
-// fixed_size otherwise (its masks are bitsets: avoided in the hot path)
+// fixed_size otherwise (its masks are bitsets: slower), as the 32 bytes
+// vectors on aarch64. VR_SIMD_FIXED_SIZE: always fixed_size (tests).
+#ifdef VR_SIMD_FIXED_SIZE
+template<class T, int N>
+using Vec = stdx::fixed_size_simd<T, N>;
+#else
 template<class T, int N>
 using Vec = stdx::simd<T, stdx::simd_abi::deduce_t<T, N>>;
+#endif
 
 template<class T, int N>
 using Mask = typename Vec<T, N>::mask_type;
@@ -71,7 +77,9 @@ using Bits = Vec<typename BitsOf<T>::Type, N>;
 template<class T, int N>
 inline Vec<T, N> load (const T* p) {
   if constexpr (N * sizeof(T) == 32) {
-    return stdx::concat(Vec<T, N / 2>(p, stdx::element_aligned), Vec<T, N / 2>(p + N / 2, stdx::element_aligned));
+    // concat gives the ABI of deduce_t: converted to the one of Vec
+    return stdx::static_simd_cast<Vec<T, N>>(
+      stdx::concat(Vec<T, N / 2>(p, stdx::element_aligned), Vec<T, N / 2>(p + N / 2, stdx::element_aligned)));
   } else {
     return Vec<T, N>(p, stdx::element_aligned);
   }

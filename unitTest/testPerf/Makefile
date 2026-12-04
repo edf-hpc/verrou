@@ -46,11 +46,19 @@ $(BIN)-O3-FLOAT-FMA-OMP: $(SRC) $(BUILDDEP)
 	$(CPP) $(FLAGS) -O3 -DFLOAT $(FMAFLAG) -fopenmp $(SRC) -o $@
 
 
-# Packed operations (vecKernel.c): AVX (no FMA), SSE and scalar versions of the same loops
-VEC_BINS=$(foreach t,DOUBLE FLOAT,$(foreach v,AVX SSE SCAL,vecKernel-$(t)-$(v)))
+# Packed operations (vecKernel.c): vector and scalar versions of the same loops, without FMA.
+# x86_64: AVX (256 bits) and SSE (128 bits) ; other architectures: the native vectors (NEON)
+ifeq ($(shell uname -m),x86_64)
+VEC_KINDS=AVX SSE SCAL
 VEC_FLAGS_AVX=-mavx2 -mno-fma $(AVX512FLAG)
 VEC_FLAGS_SSE=-mno-avx
 VEC_FLAGS_SCAL=-mavx2 -mno-fma $(AVX512FLAG) -fno-tree-vectorize
+else
+VEC_KINDS=VEC SCAL
+VEC_FLAGS_VEC=-ffp-contract=off
+VEC_FLAGS_SCAL=-ffp-contract=off -fno-tree-vectorize
+endif
+VEC_BINS=$(foreach t,DOUBLE FLOAT,$(foreach v,$(VEC_KINDS),vecKernel-$(t)-$(v)))
 .PHONY: vec
 vec: $(VEC_BINS)
 
