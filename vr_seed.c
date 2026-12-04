@@ -223,7 +223,7 @@ Bool vr_seed_fork_child (UInt tid) {
       return False;
    }
    ULong seed = vr_seed_mix(vr.firstSeed, VR_SEED_KIND_FORK, forkIndex);
-   if (VR_(verbosity) > 0) {
+   if (VR_(verbosity) > 1) {
       VR_(umsg)("Seed of the child process (fork %llu of the parent): %llu\n", forkIndex, seed);
    }
    return vr_seed_set(seed);

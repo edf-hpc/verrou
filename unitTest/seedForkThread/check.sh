@@ -119,7 +119,8 @@ check "fork, name without %p: warnings of the child" \
 
 # counters of the operations and of the denormals: the child counts only its
 # own operations (child_only: 2000 iterations of 2 add, 1 mul, 1 div)
-$VALGRIND --tool=verrou --count-op=yes --count-denorm=yes $FORKOUT > /dev/null 2> verrou.log
+# (-v: the seed of the child is printed, with the pid of the child)
+$VALGRIND --tool=verrou -v --count-op=yes --count-denorm=yes $FORKOUT > /dev/null 2> verrou.log
 cpid=$(grep "Seed of the child process" verrou.log | sed 's/^==\([0-9]*\)==.*/\1/')
 adds() { grep "^==$1==" verrou.log | grep -A1 "^==$1==  add" | grep "dbl" | sed 's/.*dbl *\([0-9]*\).*/\1/' | tr '\n' ' '; }
 ppid=$(grep -o "^==[0-9]*==" verrou.log | tr -d = | grep -v -x "$cpid" | head -1)
