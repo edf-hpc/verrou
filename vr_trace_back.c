@@ -205,10 +205,9 @@ static void vr_trace_dump_and_clear_aux (Vr_Trace_Back* listTab[HASH_TABLE_TRACE
      VR_(umsg)("Dumping backtrace exclusions list to `%s' [%u] ... ", fname, indexCov);
   }
 
-  Vr_Trace_Back * cell;
   vr_output_printf(fd, "cover-%u\n", indexCov);
   for ( Int indexHash=0; indexHash< HASH_TABLE_TRACE_SIZE;indexHash++){
-     for (cell = listTab[indexHash] ; cell != NULL ; cell = cell->next) {
+     for (Vr_Trace_Back * cell = listTab[indexHash] ; cell != NULL ; cell = cell->next) {
         if(cell->counter!=0){
            vr_output_printf(fd,"[%lu] %d:%lu",cell->bbAddr,  cell->nbBack, cell->ip[0]);
            for( Int i=1; i<cell->nbBack; i++){
