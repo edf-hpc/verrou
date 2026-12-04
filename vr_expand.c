@@ -137,22 +137,3 @@ HChar* vr_expand_file_name (const HChar* option_name, const HChar* format) {
    }
    return out;
 }
-
-void vr_make_dir (const HChar* option_name, const HChar* path) {
-   if (VR_(is_dir)(path))
-      return;
-   // the name is given to the shell between quotes
-   if (VR_(strchr)(path, '\'') != NULL) {
-      VR_(user_error)("%s=%s: impossible to create the directory (name with a quote)\n",
-                      option_name, path);
-   }
-   SizeT size = VR_(strlen)(path) + 32;
-   HChar* cmd = VR_MALLOC(size);
-   VR_(snprintf)(cmd, size, "mkdir -p '%s'", path);
-   VR_(umsg)("Cmd : %s\n", cmd);
-   Int r = VR_(system)(cmd);
-   VR_(free)(cmd);
-   if (r != 0 || !VR_(is_dir)(path)) {
-      VR_(user_error)("%s=%s: impossible to create the directory\n", option_name, path);
-   }
-}

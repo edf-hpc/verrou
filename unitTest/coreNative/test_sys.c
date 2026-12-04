@@ -181,15 +181,10 @@ static void test_files (void) {
    VR_(close)(fds[0]);
    VR_(close)(fds[1]);
 
-   // directories: VR_(is_dir) and vr_make_dir (mkdir -p, name with a space)
+   // directories (creation: test_output, vr_output_open_in_dir)
    CHECK(VR_(is_dir)(TMP_DIR));
    CHECK(!VR_(is_dir)(path));
    CHECK(!VR_(is_dir)(TMP_DIR "/missing"));
-   CHECK(system("rm -rf '" TMP_DIR "/new dir'") == 0);
-   vr_make_dir("--opt", TMP_DIR "/new dir/sub");
-   CHECK(VR_(is_dir)(TMP_DIR "/new dir/sub"));
-   vr_make_dir("--opt", TMP_DIR "/new dir/sub"); // already there: nothing
-   CHECK(VR_(is_dir)(TMP_DIR "/new dir/sub"));
 }
 
 static void test_memory (void) {

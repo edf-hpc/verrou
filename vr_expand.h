@@ -15,7 +15,3 @@
 #include "vr_sys.h"
 
 HChar* vr_expand_file_name (const HChar* option_name, const HChar* format);
-
-/* Output directory given by an option: created with its parents (mkdir -p)
-   if it does not exist, error of the user if it is impossible. */
-void vr_make_dir (const HChar* option_name, const HChar* path);

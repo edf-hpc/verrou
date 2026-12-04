@@ -176,6 +176,27 @@ Vr_Output* vr_output_open (const HChar* option_name, const HChar* format,
    return out;
 }
 
+// Output directory: created with its parents (mkdir -p) if it does not
+// exist, error of the user if it is impossible
+static void vr_make_dir (const HChar* option_name, const HChar* path) {
+   if (VR_(is_dir)(path))
+      return;
+   // the name is given to the shell between quotes
+   if (VR_(strchr)(path, '\'') != NULL) {
+      VR_(user_error)("%s=%s: impossible to create the directory (name with a quote)\n",
+                      option_name, path);
+   }
+   SizeT size = VR_(strlen)(path) + 32;
+   HChar* cmd = VR_MALLOC(size);
+   VR_(snprintf)(cmd, size, "mkdir -p '%s'", path);
+   VR_(umsg)("Cmd : %s\n", cmd);
+   Int r = VR_(system)(cmd);
+   VR_(free)(cmd);
+   if (r != 0 || !VR_(is_dir)(path)) {
+      VR_(user_error)("%s=%s: impossible to create the directory\n", option_name, path);
+   }
+}
+
 Vr_Output* vr_output_open_in_dir (const HChar* option_name, const HChar* dir,
                                   const HChar* basename,
                                   Bool exclusive, Vr_OutputFork fork) {

@@ -190,13 +190,17 @@ static void test_exit (void) {
    expect(TMP_DIR "/exit/copy-%d", getpid(), "p1\n");
 }
 
-// file in a directory created if needed, or in the current directory
+// file in a directory created if needed (mkdir -p, name with a space), or
+// in the current directory
 static void test_in_dir (void) {
    CHECK(system("rm -rf '" TMP_DIR "/in dir'") == 0);
    Vr_Output* out = vr_output_open_in_dir("--rep", TMP_DIR "/in dir/sub", "f-%p", True, VR_OUTPUT_FORK_EMPTY);
    vr_output_printf(out, "a\n");
    vr_output_close(out);
    expect(TMP_DIR "/in dir/sub/f-%d", getpid(), "a\n");
+   Vr_Output* again = vr_output_open_in_dir("--rep", TMP_DIR "/in dir/sub", "g", True, VR_OUTPUT_FORK_EMPTY);
+   vr_output_close(again); // directory already there
+   CHECK(read_file(TMP_DIR "/in dir/sub/g") != NULL);
    Vr_Output* cur = vr_output_open_in_dir("--rep", NULL, TMP_DIR "/cur-%p", False, VR_OUTPUT_FORK_EMPTY);
    vr_output_printf(cur, "b\n");
    vr_output_close(cur);
