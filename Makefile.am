@@ -135,6 +135,7 @@ VERROU_SOURCES_COMMON = \
 	vr_operators.c\
 	vr_instrument_op.c\
 	vr_instrument.c\
+	vr_backends.c\
 	interflop_backends/backend_mcaquad/common/tinymt64.c\
 	interflop_backends/interflop_verrou/interflop_verrou.cxx\
 	interflop_backends/backend_checkcancellation/interflop_checkcancellation.cxx\

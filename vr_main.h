@@ -240,6 +240,9 @@ extern Vr_State vr;
 // Functions declarations
 #include "vr_count.h"
 
+// Message of the configuration, shown if the verbosity is > 0
+#define VR_UMSG_CONF(...) if (VG_(clo_verbosity) >0) { VG_(umsg)(__VA_ARGS__);};
+
 void vr_register_cache(unsigned int*, unsigned int);
 void vr_clean_cache(void);
 Bool vr_randomInstrAvailable(void);
