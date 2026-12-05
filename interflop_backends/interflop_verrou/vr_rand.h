@@ -38,7 +38,7 @@
 //#define USE_XOSHIRO
 
 #include "../backend_mcaquad/common/tinymt64.h"
-#ifdef USE_XOSHIRO
+#if defined(USE_XOSHIRO) || defined(VERROU_VECTOR_RNG) // splitmix64 seeds the vector generator
 #include "prng/xoshiro.cxx"
 #endif
 
@@ -55,6 +55,11 @@ struct Vr_Rand_ {
 #endif
 uint64_t seed_;
   double p;
+#ifdef VERROU_VECTOR_RNG
+  // vector generator (--enable-verrou-vector-rng): 4 streams of xoshiro256++,
+  // vec_[k][lane] is the word k of the state of the stream lane
+  uint64_t vec_[4][4] __attribute__((aligned(32)));
+#endif
 };
 
 //extern Vr_Rand vr_rand;

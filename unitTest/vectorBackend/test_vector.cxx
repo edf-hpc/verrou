@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cmath>
 #include <cstring>
 #include <limits>
 #include <random>
@@ -148,15 +149,142 @@ static void run (const char* name, VEC vec, SCAL scal) {
 #define WIDTHS(M, OP, MODE) M(OP, double, 2, MODE); M(OP, double, 4, MODE); M(OP, float, 4, MODE); M(OP, float, 8, MODE)
 #define OPS(MODE) WIDTHS(BIN, add, MODE); WIDTHS(BIN, sub, MODE); WIDTHS(BIN, mul, MODE); WIDTHS(BIN, div, MODE); WIDTHS(UN, sqrt, MODE)
 
+#ifdef VERROU_VECTOR_RNG
+/*--- Vector generator (--enable-verrou-vector-rng): other draws than the
+      scalar operators, checked by their reproducibility and statistics ---*/
+
+static void checkTrue (bool ok, const char* what) {
+  nbChecks++;
+  if (!ok) {
+    nbFailures++;
+    fprintf(stderr, "FAIL %s\n", what);
+  }
+}
+
+// |frequency - p| < 5 sigma
+static void checkFrequency (long count, long n, double p, const char* what) {
+  const double f = double(count) / n;
+  const double sigma = std::sqrt(p * (1 - p) / n);
+  nbChecks++;
+  if (std::fabs(f - p) > 5 * sigma) {
+    nbFailures++;
+    fprintf(stderr, "FAIL %s: frequency %f, expected %f (sigma %f)\n", what, f, p, sigma);
+  }
+}
+
+template<class T, int N, class VEC>
+static void sequence (VEC vec, T a, T b, int n, std::vector<T>& out) {
+  T va[N], vb[N], r[N];
+  for (int i = 0; i < N; i++) {
+    va[i] = a;
+    vb[i] = b;
+  }
+  for (int k = 0; k < n; k++) {
+    vec(va, vb, r);
+    out.insert(out.end(), r, r + N);
+  }
+}
+
+/* x = a op b with a constant inexact error: P(result != nearest) for each
+   lane, P(two lanes move), P(a lane moves at two consecutive calls) */
+template<class T, int N, class VEC>
+static void statistics (const char* name, VEC vec, T a, T b, T nearest, double p) {
+  const int n = 40000;
+  std::vector<T> res;
+  sequence<T, N>(vec, a, b, n, res);
+  long moved[N] = {0}, both = 0, consecutive = 0;
+  for (int k = 0; k < n; k++) {
+    for (int i = 0; i < N; i++) {
+      moved[i] += res[k * N + i] != nearest;
+    }
+    both += (res[k * N] != nearest) && (res[k * N + 1] != nearest);
+    if (k > 0) {
+      consecutive += (res[k * N] != nearest) && (res[(k - 1) * N] != nearest);
+    }
+  }
+  char what[200];
+  for (int i = 0; i < N; i++) {
+    snprintf(what, sizeof what, "%s lane %d", name, i);
+    checkFrequency(moved[i], n, p, what);
+  }
+  snprintf(what, sizeof what, "%s lanes 0 and 1", name);
+  checkFrequency(both, n, p * p, what);
+  snprintf(what, sizeof what, "%s consecutive", name);
+  checkFrequency(consecutive, n - 1, p * p, what);
+}
+
+template<class T, int N>
+static void vectorRng (const char* type) {
+  typedef void (*Vec2)(const T*, const T*, T*, void*);
+  const bool dbl = sizeof(T) == 8;
+  // modes with the draws of the vector generator
+  Vec2 add_random, add_nearness, add_prandom;
+  if constexpr (sizeof(T) == 8) {
+    if constexpr (N == 2) { add_random = interflop_verrou_add_double_x2_RANDOM; add_nearness = interflop_verrou_add_double_x2_NEARNESS; add_prandom = interflop_verrou_add_double_x2_PRANDOM; }
+    else { add_random = interflop_verrou_add_double_x4_RANDOM; add_nearness = interflop_verrou_add_double_x4_NEARNESS; add_prandom = interflop_verrou_add_double_x4_PRANDOM; }
+  } else {
+    if constexpr (N == 4) { add_random = interflop_verrou_add_float_x4_RANDOM; add_nearness = interflop_verrou_add_float_x4_NEARNESS; add_prandom = interflop_verrou_add_float_x4_PRANDOM; }
+    else { add_random = interflop_verrou_add_float_x8_RANDOM; add_nearness = interflop_verrou_add_float_x8_NEARNESS; add_prandom = interflop_verrou_add_float_x8_PRANDOM; }
+  }
+  auto random = [&](const T* a, const T* b, T* r) { add_random(a, b, r, nullptr); };
+  auto nearness = [&](const T* a, const T* b, T* r) { add_nearness(a, b, r, nullptr); };
+  auto prandom = [&](const T* a, const T* b, T* r) { add_prandom(a, b, r, nullptr); };
+  char name[100];
+
+  // reproducibility: same seed, saved and restored state, other thread seed
+  const T a = 1, tiny = T(dbl ? 0x1p-60 : 0x1p-30);
+  std::vector<T> s1, s2, s3, s4;
+  verrou_set_seed(7);
+  sequence<T, N>(random, a, tiny, 500, s1);
+  verrou_set_seed(7);
+  sequence<T, N>(random, a, tiny, 500, s2);
+  snprintf(name, sizeof name, "%s x%d: same seed, same draws", type, N);
+  checkTrue(s1 == s2, name);
+  std::vector<uint8_t> st = state();
+  s1.clear(); s2.clear();
+  sequence<T, N>(random, a, tiny, 500, s1);
+  verrou_rand_state_restore(st.data());
+  sequence<T, N>(random, a, tiny, 500, s2);
+  snprintf(name, sizeof name, "%s x%d: state saved and restored", type, N);
+  checkTrue(s1 == s2, name);
+  verrou_set_thread_seed(1);
+  sequence<T, N>(random, a, tiny, 500, s3);
+  verrou_set_thread_seed(2);
+  sequence<T, N>(random, a, tiny, 500, s4);
+  snprintf(name, sizeof name, "%s x%d: other thread seed, other draws", type, N);
+  checkTrue(s3 != s4, name);
+
+  // statistics: 1 + quarter of ulp (nearness: 1/4), 1 - quarter of the ulp below 1
+  const T up = std::nextafter(T(1), T(2)) - T(1), down = T(1) - std::nextafter(T(1), T(0));
+  snprintf(name, sizeof name, "random %s x%d", type, N);
+  statistics<T, N>(name, random, T(1), up / 4, T(1), 0.5);
+  snprintf(name, sizeof name, "nearness %s x%d positive error", type, N);
+  statistics<T, N>(name, nearness, T(1), up / 4, T(1), 0.25);
+  snprintf(name, sizeof name, "nearness %s x%d negative error", type, N);
+  statistics<T, N>(name, nearness, T(1), -down / 4, T(1), 0.25);
+  verrou_updatep_prandom_double(0.3);
+  snprintf(name, sizeof name, "prandom %s x%d positive error", type, N);
+  statistics<T, N>(name, prandom, T(1), up / 4, T(1), 0.7);
+  snprintf(name, sizeof name, "prandom %s x%d negative error", type, N);
+  statistics<T, N>(name, prandom, T(1), -down / 4, T(1), 0.3);
+}
+#endif
+
 int main () {
   verrou_set_panic_handler(&panic);
   verrou_set_seed(42);
   verrou_updatep_prandom_double(0.3); // probability of prandom
   // SIMD rounding modes
-  OPS(UPWARD); OPS(DOWNWARD); OPS(ZERO); OPS(AWAY_ZERO); OPS(RANDOM);
+  OPS(UPWARD); OPS(DOWNWARD); OPS(ZERO); OPS(AWAY_ZERO);
   // decision lane by lane ; FARTHEST: loop over the scalar operator
-  OPS(RANDOM_DET); OPS(RANDOM_COMDET); OPS(RANDOM_SCOMDET); OPS(PRANDOM); OPS(PRANDOM_DET); OPS(PRANDOM_COMDET);
-  OPS(NEARNESS); OPS(NEARNESS_DET); OPS(NEARNESS_COMDET); OPS(NEARNESS_SCOMDET); OPS(SR_MONOTONIC); OPS(SR_SMONOTONIC);
+  OPS(RANDOM_DET); OPS(RANDOM_COMDET); OPS(RANDOM_SCOMDET); OPS(PRANDOM_DET); OPS(PRANDOM_COMDET);
+  OPS(NEARNESS_DET); OPS(NEARNESS_COMDET); OPS(NEARNESS_SCOMDET); OPS(SR_MONOTONIC); OPS(SR_SMONOTONIC);
+#ifndef VERROU_VECTOR_RNG
+  OPS(RANDOM); OPS(PRANDOM); OPS(NEARNESS);
+#else
+  vectorRng<double, 2>("double"); vectorRng<double, 4>("double");
+  vectorRng<float, 4>("float"); vectorRng<float, 8>("float");
+#endif
   OPS(FARTHEST);
   printf("test_vector %s: %d checks, %d failed\n", TEST_CONFIG, nbChecks, nbFailures);
   return nbFailures == 0 ? 0 : 1;

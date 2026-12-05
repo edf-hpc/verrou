@@ -232,6 +232,20 @@ AM_CONDITIONAL([USE_VERROU_SIMD], test x$vg_cv_verrou_simd = xyes,[])
 AC_SUBST(vg_cv_verrou_simd)
 
 
+#--enable-verrou-vector-rng : own random draws of the SIMD vector operators
+AC_CACHE_CHECK([verrou vector rng], vg_cv_verrou_vector_rng,
+  [AC_ARG_ENABLE(verrou-vector-rng,
+    [  --enable-verrou-vector-rng   random, nearness and prandom draw in vector registers (faster ; reproducible with the seed, but other results than without this option)],
+    [vg_cv_verrou_vector_rng=$enableval],
+    [vg_cv_verrou_vector_rng=no])])
+if test "$vg_cv_verrou_vector_rng" = yes && test "$vg_cv_verrou_simd" != yes; then
+  AC_MSG_ERROR([--enable-verrou-vector-rng requires the SIMD vector operators (--enable-verrou-simd)])
+fi
+
+AM_CONDITIONAL([USE_VERROU_VECTOR_RNG], test x$vg_cv_verrou_vector_rng = xyes,[])
+AC_SUBST(vg_cv_verrou_vector_rng)
+
+
 
 #--enable-xoshiro
 AC_CACHE_CHECK([verrou xoshiro prng], vg_cv_verrou_xoshiro,

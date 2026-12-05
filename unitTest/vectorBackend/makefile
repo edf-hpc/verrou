@@ -17,7 +17,7 @@ FLAGS=-O1 -g -Wall -fno-strict-aliasing -march=native $(FMAFLAG) $(AVX512FLAG) -
 	-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DINTERFLOP_STATIC_INTERFACE_ENABLED \
 	-I$(BACKEND) -I$(SRC)
 
-CONFIGS=simd simd_nohack simd_fixed loop
+CONFIGS=simd simd_nohack simd_fixed simd_vecrng loop
 
 # the sanitizers only for the main configuration (compilation time of the backend)
 FLAGS_simd=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT $(SANITIZE)
@@ -25,6 +25,8 @@ FLAGS_asan=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT $(SANITIZE_ASAN)
 FLAGS_simd_nohack=-std=c++17 -DVERROU_SIMD
 # fixed_size ABI of the simd types (the 32 bytes vectors of aarch64)
 FLAGS_simd_fixed=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT -DVR_SIMD_FIXED_SIZE
+# vector generator: random, nearness and prandom checked by their statistics
+FLAGS_simd_vecrng=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT -DVERROU_VECTOR_RNG
 FLAGS_loop=-std=c++11 -DVERROU_DENORM_HACKS_FLOAT
 
 TESTS=$(addprefix test_vector_,$(CONFIGS))

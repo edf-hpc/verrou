@@ -261,6 +261,9 @@ void verrou_set_thread_seed (unsigned long long seed) {
   init_xoshiro256_state(vr_rand.rng256_, seed);
 #endif
   vr_rand.current_ = vr_rand_next (&vr_rand);
+#ifdef VERROU_VECTOR_RNG
+  vr_rand_setSeed_vector(&vr_rand, seed);
+#endif
 }
 
 void verrou_updatep_prandom (void) {

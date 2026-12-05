@@ -41,6 +41,9 @@ simdRoundings={"UPWARD":"ModeUpward", "DOWNWARD":"ModeDownward", "ZERO":"ModeZer
 # and sr_smonotonic always loop.
 simdFloatOnly=["RANDOM_DET", "RANDOM_COMDET", "NEARNESS", "NEARNESS_DET", "NEARNESS_COMDET", "NEARNESS_SCOMDET"]
 
+# --enable-verrou-vector-rng (VERROU_VECTOR_RNG): own draws in vector registers
+simdVectorRngRoundings={"RANDOM":"ModeRandomVec", "NEARNESS":"ModeNearnessVec", "PRANDOM":"ModePRandomVec"}
+
 def hasSimdOperator(fpType, rounding):
     return rounding in simdRoundings and (fpType=="float" or rounding not in simdFloatOnly)
 
@@ -137,10 +140,15 @@ def genVectorImpl(handler, roundingmode):
             for width in vectorWidths[fpType]:
                 res=(protoVectorUnary if op=="sqrt" else protoVectorBinary)
                 simd=""
-                if hasSimdOperator(fpType, roundingmode):
-                    simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n"
-                    simd+="  if (vr_simd::apply<vr_simd::%s, vr_simd::%s, %s, %d>(a, %s, res)) {\n"%(simdOps[op], simdRoundings[roundingmode], fpType, width, "a" if op=="sqrt" else "b")
-                    simd+="    return;\n  }\n#endif\n"
+                call="  if (vr_simd::apply<vr_simd::%s, vr_simd::%%s, %s, %d>(a, %s, res)) {\n    return;\n  }\n"%(simdOps[op], fpType, width, "a" if op=="sqrt" else "b")
+                if roundingmode in simdVectorRngRoundings:
+                    simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n#ifdef VERROU_VECTOR_RNG\n"
+                    simd+=call%(simdVectorRngRoundings[roundingmode])
+                    if hasSimdOperator(fpType, roundingmode):
+                        simd+="#else\n"+call%(simdRoundings[roundingmode])
+                    simd+="#endif\n#endif\n"
+                elif hasSimdOperator(fpType, roundingmode):
+                    simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n"+call%(simdRoundings[roundingmode])+"#endif\n"
                 res=res.replace("/SIMD/", simd)
                 res=res.replace("/OP/",op).replace("/TYPE/",fpType).replace("/WIDTH/",str(width)).replace("/ROUNDING/",suffix)
                 if op=="sqrt":

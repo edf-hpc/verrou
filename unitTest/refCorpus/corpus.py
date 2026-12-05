@@ -425,6 +425,12 @@ def main():
     ap.add_argument("--keep", default=None, help="check: writes the obtained results in this directory")
     a = ap.parse_args()
     todo = [c for c in cases() if a.only is None or re.search(a.only, c.name)]
+    if os.environ.get("VERROU_COMPILED_WITH_VECTOR_RNG") == "yes" and a.action == "check":
+        # --enable-verrou-vector-rng: other draws than the references
+        vector_rng = ["--rounding-mode=" + m for m in ["random", "nearness", "prandom"]]
+        skipped = [c for c in todo if any(o in vector_rng for o in c.opts)]
+        todo = [c for c in todo if c not in skipped]
+        print("skip   %d cases with a seeded random mode (verrou compiled with --enable-verrou-vector-rng)" % len(skipped))
     if a.action == "list":
         for c in todo:
             print(c.name)

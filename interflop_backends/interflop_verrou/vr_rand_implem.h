@@ -61,6 +61,19 @@ inline static uint32_t vr_loop(){
 
 
 
+#ifdef VERROU_VECTOR_RNG
+// The 4 streams of the vector generator, from splitmix64 of the seed
+constexpr uint64_t vectorRngMask=0x5bd1e9955bd1e995ULL;
+inline void vr_rand_setSeed_vector (Vr_Rand * r, uint64_t c) {
+  uint64_t splitMixState=c ^ vectorRngMask;
+  for(int lane=0; lane<4; lane++){
+    for(int k=0; k<4; k++){
+      r->vec_[k][lane]=splitmix64_next(splitMixState);
+    }
+  }
+}
+#endif
+
 inline void vr_rand_setSeed (Vr_Rand * r, uint64_t c) {
   r->count_   = 0;
   r->seed_    = c;
@@ -72,6 +85,9 @@ inline void vr_rand_setSeed (Vr_Rand * r, uint64_t c) {
   init_xoshiro256_state(r->rng256_, r->seed_);
 #endif
   r->current_ = vr_rand_next (r);
+#ifdef VERROU_VECTOR_RNG
+  vr_rand_setSeed_vector(r, r->seed_);
+#endif
 
 #ifdef VERROU_DET_HASH
     typedef VERROU_DET_HASH hash;
@@ -96,6 +112,9 @@ inline void vr_rand_setSeed_for_libm (Vr_Rand * r, uint64_t c) {
   init_xoshiro256_state(r->rng256_, (r->seed_) ^ libmMask);
 #endif
   r->current_ = vr_rand_next (r);
+#ifdef VERROU_VECTOR_RNG
+  vr_rand_setSeed_vector(r, (r->seed_) ^ libmMask);
+#endif
 
 #ifdef VERROU_DET_HASH
     typedef VERROU_DET_HASH hash;
@@ -138,6 +157,9 @@ void vr_rand_copy_state(const Vr_Rand * r,Vr_Rand * rsav){
   vr_rand_memcpy(&rsav->rng256_, &r->rng256_, sizeof(xoshiro256_state_t));
 #endif
   rsav->current_=  r->current_;
+#ifdef VERROU_VECTOR_RNG
+  vr_rand_memcpy(rsav->vec_, r->vec_, sizeof(r->vec_));
+#endif
   rsav->p=r->p;
 }
 

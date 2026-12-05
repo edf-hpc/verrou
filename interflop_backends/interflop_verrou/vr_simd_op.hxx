@@ -456,6 +456,133 @@ struct DecideSNearness {
   }
 };
 
+#ifdef VERROU_VECTOR_RNG
+/*--- Vector generator (--enable-verrou-vector-rng) ---*/
+// Modes random, nearness and prandom with their own draws: 4 streams of
+// xoshiro256++ in a vector register (vr_rand.vec_), one step per vector
+// operation. Reproducible with the same seed (and the same thread and fork
+// seeds), but the draws differ from the scalar operators': the results are
+// not those of the version without this option.
+
+typedef Vec<uint64_t, 4> RngWords;
+
+inline RngWords rotl (const RngWords& x, int k) {
+  return (x << k) | (x >> (64 - k));
+}
+
+// One step of the 4 streams: 4 words of 64 random bits
+inline RngWords vectorRandom () {
+  RngWords s0(vr_rand.vec_[0], stdx::vector_aligned);
+  RngWords s1(vr_rand.vec_[1], stdx::vector_aligned);
+  RngWords s2(vr_rand.vec_[2], stdx::vector_aligned);
+  RngWords s3(vr_rand.vec_[3], stdx::vector_aligned);
+  const RngWords result = rotl(s0 + s3, 23) + s0;
+  const RngWords t = s1 << 17;
+  s2 ^= s0;
+  s3 ^= s1;
+  s1 ^= s2;
+  s0 ^= s3;
+  s2 ^= t;
+  s3 = rotl(s3, 45);
+  s0.copy_to(vr_rand.vec_[0], stdx::vector_aligned);
+  s1.copy_to(vr_rand.vec_[1], stdx::vector_aligned);
+  s2.copy_to(vr_rand.vec_[2], stdx::vector_aligned);
+  s3.copy_to(vr_rand.vec_[3], stdx::vector_aligned);
+  return result;
+}
+
+// N random integers (the first N*sizeof(I) bytes of one step)
+template<class I, int N>
+inline Vec<I, N> randomLanes () {
+  static_assert(N * sizeof(I) <= 32, "one step of the vector generator: 32 bytes");
+  uint64_t words[4] __attribute__((aligned(32)));
+  vectorRandom().copy_to(words, stdx::vector_aligned);
+  I lanes[N];
+  __builtin_memcpy(lanes, words, sizeof(lanes));
+  return load<I, N>(lanes);
+}
+
+// N random ratios in [0, 1): random mantissa of [1, 2), minus 1
+template<class T, int N>
+inline Vec<T, N> randomRatios () {
+  typedef typename BitsOf<T>::Type I;
+  const Vec<I, N> r = randomLanes<I, N>();
+  if constexpr (sizeof(T) == 8) {
+    const Vec<I, N> mantissa = (r >> 12) & I(0x000fffffffffffffLL);
+    return fromBits<T, N>(mantissa | toBits(Vec<double, N>(1.))) - 1.;
+  } else {
+    const Vec<I, N> mantissa = (r >> 9) & I(0x007fffff);
+    return fromBits<T, N>(mantissa | toBits(Vec<float, N>(1.f))) - 1.f;
+  }
+}
+
+// Mask of integers of the lanes where the value v of type T is non-zero
+template<class V>
+inline auto nonZeroLanes (const V& v) {
+  typedef typename V::value_type T;
+  return toBits(v) != typename BitsOf<T>::Type(0);
+}
+
+// random: the inexact lanes whose random bit (sign of the integer) is 0 move
+struct ModeRandomVec {
+  static constexpr bool needsError = false;
+  template<class OPV, class M, class V>
+  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
+    typedef typename M::simd_type B;
+    typedef typename B::value_type I;
+    constexpr int N = B::size();
+    const M inexact = pos || neg;
+    if (stdx::none_of(inexact)) {
+      return inexact;
+    }
+    return inexact && (randomLanes<I, N>() >= I(0));
+  }
+};
+
+// nearness: the lane moves toward the neighbour nb with the probability
+// |error| / |nb - x| (RoundingNearness)
+struct ModeNearnessVec {
+  static constexpr bool needsError = true;
+  template<class OPV, class M, class V>
+  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
+    typedef typename V::value_type T;
+    typedef typename BitsOf<T>::Type I;
+    constexpr int N = V::size();
+    if (stdx::none_of(pos || neg)) {
+      return pos || neg;
+    }
+    // neighbour on the side of the error: +1 on the representation away from zero
+    const auto xBits = toBits(x);
+    Bits<T, N> step(I(-1));
+    stdx::where(resPos == pos, step) = I(1);
+    const V u = fromBits<T, N>(xBits + step) - x;   // has the sign of the error
+    const V ratio = randomRatios<T, N>();
+    // keep x if ratio * |u| > |error|
+    V keep(T(0));
+    stdx::where((e > T(0) && ratio * u > e) || (e < T(0) && ratio * u < e), keep) = T(1);
+    return (pos || neg) && !nonZeroLanes(keep);
+  }
+};
+
+// prandom: bit = ratio < p ; positive error: moves if the bit is 0,
+// negative error: moves if the bit is 1 (RoundingPRandom)
+struct ModePRandomVec {
+  static constexpr bool needsError = false;
+  template<class OPV, class M, class V>
+  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
+    typedef typename V::value_type T;
+    constexpr int N = V::size();
+    if (stdx::none_of(pos || neg)) {
+      return pos || neg;
+    }
+    V bit(T(0));
+    stdx::where(randomRatios<T, N>() < T(vr_rand.p), bit) = T(1);
+    const M bitMask = nonZeroLanes(bit);
+    return (pos && !bitMask) || (neg && bitMask);
+  }
+};
+#endif // VERROU_VECTOR_RNG
+
 /* res = OP(a, b) rounded with MODE, for N lanes (b is not read by sqrt).
    Returns false without writing res if a lane is not regular. */
 template<template<class, int> class OP, class MODE, class T, int N>
