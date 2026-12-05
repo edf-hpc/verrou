@@ -93,32 +93,28 @@ public:
 };
 
 
+// Zero or NaN error: exact operation. The error is NaN when it computes
+// 0*inf for an exact result (x/inf, sqrt(0)). islessgreater: one ucomis and
+// one jump (ZF is set for equal and unordered), one jump less than e==0.
+// Not !(e<0 || e>0): gcc then compiles two comparisons, with a jump on the
+// sign of the error (unpredictable with random).
+template<class REALTYPE>
+inline bool isExactError(const REALTYPE& e){
+  return !__builtin_islessgreater(e, REALTYPE(0));
+}
+
 template<class REALTYPE>
 struct nextTool{
   typedef REALTYPE RealType;
 
+  // The safe versions move a zero result (mul or div rounded to zero) to the
+  // denormal on the side of the error. The test of zero, never taken on the
+  // usual path, is their only cost over the unsafe versions.
   static inline RealType next_safe(RealType res, RealType signError){
-    //assert(signError!=0)
-    if(res>0){
-      if(signError>0){
-	return nextAwayFromZero<RealType>(res);
-      }else{
-	return nextTowardZero<RealType>(res);
-      }
+    if(__builtin_expect(res==0, 0)){
+      return signError>0 ? std::numeric_limits<RealType>::denorm_min() : -std::numeric_limits<RealType>::denorm_min();
     }
-    if(res<0){
-      if(signError<0){
-	return nextAwayFromZero<RealType>(res);
-      }else{
-	return nextTowardZero<RealType>(res);
-      }
-    }
-    //if(res==0){
-    if((signError)>0){
-      return std::numeric_limits<RealType>::denorm_min();
-    }else{
-      return -std::numeric_limits<RealType>::denorm_min();
-    }
+    return next_unsafe(res,signError);
   }
 
   static inline RealType next_unsafe(RealType res, RealType signError){
@@ -139,18 +135,16 @@ struct nextTool{
 
 
   static inline RealType nextAway_safe(RealType res, RealType signError){
-    if( (signError>0 && res >0)||(signError<0 && res<0) ){
-      return  nextAwayFromZero<RealType>(res);
-    }
-    if(res==0.){
+    if(__builtin_expect(res==0, 0)){
       if(signError>0){
 	return std::numeric_limits<RealType>::denorm_min();
       }
       if(signError<0){
 	return -std::numeric_limits<RealType>::denorm_min();
       }
+      return res;
     }
-    return res;
+    return nextAway_unsafe(res,signError);
   }
 
   static inline RealType nextAway_unsafe(RealType res, RealType signError){
@@ -162,23 +156,17 @@ struct nextTool{
 
 
   static inline RealType nextAfter_safe(RealType res){
-    if(res >0){
-      return nextAwayFromZero<RealType>(res);
+    if(__builtin_expect(res==0, 0)){
+      return std::numeric_limits<RealType>::denorm_min();
     }
-    if(res < 0){
-      return nextTowardZero<RealType>(res);
-    }
-    return std::numeric_limits<RealType>::denorm_min();
+    return nextAfter_unsafe(res);
   }
 
   static inline RealType nextPrev_safe(RealType res){
-    if(res <0){
-      return nextAwayFromZero<RealType>(res);
+    if(__builtin_expect(res==0, 0)){
+      return -std::numeric_limits<RealType>::denorm_min();
     }
-    if(res > 0){
-      return nextTowardZero<RealType>(res);
-    }
-    return -std::numeric_limits<RealType>::denorm_min();
+    return nextPrev_unsafe(res);
   }
 
   static inline RealType nextAfter_unsafe(RealType res){
@@ -215,11 +203,7 @@ struct nextForRandom<double,true>{
   typedef double RealType;
 
   static inline RealType next(const RealType& res, const RealType& sign){
-#ifdef VERROU_DENORM_HACKS_DOUBLE
     return nextTool<RealType>::next_safe(res,sign);
-#else
-    return nextTool<RealType>::next_unsafe(res,sign);
-#endif
   }
 };
 
@@ -229,11 +213,7 @@ struct nextForRandom<float,true>{
   typedef float RealType;
 
   static inline RealType next(const RealType& res, const RealType& sign){
-#ifdef VERROU_DENORM_HACKS_FLOAT
     return nextTool<RealType>::next_safe(res,sign);
-#else
-    return nextTool<RealType>::next_unsafe(res,sign);
-#endif
   }
 };
 
@@ -258,7 +238,7 @@ public:
     const RealType signError=OP::sameSignOfError(p,res);
 
 
-    if(signError==0.){
+    if(isExactError(signError)){
       INC_EXACTOP;
       return res;
     }else{
@@ -297,19 +277,11 @@ struct nextForPRandom<double,true>{
   typedef double RealType;
 
   static inline RealType nextAfter(const RealType& res){
-#ifdef VERROU_DENORM_HACKS_DOUBLE
     return nextTool<RealType>::nextAfter_safe(res);
-#else
-    return nextTool<RealType>::nextAfter_unsafe(res);
-#endif
   }
 
     static inline RealType nextPrev(const RealType& res){
-#ifdef VERROU_DENORM_HACKS_DOUBLE
     return nextTool<RealType>::nextPrev_safe(res);
-#else
-    return nextTool<RealType>::nextPrev_unsafe(res);
-#endif
   }
 };
 
@@ -318,19 +290,11 @@ struct nextForPRandom<float,true>{
   typedef float RealType;
 
   static inline RealType nextAfter(const RealType& res){
-#ifdef VERROU_DENORM_HACKS_FLOAT
     return nextTool<RealType>::nextAfter_safe(res);
-#else
-    return nextTool<RealType>::nextAfter_unsafe(res);
-#endif
   }
 
     static inline RealType nextPrev(const RealType& res){
-#ifdef VERROU_DENORM_HACKS_FLOAT
     return nextTool<RealType>::nextPrev_safe(res);
-#else
-    return nextTool<RealType>::nextPrev_unsafe(res);
-#endif
   }
 };
 
@@ -354,7 +318,7 @@ public:
     OP::check(p,res);
     const RealType signError=OP::sameSignOfError(p,res);
 
-    if(signError==0.){
+    if(isExactError(signError)){
       INC_EXACTOP;
       return res;
     }else{
@@ -395,7 +359,7 @@ public:
     OP::check(p,res);
     const RealType error=OP::error(p,res);
 
-    if(error==0.){
+    if(isExactError(error)){
       INC_EXACTOP;
       return res;
     }else{
@@ -464,7 +428,7 @@ public:
     OP::check(p,res);
     const RealType error=OP::error(p,res);
 
-    if(error==0.){
+    if(isExactError(error)){
       INC_EXACTOP;
       return res;
     }else{
@@ -530,7 +494,7 @@ public:
 #endif
     OP::check(p,res);
     const RealType error=OP::error(p,res);
-    if(error==0.){
+    if(isExactError(error)){
       INC_EXACTOP;
       return res;
     }
@@ -581,7 +545,7 @@ public:
 #endif
     OP::check(p,res);
     const RealType error=OP::error(p,res);
-    if(error==0.){
+    if(isExactError(error)){
       INC_EXACTOP;
       return res;
     }
@@ -646,7 +610,7 @@ public:
 #endif
     const RealType signError=OP::sameSignOfError(p,res);
 #ifdef PROFILING_EXACT
-    if(signError==0.){
+    if(isExactError(signError)){
       INC_EXACTOP;
     }
 #endif
@@ -680,11 +644,7 @@ struct nextForAway<double,true>{
   typedef double RealType;
 
   static inline RealType nextAway(const RealType& res, const RealType& signError){
-#ifdef VERROU_DENORM_HACKS_DOUBLE
     return nextTool<RealType>::nextAway_safe(res,signError);
-#else
-    return nextTool<RealType>::nextAway_unsafe(res,signError);
-#endif
   }
 };
 
@@ -694,11 +654,7 @@ struct nextForAway<float,true>{
   typedef float RealType;
 
   static inline RealType nextAway(const RealType& res, const RealType& signError){
-#ifdef VERROU_DENORM_HACKS_FLOAT
     return nextTool<RealType>::nextAway_safe(res,signError);
-#else
-    return nextTool<RealType>::nextAway_unsafe(res,signError);
-#endif
   }
 };
 
@@ -719,7 +675,7 @@ public:
 #endif
     const RealType signError=OP::sameSignOfError(p,res);
 #ifdef PROFILING_EXACT
-    if(signError==0.){
+    if(isExactError(signError)){
       INC_EXACTOP;
     }
 #endif
@@ -755,7 +711,7 @@ public:
 #endif
     const RealType signError=OP::sameSignOfError(p,res);
 #ifdef PROFILING_EXACT
-    if(signError==0.){
+    if(isExactError(signError)){
       INC_EXACTOP;
     }
 #endif
@@ -835,7 +791,7 @@ public:
 #endif
     OP::check(p,res);
     const RealType error=OP::error(p,res);
-    if(error==0.){
+    if(isExactError(error)){
       INC_EXACTOP;
       return res;
     }
