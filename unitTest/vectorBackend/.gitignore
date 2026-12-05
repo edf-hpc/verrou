@@ -2,3 +2,4 @@ test_vector_simd
 test_vector_simd_nohack
 test_vector_simd_fixed
 test_vector_loop
+test_vector_asan

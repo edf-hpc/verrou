@@ -23,7 +23,27 @@ vectorWidths={"double":[2,4], "float":[4,8]}
 # Rounding modes with a SIMD implementation (vr_simd_op.hxx, VERROU_SIMD): the other ones loop
 # over the scalar operator
 simdRoundings={"UPWARD":"ModeUpward", "DOWNWARD":"ModeDownward", "ZERO":"ModeZero",
-               "AWAY_ZERO":"ModeAwayZero", "RANDOM":"ModeRandom"}
+               "AWAY_ZERO":"ModeAwayZero", "RANDOM":"ModeRandom",
+               # decision lane by lane (draws or hashes of the scalar operators)
+               "RANDOM_SCOMDET":"LaneMode<vr_simd::DecidePRandom<vr_rand_scomdet>>",
+               "PRANDOM":"LaneMode<vr_simd::DecidePRandom<vr_simd::RandP_prng>>",
+               "PRANDOM_DET":"LaneMode<vr_simd::DecidePRandom<vr_simd::RandP_det>>",
+               "PRANDOM_COMDET":"LaneMode<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>",
+               "RANDOM_DET":"LaneMode<vr_simd::DecideRandom<vr_rand_det>>",
+               "RANDOM_COMDET":"LaneMode<vr_simd::DecideRandom<vr_rand_comdet>>",
+               "NEARNESS":"LaneMode<vr_simd::DecideNearness<vr_rand_prng>>",
+               "NEARNESS_DET":"LaneMode<vr_simd::DecideNearness<vr_rand_det>>",
+               "NEARNESS_COMDET":"LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>",
+               "NEARNESS_SCOMDET":"LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>"}
+# Modes whose SIMD version is only used for float: in double, the hash or the
+# draw of each lane dominates and the loop over the scalar operator is as
+# fast or faster (measured with unitTest/testPerf/vecBench.sh). sr_monotonic
+# and sr_smonotonic always loop.
+simdFloatOnly=["RANDOM_DET", "RANDOM_COMDET", "NEARNESS", "NEARNESS_DET", "NEARNESS_COMDET", "NEARNESS_SCOMDET"]
+
+def hasSimdOperator(fpType, rounding):
+    return rounding in simdRoundings and (fpType=="float" or rounding not in simdFloatOnly)
+
 simdOps={"add":"OpAdd", "sub":"OpSub", "mul":"OpMul", "div":"OpDiv", "sqrt":"OpSqrt"}
 
 def hasVectorOperator(op, fpType, width, rounding):
@@ -117,7 +137,7 @@ def genVectorImpl(handler, roundingmode):
             for width in vectorWidths[fpType]:
                 res=(protoVectorUnary if op=="sqrt" else protoVectorBinary)
                 simd=""
-                if roundingmode in simdRoundings:
+                if hasSimdOperator(fpType, roundingmode):
                     simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n"
                     simd+="  if (vr_simd::apply<vr_simd::%s, vr_simd::%s, %s, %d>(a, %s, res)) {\n"%(simdOps[op], simdRoundings[roundingmode], fpType, width, "a" if op=="sqrt" else "b")
                     simd+="    return;\n  }\n#endif\n"

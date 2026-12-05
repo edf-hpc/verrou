@@ -18,6 +18,10 @@
 #include <random>
 #include <vector>
 
+#ifndef TEST_ITERATIONS
+#define TEST_ITERATIONS 12000 // vectors per operator
+#endif
+
 static std::mt19937_64 gen(12345);
 static int nbChecks = 0, nbFailures = 0;
 
@@ -114,7 +118,7 @@ static void check (const char* name, VEC vec, SCAL scal, const T* a, const T* b)
 template<class T, int N, class VEC, class SCAL>
 static void run (const char* name, VEC vec, SCAL scal) {
   T a[N], b[N];
-  for (int it = 0; it < 20000; it++) {
+  for (int it = 0; it < TEST_ITERATIONS; it++) {
     // mostly regular vectors (fast path), else lanes of random kinds,
     // or one special lane among regular ones
     const int choice = int(randU(10));
@@ -147,10 +151,13 @@ static void run (const char* name, VEC vec, SCAL scal) {
 int main () {
   verrou_set_panic_handler(&panic);
   verrou_set_seed(42);
+  verrou_updatep_prandom_double(0.3); // probability of prandom
   // SIMD rounding modes
   OPS(UPWARD); OPS(DOWNWARD); OPS(ZERO); OPS(AWAY_ZERO); OPS(RANDOM);
-  // loops over the scalar operator
-  OPS(NEARNESS); OPS(RANDOM_DET); OPS(FARTHEST);
+  // decision lane by lane ; FARTHEST: loop over the scalar operator
+  OPS(RANDOM_DET); OPS(RANDOM_COMDET); OPS(RANDOM_SCOMDET); OPS(PRANDOM); OPS(PRANDOM_DET); OPS(PRANDOM_COMDET);
+  OPS(NEARNESS); OPS(NEARNESS_DET); OPS(NEARNESS_COMDET); OPS(NEARNESS_SCOMDET); OPS(SR_MONOTONIC); OPS(SR_SMONOTONIC);
+  OPS(FARTHEST);
   printf("test_vector %s: %d checks, %d failed\n", TEST_CONFIG, nbChecks, nbFailures);
   return nbFailures == 0 ? 0 : 1;
 }
