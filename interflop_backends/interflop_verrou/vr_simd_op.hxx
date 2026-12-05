@@ -470,12 +470,13 @@ inline RngWords rotl (const RngWords& x, int k) {
   return (x << k) | (x >> (64 - k));
 }
 
-// One step of the 4 streams: 4 words of 64 random bits
+// One step of the 4 streams: 4 words of 64 random bits (vec_ is not aligned
+// on 32 bytes: unaligned loads and stores)
 inline RngWords vectorRandom () {
-  RngWords s0(vr_rand.vec_[0], stdx::vector_aligned);
-  RngWords s1(vr_rand.vec_[1], stdx::vector_aligned);
-  RngWords s2(vr_rand.vec_[2], stdx::vector_aligned);
-  RngWords s3(vr_rand.vec_[3], stdx::vector_aligned);
+  RngWords s0(vr_rand.vec_[0], stdx::element_aligned);
+  RngWords s1(vr_rand.vec_[1], stdx::element_aligned);
+  RngWords s2(vr_rand.vec_[2], stdx::element_aligned);
+  RngWords s3(vr_rand.vec_[3], stdx::element_aligned);
   const RngWords result = rotl(s0 + s3, 23) + s0;
   const RngWords t = s1 << 17;
   s2 ^= s0;
@@ -484,10 +485,10 @@ inline RngWords vectorRandom () {
   s0 ^= s3;
   s2 ^= t;
   s3 = rotl(s3, 45);
-  s0.copy_to(vr_rand.vec_[0], stdx::vector_aligned);
-  s1.copy_to(vr_rand.vec_[1], stdx::vector_aligned);
-  s2.copy_to(vr_rand.vec_[2], stdx::vector_aligned);
-  s3.copy_to(vr_rand.vec_[3], stdx::vector_aligned);
+  s0.copy_to(vr_rand.vec_[0], stdx::element_aligned);
+  s1.copy_to(vr_rand.vec_[1], stdx::element_aligned);
+  s2.copy_to(vr_rand.vec_[2], stdx::element_aligned);
+  s3.copy_to(vr_rand.vec_[3], stdx::element_aligned);
   return result;
 }
 

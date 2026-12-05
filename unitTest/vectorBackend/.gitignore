@@ -4,3 +4,4 @@ test_vector_simd_fixed
 test_vector_simd_vecrng
 test_vector_loop
 test_vector_asan
+backend_*.o

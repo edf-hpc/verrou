@@ -3,6 +3,11 @@
 # AddressSanitizer, longer to compile). Several
 # configurations: SIMD (std::experimental::simd) or loop, with or without
 # the denormal hacks of float. No installed verrou needed.
+#
+# check-symbols: the backend compiled as in the tool (-O2 -fno-builtin, no
+# exceptions nor RTTI) must not call the libc nor the libm (stdx::fma, for
+# instance, calls the fma function of the libm): its only undefined symbol
+# is tinymt64_init. The tests themselves pass with such calls.
 
 include ../flag.mk
 
@@ -12,10 +17,15 @@ BACKEND_SRC=$(BACKEND)/interflop_verrou.cxx $(SRC)/interflop_backends/backend_mc
 SANITIZE=-fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 # AddressSanitizer: make check-asan (several minutes to compile the backend)
 SANITIZE_ASAN=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
-FLAGS=-O1 -g -Wall -fno-strict-aliasing -march=native $(FMAFLAG) $(AVX512FLAG) -ffp-contract=off \
+COMMON_FLAGS=-march=native $(FMAFLAG) $(AVX512FLAG) -ffp-contract=off -fno-builtin \
 	-DUSE_VERROU_FMA -DUSE_VERROU_SQRT -DUSE_VERROU_OPTIM -DUSE_XOSHIRO \
 	-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DINTERFLOP_STATIC_INTERFACE_ENABLED \
 	-I$(BACKEND) -I$(SRC)
+FLAGS=-O1 -g -Wall -fno-strict-aliasing $(COMMON_FLAGS)
+# flags of the tool (Makefile.am: VERROU_FLAG_CXX)
+TOOL_FLAGS=-O2 -fno-exceptions -fno-rtti $(COMMON_FLAGS)
+ALLOWED_SYMBOLS=tinymt64_init
+SYMBOL_CONFIGS=simd simd_vecrng
 
 CONFIGS=simd simd_nohack simd_fixed simd_vecrng loop
 
@@ -31,12 +41,23 @@ FLAGS_loop=-std=c++11 -DVERROU_DENORM_HACKS_FLOAT
 
 TESTS=$(addprefix test_vector_,$(CONFIGS))
 
-.PHONY: check check-asan clean
+.PHONY: check check-asan check-symbols clean
 
-check: $(TESTS)
+check: $(TESTS) check-symbols
 	@for t in $(TESTS) ; do \
 		UBSAN_OPTIONS=print_stacktrace=1 ./$$t || exit 1 ; \
 	done
+
+check-symbols: $(addprefix backend_,$(addsuffix .o,$(SYMBOL_CONFIGS)))
+	@for o in $^ ; do \
+		extra=$$(nm -u $$o | awk '{print $$2}' | grep -vx $(addprefix -e ,$(ALLOWED_SYMBOLS))) ; \
+		if [ -n "$$extra" ] ; then echo "FAIL $$o calls: $$extra" ; exit 1 ; fi ; \
+		echo "check-symbols $$o: ok" ; \
+	done
+
+# without UBSan (it adds its own symbols)
+backend_%.o: $(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEND)/*.hxx)
+	g++ $(TOOL_FLAGS) $(filter-out $(SANITIZE),$(FLAGS_$*)) -c -o $@ $(BACKEND)/interflop_verrou.cxx
 
 check-asan: test_vector_asan
 	ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_vector_asan
@@ -45,4 +66,4 @@ test_vector_%: test_vector.cxx $(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEN
 	g++ $(FLAGS) $(FLAGS_$*) -DTEST_CONFIG='"$*"' -o $@ test_vector.cxx $(BACKEND_SRC)
 
 clean:
-	rm -f $(TESTS) test_vector_asan
+	rm -f $(TESTS) test_vector_asan backend_*.o

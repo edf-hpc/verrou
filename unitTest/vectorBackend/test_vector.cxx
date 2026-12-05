@@ -268,6 +268,97 @@ static void vectorRng (const char* type) {
   snprintf(name, sizeof name, "prandom %s x%d negative error", type, N);
   statistics<T, N>(name, prandom, T(1), -down / 4, T(1), 0.3);
 }
+
+/* All the operators with the vector generator: each lane is the nearest
+   result, the one rounded downward or the one rounded upward (bits), and
+   random (prandom) moves an inexact lane with the probability 1/2 (1-p
+   for a positive error, p for a negative one). Lanes of every kind. */
+struct Bracket {
+  long inexact = 0, moved = 0;        // random
+  long inexactPos = 0, movedPos = 0;  // prandom, positive error
+  long inexactNeg = 0, movedNeg = 0;  // prandom, negative error
+};
+
+template<class T, int N, class VEC, class NEAREST, class UPWARD, class DOWNWARD>
+static void bracket (const char* name, int mode, VEC vec, NEAREST nearest, UPWARD upward, DOWNWARD downward, Bracket& st) {
+  T a[N], b[N], r[N];
+  for (int it = 0; it < TEST_ITERATIONS; it++) {
+    const int choice = int(randU(10));
+    for (int i = 0; i < N; i++) {
+      lane<T>(choice >= 6 ? int(randU(10)) : 0, a[i], b[i]);
+    }
+    vec(a, b, r);
+    for (int i = 0; i < N; i++) {
+      T rn, ru, rd;
+      nearest(a[i], b[i], &rn);
+      upward(a[i], b[i], &ru);
+      downward(a[i], b[i], &rd);
+      // Nearest result zero: not checked. These lanes are not regular, they
+      // run the scalar operators, which give results out of [downward,
+      // upward] (sqrt(0) and x/inf with nearness: -denorm_min ; x/inf and
+      // mul rounded to zero in double with random and prandom: NaN without
+      // the denormal hack of double).
+      if (rn == T(0)) {
+        continue;
+      }
+      nbChecks++;
+      const bool zero = r[i] == T(0) && (rn == T(0) || ru == T(0) || rd == T(0)); // -0 or +0
+      if (!zero && memcmp(r + i, &rn, sizeof(T)) != 0 && memcmp(r + i, &ru, sizeof(T)) != 0 && memcmp(r + i, &rd, sizeof(T)) != 0) {
+        if (++nbFailures <= 20) {
+          fprintf(stderr, "FAIL %s lane %d: %a %a -> %a (nearest %a downward %a upward %a)\n", name, i,
+                  double(a[i]), double(b[i]), double(r[i]), double(rn), double(rd), double(ru));
+        }
+      }
+      // inexact regular lane: downward and upward are the two neighbours
+      if (!std::isfinite(ru) || !std::isfinite(rd) || ru == rd || std::fabs(rn) < std::numeric_limits<T>::min()) {
+        continue;
+      }
+      const bool moved = memcmp(r + i, &rn, sizeof(T)) != 0;
+      if (mode == 0) {
+        st.inexact++;
+        st.moved += moved;
+      } else if (mode == 2) {
+        if (rn == rd) {  // exact result above the nearest: positive error
+          st.inexactPos++;
+          st.movedPos += moved;
+        } else {
+          st.inexactNeg++;
+          st.movedNeg += moved;
+        }
+      }
+    }
+  }
+}
+
+#define BRACKET_BIN(OP, T, N, MODE, IMODE)                                                   \
+  bracket<T, N>(#OP "_" #T "_x" #N "_" #MODE, IMODE,                                         \
+                [](const T* a, const T* b, T* r) { interflop_verrou_##OP##_##T##_x##N##_##MODE(a, b, r, nullptr); }, \
+                [](T a, T b, T* r) { interflop_verrou_##OP##_##T##_NEAREST(a, b, r, nullptr); }, \
+                [](T a, T b, T* r) { interflop_verrou_##OP##_##T##_UPWARD(a, b, r, nullptr); }, \
+                [](T a, T b, T* r) { interflop_verrou_##OP##_##T##_DOWNWARD(a, b, r, nullptr); }, st)
+#define BRACKET_UN(OP, T, N, MODE, IMODE)                                                    \
+  bracket<T, N>(#OP "_" #T "_x" #N "_" #MODE, IMODE,                                         \
+                [](const T* a, const T* b, T* r) { interflop_verrou_##OP##_##T##_x##N##_##MODE(a, r, nullptr); }, \
+                [](T a, T b, T* r) { interflop_verrou_##OP##_##T##_NEAREST(a, r, nullptr); }, \
+                [](T a, T b, T* r) { interflop_verrou_##OP##_##T##_UPWARD(a, r, nullptr); }, \
+                [](T a, T b, T* r) { interflop_verrou_##OP##_##T##_DOWNWARD(a, r, nullptr); }, st)
+#define BRACKET_WIDTHS(M, OP, MODE, IMODE) \
+  M(OP, double, 2, MODE, IMODE); M(OP, double, 4, MODE, IMODE); M(OP, float, 4, MODE, IMODE); M(OP, float, 8, MODE, IMODE)
+#define BRACKET_OPS(MODE, IMODE)                                                             \
+  BRACKET_WIDTHS(BRACKET_BIN, add, MODE, IMODE); BRACKET_WIDTHS(BRACKET_BIN, sub, MODE, IMODE); \
+  BRACKET_WIDTHS(BRACKET_BIN, mul, MODE, IMODE); BRACKET_WIDTHS(BRACKET_BIN, div, MODE, IMODE); \
+  BRACKET_WIDTHS(BRACKET_UN, sqrt, MODE, IMODE)
+
+static void vectorRngBracket () {
+  Bracket st;
+  verrou_updatep_prandom_double(0.3);
+  BRACKET_OPS(RANDOM, 0);
+  BRACKET_OPS(NEARNESS, 1);
+  BRACKET_OPS(PRANDOM, 2);
+  checkFrequency(st.moved, st.inexact, 0.5, "random: moves of the inexact lanes");
+  checkFrequency(st.movedPos, st.inexactPos, 0.7, "prandom: moves of the inexact lanes (positive error)");
+  checkFrequency(st.movedNeg, st.inexactNeg, 0.3, "prandom: moves of the inexact lanes (negative error)");
+}
 #endif
 
 int main () {
@@ -284,6 +375,7 @@ int main () {
 #else
   vectorRng<double, 2>("double"); vectorRng<double, 4>("double");
   vectorRng<float, 4>("float"); vectorRng<float, 8>("float");
+  vectorRngBracket();
 #endif
   OPS(FARTHEST);
   printf("test_vector %s: %d checks, %d failed\n", TEST_CONFIG, nbChecks, nbFailures);

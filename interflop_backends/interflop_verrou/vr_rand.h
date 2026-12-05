@@ -57,8 +57,9 @@ uint64_t seed_;
   double p;
 #ifdef VERROU_VECTOR_RNG
   // vector generator (--enable-verrou-vector-rng): 4 streams of xoshiro256++,
-  // vec_[k][lane] is the word k of the state of the stream lane
-  uint64_t vec_[4][4] __attribute__((aligned(32)));
+  // vec_[k][lane] is the word k of the state of the stream lane. Not aligned
+  // on 32 bytes: the saved states are allocated by VG_(malloc) (16 bytes)
+  uint64_t vec_[4][4];
 #endif
 };
 
