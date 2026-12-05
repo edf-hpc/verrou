@@ -1,8 +1,8 @@
 digest 18816
 dadd              776 35e410ced30e5eed
 dsub              776 0108c4d7f834cd27
-dmul              776 f43e1c598e12f5de
-ddiv              776 56505b1638a5ecf2
+dmul              776 33290fbc64f69625
+ddiv              776 c7ef85d3169ffd5b
 dsqrt             776 aad3f95eeb62787c
 dfma              776 2afa559f8513447d
 dfms              776 8d0e99aff549dafb
@@ -17,18 +17,18 @@ ffma              776 35544464973a7579
 fcvti             776 c957071bd11548d7
 sse_addpd0        100 9982697179867d48
 sse_addpd1        100 2bd455f069ab094f
-sse_mulpd0        100 e464f242488287ae
+sse_mulpd0        100 4deff66429b5e909
 sse_mulpd1        100 48d834a6b569857d
-sse_divpd0        100 ae1fa3ffbff08473
-sse_divpd1        100 f077a9456357052b
+sse_divpd0        100 17a91ad2f26824f6
+sse_divpd1        100 84210769b8c21b80
 sse_sqrtpd0       100 e98e88c4e7217412
 sse_sqrtpd1       100 a7cd8dd827fb4712
 sse_addps         400 56e1bb2ecc683e4a
 sse_divps         400 1d708d2d74988554
 avx_addpd         400 a7f28daa429c36fa
 avx_subpd         400 b4a6294ddfa5b88d
-avx_mulpd         400 ab871557218ee11a
-avx_divpd         400 64770e72ebfa3928
+avx_mulpd         400 7cd9453ffd00c400
+avx_divpd         400 6a8b4cdf292467f0
 avx_fmadd         400 eab4d893e7f548c5
 avx_fnmadd        400 1ec1c3a06b6fd9df
 avx_mulps         800 989c69e77a8e72c4

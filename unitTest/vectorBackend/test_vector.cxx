@@ -293,17 +293,10 @@ static void bracket (const char* name, int mode, VEC vec, NEAREST nearest, UPWAR
       nearest(a[i], b[i], &rn);
       upward(a[i], b[i], &ru);
       downward(a[i], b[i], &rd);
-      // Nearest result zero: not checked. These lanes are not regular, they
-      // run the scalar operators, which give results out of [downward,
-      // upward] (sqrt(0) and x/inf with nearness: -denorm_min ; x/inf and
-      // mul rounded to zero in double with random and prandom: NaN without
-      // the denormal hack of double).
-      if (rn == T(0)) {
-        continue;
-      }
       nbChecks++;
       const bool zero = r[i] == T(0) && (rn == T(0) || ru == T(0) || rd == T(0)); // -0 or +0
-      if (!zero && memcmp(r + i, &rn, sizeof(T)) != 0 && memcmp(r + i, &ru, sizeof(T)) != 0 && memcmp(r + i, &rd, sizeof(T)) != 0) {
+      const bool nan = std::isnan(r[i]) && std::isnan(rn); // sign and payload of NaN not checked
+      if (!zero && !nan && memcmp(r + i, &rn, sizeof(T)) != 0 && memcmp(r + i, &ru, sizeof(T)) != 0 && memcmp(r + i, &rd, sizeof(T)) != 0) {
         if (++nbFailures <= 20) {
           fprintf(stderr, "FAIL %s lane %d: %a %a -> %a (nearest %a downward %a upward %a)\n", name, i,
                   double(a[i]), double(b[i]), double(r[i]), double(rn), double(rd), double(ru));

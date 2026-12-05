@@ -139,10 +139,8 @@ int  main(int argc, char** argv){
       assert(pp==0.);
     }
     if(roundingMode[rnd]==VR_UPWARD){
-#if VERROU_DENORM_HACKS_DOUBLE
       assert(pm==0.);
       assert(pp==1.);
-#endif
     }
     if(roundingMode[rnd]==VR_DOWNWARD){
       assert(pm==1.);
@@ -150,10 +148,8 @@ int  main(int argc, char** argv){
     }
 
     if(isRandomLike(roundingMode[rnd])){
-#if VERROU_DENORM_HACKS_DOUBLE
       assert(my_abs<float>(pm-0.5) <tol );
       assert(my_abs<float>(pp-0.5) <tol );
-#endif
     }
     if(isNearnessLike(roundingMode[rnd])){
       assert(my_abs<float>(pm-1.) < tol );

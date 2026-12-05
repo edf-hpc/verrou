@@ -1,8 +1,8 @@
 digest 18816
 dadd              776 505eef240f35649f
 dsub              776 a3793faed2ab54c1
-dmul              776 567b23a0623fbb66
-ddiv              776 726699211578f558
+dmul              776 6b7699d61989fe5d
+ddiv              776 2af3a6efb3a100b7
 dsqrt             776 7f406b35ddc31028
 dfma              776 10858b8c46bc888a
 dfms              776 bec71cf99fe4f703
@@ -20,7 +20,7 @@ sse_addpd1        100 1f5ffba4c5e88072
 sse_mulpd0        100 3c8eb0eb7f299cc1
 sse_mulpd1        100 f391dbe6dfb11f85
 sse_divpd0        100 c03bfc2930ebaac7
-sse_divpd1        100 fddb711546e19763
+sse_divpd1        100 06846f182fb6a497
 sse_sqrtpd0       100 054b959919b32348
 sse_sqrtpd1       100 1a0384de009ce09a
 sse_addps         400 097e804adb5e49d2
@@ -28,7 +28,7 @@ sse_divps         400 7a80ec77ec601e49
 avx_addpd         400 d3f6c70085701610
 avx_subpd         400 fb3fedff05d07d61
 avx_mulpd         400 f12536e43b3d247e
-avx_divpd         400 9407dfd0ceb74fa3
+avx_divpd         400 4e034ac8ab75efa7
 avx_fmadd         400 6e7d3808fab11d12
 avx_fnmadd        400 533868609f2e552c
 avx_mulps         800 91d48478d4e55630
