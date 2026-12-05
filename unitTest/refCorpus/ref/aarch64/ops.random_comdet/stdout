@@ -1,10 +1,10 @@
 digest 17216
 dadd              776 001d56fb18ab79f3
 dsub              776 1ac0f4745e6cf6c1
-dmul              776 2a3365328dafd3e2
-ddiv              776 98a433249f467295
+dmul              776 432928359dcf1973
+ddiv              776 e9a6da7e543e6c69
 dsqrt             776 b1e6516e83aca7ed
-dfma              776 aaed36588a7c0b3f
+dfma              776 dc6775f711004457
 dfms              776 af8052235458b3c4
 dcvt2f            776 5b2ae610f24ffad3
 dcvti             776 3557e4c8a5d12093
@@ -18,7 +18,7 @@ fcvti             776 cad22ecdf1bf5e73
 neon_addpd        400 a29e7e5e67244517
 neon_subpd        400 69a45355d86b22a0
 neon_mulpd        400 c3e563cee393899d
-neon_divpd        400 abe4bfe490eb571b
+neon_divpd        400 d10819f5c696b1ee
 neon_sqrtpd       400 c25fc485180b2ddb
 neon_fmapd        400 f5caea1a8f477600
 neon_fmspd        400 b9f913b259e8d2f8
