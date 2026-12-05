@@ -91,9 +91,11 @@ static VG_REGPARM(1) void FCTCONVNAME(64Fx4,) (/*OUT*/V256* output){
    double* res=(double*) output;
    float resf[4];
   PREBACKEND;
+  BACKEND_VEC_BEGIN(float, 4, resf, arg1f, arg2f);
   for(int i=0; i<4; i++){
      BACKEND(float, resf+i, arg1f[i], arg2f[i]);
   }
+  BACKEND_VEC_END;
   POSTBACKEND;
   res[0]=resf[0];
   res[1]=resf[1];
