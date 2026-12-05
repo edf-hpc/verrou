@@ -565,6 +565,23 @@ struct ModeNearnessVec {
   }
 };
 
+// Threshold t of type T with (ratio < t) == (ratio < p) for every ratio of
+// type T, as vr_rand_p compares a ratio to the double p: p itself for
+// double, the smallest float >= p for float (p in [0, 1], no float lies in
+// [p, t)): exact, without converting the ratios to double.
+template<class T>
+inline T ratioThreshold (double p) {
+  if constexpr (sizeof(T) == sizeof(double)) {
+    return p;
+  } else {
+    const float t = float(p);
+    if (double(t) < p) {
+      return __builtin_bit_cast(float, __builtin_bit_cast(uint32_t, t) + 1u); // t >= 0
+    }
+    return t;
+  }
+}
+
 // prandom: bit = ratio < p ; positive error: moves if the bit is 0,
 // negative error: moves if the bit is 1 (RoundingPRandom)
 struct ModePRandomVec {
@@ -577,7 +594,7 @@ struct ModePRandomVec {
       return pos || neg;
     }
     V bit(T(0));
-    stdx::where(randomRatios<T, N>() < T(vr_rand.p), bit) = T(1);
+    stdx::where(randomRatios<T, N>() < ratioThreshold<T>(vr_rand.p), bit) = T(1);
     const M bitMask = nonZeroLanes(bit);
     return (pos && !bitMask) || (neg && bitMask);
   }
