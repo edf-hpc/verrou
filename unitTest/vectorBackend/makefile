@@ -25,10 +25,21 @@ FLAGS=-O1 -g -Wall -fno-strict-aliasing $(COMMON_FLAGS)
 # flags of the tool (Makefile.am: VERROU_FLAG_CXX, with the -fno-stack-protector
 # of AM_CFLAGS: gcc of Ubuntu protects the stack by default, __stack_chk_fail)
 TOOL_FLAGS=-O2 -fno-exceptions -fno-rtti -fno-stack-protector $(COMMON_FLAGS)
-ALLOWED_SYMBOLS=tinymt64_init
-SYMBOL_CONFIGS=simd simd_vecrng
+# _GLOBAL_OFFSET_TABLE_: provided by the linker (PIE by default, gcc 10)
+ALLOWED_SYMBOLS=tinymt64_init _GLOBAL_OFFSET_TABLE_
+ALL_CONFIGS=simd simd_fixed simd_vecrng loop
 
-CONFIGS=simd simd_fixed simd_vecrng loop
+# without std::experimental::simd (gcc < 11: Debian 11), as configure: only
+# the loop over the scalar operators
+HAVE_SIMD:=$(shell printf '\043include <experimental/simd>\n' | g++ -std=c++17 -x c++ -fsyntax-only - 2>/dev/null && echo yes)
+ifeq ($(HAVE_SIMD),yes)
+SYMBOL_CONFIGS=simd simd_vecrng
+CONFIGS=$(ALL_CONFIGS)
+else
+$(info std::experimental::simd not available: loop configuration only)
+SYMBOL_CONFIGS=loop
+CONFIGS=loop
+endif
 
 # the sanitizers only for the main configuration (compilation time of the backend)
 FLAGS_simd=-std=c++17 -DVERROU_SIMD $(SANITIZE)
@@ -66,4 +77,4 @@ test_vector_%: test_vector.cxx $(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEN
 	g++ $(FLAGS) $(FLAGS_$*) -DTEST_CONFIG='"$*"' -o $@ test_vector.cxx $(BACKEND_SRC)
 
 clean:
-	rm -f $(TESTS) test_vector_asan backend_*.o
+	rm -f $(addprefix test_vector_,$(ALL_CONFIGS)) test_vector_asan backend_*.o

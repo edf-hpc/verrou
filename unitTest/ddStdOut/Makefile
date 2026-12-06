@@ -4,6 +4,8 @@ export SHELL=bash
 
 
 PYTHON=/usr/bin/python3
+# absolute path for the execv of verrou (/bin/sed without merged /usr: Debian 11)
+SED:=$(shell command -v sed)
 
 REP_LIST=dd.stdout dd.stdout.cpp dd.stdout.empty dd.stdout.debug dd.stdout.debug2 dd.stdout.sqrt dd.stdout.sqrt.listing dd.stdout.regroup dd.stdout.fork dd.task time.png	
 #dd.stdout.emptyBis 
@@ -52,7 +54,7 @@ dd.stdout.debug: ./muller exclude.ex
 	./assertDDMuller.py dd.stdout.debug
 
 dd.stdout.debug2: ./muller exclude.ex
-	CMD="./muller debugPrev debugPost" verrou_dd_stdout --rep=dd.stdout.debug2 --num-threads=6 --nruns=$(NBRUN) --seed=42 --ignore-empty-line=True --filter-cmd="/usr/bin/sed -u s/debug.*//" ddRun.sh extractOrCmp.py
+	CMD="./muller debugPrev debugPost" verrou_dd_stdout --rep=dd.stdout.debug2 --num-threads=6 --nruns=$(NBRUN) --seed=42 --ignore-empty-line=True --filter-cmd="$(SED) -u s/debug.*//" ddRun.sh extractOrCmp.py
 	./assertDDMuller.py dd.stdout.debug2
 
 dd.stdout.fusion: ./muller exclude.ex
