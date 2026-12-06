@@ -213,7 +213,7 @@ struct OpDiv<float, N> {
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
     // smaller dividends: scalar operators (remainder in double)
-    return regularResult(x) && inRange(a, floatExactRemainderLimit, std::numeric_limits<float>::max());
+    return regularResult(x) && inRange(a, floatExactRemainderLimit, Limits<float>::high);
   }
   static V signError (const V& a, const V& b, const V& x) {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,

@@ -721,22 +721,17 @@ public:
     //}
   };
 
+#ifdef    USE_VERROU_FMA
+  // only above floatExactRemainderLimit (exact remainder)
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
     const RealType x(p.arg1);
     const RealType y(p.arg2);
-#ifdef    USE_VERROU_FMA
     const RealType r=-vr_fma(c,y,-x);
-#else
-    RealType u,uu;
-    MulOp<RealType>::twoProd(c,y,u,uu);
-    const RealType r=x-u-uu;
-#endif
     if(r>0){return p.arg2;}
     if(r<0){return -p.arg2;}
-    //if(r==0){
     return 0.;
-    //}
   };
+#endif
 };
 
 
@@ -1051,7 +1046,6 @@ class sameSignOfErrorForSqrt<float>{
 public:
   typedef float RealType;
   typedef vr_packArg<RealType,1> PackArgs;
-  static const bool sign_denorm_hack_needed=true;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
 #ifdef USE_VERROU_FMA
@@ -1079,17 +1073,14 @@ public:
     return 1.; //to avoid flush to zero during double to float cast
   };
 
+#ifdef    USE_VERROU_FMA
+  // only above floatExactRemainderLimit (exact remainder)
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
     const float a(p.arg1) ;
     const float x(c);
-#ifdef    USE_VERROU_FMA
     return vr_fma(-x,x, a) ;
-#else
-    RealType u,uu;
-    MulOp<RealType>::twoProd(x,x,u,uu);
-    return ((a-u)-uu) ;
-#endif
   };
+#endif
 };
 
 

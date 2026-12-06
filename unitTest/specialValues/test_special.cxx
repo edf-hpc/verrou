@@ -27,6 +27,12 @@
 #include <limits>
 #include <random>
 
+#ifdef USE_VERROU_FMA
+#define FMA_LABEL ""
+#else
+#define FMA_LABEL " (no fma)"
+#endif
+
 static long nbChecks = 0, nbFailures = 0;
 static std::mt19937_64 gen(2026);
 
@@ -144,6 +150,6 @@ int main () {
   MODE(NEARNESS); MODE(NEARNESS_DET); MODE(NEARNESS_COMDET); MODE(NEARNESS_SCOMDET);
   MODE(PRANDOM); MODE(PRANDOM_DET); MODE(PRANDOM_COMDET);
   MODE(SR_MONOTONIC); MODE(SR_SMONOTONIC);
-  printf("test_special: %ld checks, %ld failed\n", nbChecks, nbFailures);
+  printf("test_special%s: %ld checks, %ld failed\n", FMA_LABEL, nbChecks, nbFailures);
   return nbFailures == 0 ? 0 : 1;
 }

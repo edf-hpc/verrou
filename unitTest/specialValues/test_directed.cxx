@@ -19,6 +19,12 @@
 #include <cstdlib>
 #include <random>
 
+#ifdef USE_VERROU_FMA
+#define FMA_LABEL ""
+#else
+#define FMA_LABEL " (no fma)"
+#endif
+
 static std::mt19937_64 gen(2026);
 
 static void panic (const char* msg) {
@@ -98,7 +104,7 @@ int main () {
   }
   long failures = 0;
   for (const Counter* c : {&cMul, &cDiv, &cSqrt}) {
-    printf("test_directed %s float: %ld checks, %ld failed\n", c->name, c->checks, c->failures);
+    printf("test_directed%s %s float: %ld checks, %ld failed\n", FMA_LABEL, c->name, c->checks, c->failures);
     failures += c->failures;
   }
   return failures == 0 ? 0 : 1;

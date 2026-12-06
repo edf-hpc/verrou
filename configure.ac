@@ -224,8 +224,12 @@ if test "$vg_cv_verrou_simd" != no; then
   CXXFLAGS="$safe_CXXFLAGS_simd"
   AC_LANG_POP(C++)
 fi
+# the SIMD operators need the FMA (vr_simd_op.hxx is included only with
+# USE_VERROU_FMA): without it, simd is disabled, so that env.sh and the
+# vector random generator (which requires simd) follow the build
 if test "$vg_cv_verrou_simd" = yes && test "$vg_cv_verrou_fma" != yes; then
-  AC_MSG_WARN([--enable-verrou-simd needs --enable-verrou-fma: the vector operators loop over the scalar ones])
+  AC_MSG_WARN([--enable-verrou-simd needs --enable-verrou-fma: simd disabled, the vector operators loop over the scalar ones])
+  vg_cv_verrou_simd=no
 fi
 
 AM_CONDITIONAL([USE_VERROU_SIMD], test x$vg_cv_verrou_simd = xyes,[])
