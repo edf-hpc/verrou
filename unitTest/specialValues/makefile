@@ -11,7 +11,7 @@ include ../flag.mk
 SRC=../..
 BACKEND=$(SRC)/interflop_backends/interflop_verrou
 BACKEND_SRC=$(BACKEND)/interflop_verrou.cxx $(SRC)/interflop_backends/backend_mcaquad/common/tinymt64.c
-COMMON_FLAGS=-O2 -g -Wall -fno-strict-aliasing -march=native $(AVX512FLAG) -ffp-contract=off -std=c++11 \
+COMMON_FLAGS=-O2 -g -Wall -fno-strict-aliasing -march=native $(AVX512FLAG) -ffp-contract=off -std=c++17 \
 	-DUSE_VERROU_SQRT -DUSE_VERROU_OPTIM -DUSE_XOSHIRO \
 	-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DINTERFLOP_STATIC_INTERFACE_ENABLED \
 	-I$(BACKEND) -I$(SRC)

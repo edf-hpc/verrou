@@ -5,7 +5,7 @@ FLAGS_VERROU=-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DVERROU_I
 
 BIN=stencil_interflop_verrou
 
-FLAGS=-Wall -g $(FLAGS_VERROU) -fno-exceptions -fno-rtti -std=c++11
+FLAGS=-Wall -g $(FLAGS_VERROU) -fno-exceptions -fno-rtti -std=c++17
 
 BUILDDEP=Makefile
 CPP=clang++

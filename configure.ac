@@ -196,6 +196,24 @@ AM_CONDITIONAL([USE_VERROU_OPTIM], test x$vg_cv_verrou_optim = xyes,[])
 AC_SUBST(vg_cv_verrou_optim)
 
 
+# The C++ sources of verrou are compiled with -std=c++17 (gcc >= 7, clang >= 5)
+AC_LANG_PUSH(C++)
+safe_CXXFLAGS_cxx17="$CXXFLAGS"
+CXXFLAGS="$safe_CXXFLAGS_cxx17 -std=c++17"
+AC_MSG_CHECKING([for C++17])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+    template<class T> constexpr bool isFloat = sizeof(T) == 4;
+]], [[
+    if constexpr (isFloat<float>) { return 0; }
+    return 1;
+  ]])],
+  [AC_MSG_RESULT([yes])],
+  [AC_MSG_RESULT([no])
+   AC_MSG_ERROR([A C++17 compiler is required by verrou (gcc >= 7, clang >= 5)])])
+CXXFLAGS="$safe_CXXFLAGS_cxx17"
+AC_LANG_POP(C++)
+
+
 #--enable-verrou-simd : SIMD vector operators (std::experimental::simd, C++17)
 AC_CACHE_CHECK([verrou simd], vg_cv_verrou_simd,
   [AC_ARG_ENABLE(verrou-simd,

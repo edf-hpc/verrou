@@ -152,8 +152,7 @@ VERROU_FLAG_CXX = $(subst \
 VERROU_FLAG_C = @vg_test_no_avx512f_flag@ -march=native -ffp-contract=off
 
 # Disable exceptions and RTTI to avoid problems with `__gxx_personality_v0'
-# C++11 for std::uint64_t, C++17 for the SIMD vector operators (VERROU_CXX_STD)
-VERROU_FLAG_CXX += @vg_test_no_avx512f_flag@ -fno-exceptions -fno-rtti $(VERROU_CXX_STD) -march=native -ffp-contract=off
+VERROU_FLAG_CXX += @vg_test_no_avx512f_flag@ -fno-exceptions -fno-rtti -std=c++17 -march=native -ffp-contract=off
 VERROU_LD =
 
 # We use the test of fma normally use to configure check
@@ -176,12 +175,9 @@ VERROU_FLAG_C   +=  -DUSE_VERROU_QUADMATH
 
 endif
 
-# SIMD vector operators (vr_simd.hxx): std::experimental::simd requires C++17
+# SIMD vector operators (vr_simd.hxx, std::experimental::simd)
 if USE_VERROU_SIMD
-VERROU_CXX_STD = -std=c++17
 VERROU_FLAG_CXX += -DVERROU_SIMD
-else
-VERROU_CXX_STD = -std=c++11
 endif
 if USE_VERROU_VECTOR_RNG
 VERROU_FLAG_CXX += -DVERROU_VECTOR_RNG

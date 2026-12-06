@@ -17,7 +17,7 @@ BACKEND_SRC=$(BACKEND)/interflop_verrou.cxx $(SRC)/interflop_backends/backend_mc
 SANITIZE=-fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 # AddressSanitizer: make check-asan (several minutes to compile the backend)
 SANITIZE_ASAN=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
-COMMON_FLAGS=-march=native $(FMAFLAG) $(AVX512FLAG) -ffp-contract=off -fno-builtin \
+COMMON_FLAGS=-std=c++17 -march=native $(FMAFLAG) $(AVX512FLAG) -ffp-contract=off -fno-builtin \
 	-DUSE_VERROU_FMA -DUSE_VERROU_SQRT -DUSE_VERROU_OPTIM -DUSE_XOSHIRO \
 	-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DINTERFLOP_STATIC_INTERFACE_ENABLED \
 	-I$(BACKEND) -I$(SRC)
@@ -42,13 +42,13 @@ CONFIGS=loop
 endif
 
 # the sanitizers only for the main configuration (compilation time of the backend)
-FLAGS_simd=-std=c++17 -DVERROU_SIMD $(SANITIZE)
-FLAGS_asan=-std=c++17 -DVERROU_SIMD $(SANITIZE_ASAN) -DTEST_ITERATIONS=1500
+FLAGS_simd=-DVERROU_SIMD $(SANITIZE)
+FLAGS_asan=-DVERROU_SIMD $(SANITIZE_ASAN) -DTEST_ITERATIONS=1500
 # fixed_size ABI of the simd types (the 32 bytes vectors of aarch64)
-FLAGS_simd_fixed=-std=c++17 -DVERROU_SIMD -DVR_SIMD_FIXED_SIZE
+FLAGS_simd_fixed=-DVERROU_SIMD -DVR_SIMD_FIXED_SIZE
 # vector generator: random, nearness and prandom checked by their statistics
-FLAGS_simd_vecrng=-std=c++17 -DVERROU_SIMD -DVERROU_VECTOR_RNG
-FLAGS_loop=-std=c++11
+FLAGS_simd_vecrng=-DVERROU_SIMD -DVERROU_VECTOR_RNG
+FLAGS_loop=
 
 TESTS=$(addprefix test_vector_,$(CONFIGS))
 

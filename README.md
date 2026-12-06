@@ -58,7 +58,7 @@ Add verrou's sources to it:
 First, install all required dependencies (the names of relevant Debian packages
 are put in parentheses as examples):
 
-- C & C++ compilers (`build-essential`),
+- C & C++ compilers (`build-essential`; C++17: gcc >= 7 or clang >= 5),
 - autoconf & automake (`automake`),
 - Python 3 (`python3`),
 - C standard library with debugging symbols (`libc6-dbg`),
