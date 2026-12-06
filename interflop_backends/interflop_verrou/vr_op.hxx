@@ -442,8 +442,42 @@ public:
 #ifdef    USE_VERROU_FMA
     return vr_fma(a,b,-x);
 #else
-    constexpr RealType limit(splitLimit<RealType>());
-    constexpr RealType down(splitDown<RealType>());
+    return noFma(a,b,x);
+#endif
+  }
+
+#ifndef USE_VERROU_FMA
+  // float: the error is exact in double (product of two floats), rounded once
+  // to float as the FMA does. The split of dekker would underflow near the
+  // denormals (wrong sign of the error: nearness, sr_monotonic).
+  static inline float noFma(const float& a, const float& b, const float& x){
+    return (float)((double)a*(double)b-(double)x);
+  }
+
+  static inline double noFma(const double& a, const double& b, const double& x){
+    constexpr double small(1e-270);
+    if(x < small && x > -small){
+      // near the underflow (and zero results), the partial products of
+      // dekker underflow: the arguments below 1 and x are scaled up
+      // exactly (as in sameSignOfErrorForMul<double>), then the error is
+      // scaled down (rounded, its sign kept or zero)
+      constexpr double shift(0x1.p600);
+      double as=a, bs=b, xs=x;
+      int nbShift=0;
+      if(as < 1. && as > -1.){
+	as*=shift; xs*=shift; nbShift++;
+      }
+      if(bs < 1. && bs > -1.){
+	bs*=shift; xs*=shift; nbShift++;
+      }
+      double e=dekker(as,bs,xs);
+      for(int i=0; i<nbShift; i++){
+	e/=shift;
+      }
+      return e;
+    }
+    constexpr double limit(splitLimit<double>());
+    constexpr double down(splitDown<double>());
     if(x > limit || x < -limit){
       // the largest argument and x are scaled down (exactly as they are large)
       const bool aIsLargest= (a>0 ? a : -a) >= (b>0 ? b : -b);
@@ -457,10 +491,8 @@ public:
       return dekker(a/down, b*down, x);
     }
     return dekker(a,b,x);
-#endif
   }
 
-#ifndef USE_VERROU_FMA
   static inline RealType dekker(const RealType& a, const RealType& b, const RealType& x){
     RealType a1,a2;
     RealType b1,b2;

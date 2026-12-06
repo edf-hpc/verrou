@@ -18,11 +18,7 @@ COMMON_FLAGS=-O2 -g -Wall -fno-strict-aliasing -march=native $(AVX512FLAG) -ffp-
 FLAGS=$(COMMON_FLAGS) $(FMAFLAG) -DUSE_VERROU_FMA
 FLAGS_NOFMA=$(COMMON_FLAGS)
 
-# test_special_nofma (make test_special_nofma) is not in the tests yet: without
-# FMA, the mul rounded near the underflow move to the wrong side with the
-# modes which use the value of the error (nearness*, sr_monotonic,
-# sr_smonotonic), a bug older than the test
-TESTS=test_special test_directed test_directed_nofma
+TESTS=test_special test_directed test_special_nofma test_directed_nofma
 DEPS=$(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEND)/*.hxx)
 
 .PHONY: check clean
@@ -39,4 +35,4 @@ test_%: test_%.cxx $(DEPS)
 	g++ $(FLAGS) -o $@ $< $(BACKEND_SRC)
 
 clean:
-	rm -f $(TESTS) test_special_nofma
+	rm -f $(TESTS)
