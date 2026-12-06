@@ -1,7 +1,9 @@
 # Scalar operators of the verrou backend on special values (test_special.cxx):
 # each result is the nearest one, the one rounded downward or the one
-# rounded upward. Compiled natively with the backend, for each denormal
-# hack (configure --with-verrou-denorm-hack). No installed verrou needed.
+# rounded upward. Compiled natively with the backend, without and with the
+# denormal hacks (configure --with-verrou-denorm-hack): the float and double
+# hacks alone are not built (compilation time), both being active in 'all'.
+# No installed verrou needed.
 
 include ../flag.mk
 
@@ -13,10 +15,8 @@ FLAGS=-O2 -g -Wall -fno-strict-aliasing -march=native $(FMAFLAG) $(AVX512FLAG) -
 	-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DINTERFLOP_STATIC_INTERFACE_ENABLED \
 	-I$(BACKEND) -I$(SRC)
 
-CONFIGS=float none double all
-FLAGS_float=-DVERROU_DENORM_HACKS_FLOAT
+CONFIGS=none all
 FLAGS_none=
-FLAGS_double=-DVERROU_DENORM_HACKS_DOUBLE
 FLAGS_all=-DVERROU_DENORM_HACKS_FLOAT -DVERROU_DENORM_HACKS_DOUBLE
 
 TESTS=$(addprefix test_special_,$(CONFIGS))

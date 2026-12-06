@@ -1,13 +1,25 @@
 
-SUBREPLIST=coreNative backendStdlib ddCover checkRounding checkStatRounding checkUCB-vecto check-libM ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython checkVPREC verrou_control exclude ddMetamodelTest verrouWrapper refCorpus clientRequestAPI seedForkThread specialValues vectorBackend
+SUBREPLISTTOOL=coreNative backendStdlib ddCover checkRounding checkStatRounding checkUCB-vecto check-libM ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython checkVPREC verrou_control exclude ddMetamodelTest verrouWrapper refCorpus clientRequestAPI seedForkThread
+# Native tests of the backend: neither valgrind nor an installed verrou
+# needed (a separate job of the CI). Built with -j2 only: compiling the
+# backend takes up to 2.2 GB per process.
+SUBREPLISTNATIVE=specialValues vectorBackend
+SUBREPLIST=$(SUBREPLISTTOOL) $(SUBREPLISTNATIVE)
 
 SUBREPLISTPYTHON=ddCover checkStatRounding ddTest check-verrou-dd-task ddStdOut ddLibm verrouDDPython ddMetamodelTest
 
-.PHONY: valgrind-test none-test callgrind-test verrou-test python-coverage
+.PHONY: all tool native valgrind-test none-test callgrind-test verrou-test python-coverage
 
-all:
-	for i in $(SUBREPLIST) ; do \
+all: tool native
+
+tool:
+	for i in $(SUBREPLISTTOOL) ; do \
 		make -C "./$$i" -j1|| exit 42; \
+	done
+
+native:
+	for i in $(SUBREPLISTNATIVE) ; do \
+		make -C "./$$i" -j2|| exit 42; \
 	done
 
 python:

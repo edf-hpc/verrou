@@ -63,3 +63,19 @@ jobs:
       - name: Check Verrou gitignore
         run: make -f travis.mk gitignore-checks
 
+
+  # Native tests of the backend (unitTest: specialValues, vectorBackend): no
+  # valgrind needed, in parallel with buildVerrou not to lengthen the CI
+  nativeUnitTests:
+    strategy:
+      fail-fast: false
+      matrix:
+       os: [ubuntu-24.04 , ubuntu-22.04, ubuntu-22.04-arm, ubuntu-24.04-arm]
+
+    runs-on: ${{ matrix.os}}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Verrou native unit-test
+        run: make -f travis.mk native-unit-test

@@ -89,7 +89,19 @@ check-error:
 
 unit-test:
 	@echo "*** VERROU UNIT TESTS ***"
-	cd ../valgrind+verrou/verrou/unitTest && make
+	cd ../valgrind+verrou/verrou/unitTest && make tool
+
+# Native tests of the backend, in the checkout itself (no valgrind): the
+# flag.mk of configure is written according to the architecture.
+native-unit-test:
+	@echo "*** VERROU NATIVE UNIT TESTS ***"
+	if [ "$$(uname -m)" = x86_64 ] ; then \
+		sed -e 's/@vg_test_no_avx512f_flag@/-mno-avx512f/' -e 's/@vg_test_mfpmath_sse_flag@/-mfpmath=sse/' \
+		    -e 's/@vg_test_mfma_flag@/-mfma/' -e 's/@ac_have_as_avx@/yes/' ; \
+	else \
+		sed -e 's/@[a-z_0-9]*@//' ; \
+	fi < unitTest/flag.mk.in > unitTest/flag.mk
+	cd unitTest && make native
 
 build_reference:
 	cd ../valgrind+verrou/verrou/unitTest/checkVPREC && make build_reference
