@@ -483,8 +483,10 @@ public:
 
 // Float multiplication, division and square root: above this result,
 // dividend or argument, the error (remainder) computed in float with a FMA
-// does not underflow, hence is exact (below, the denormal hack of float
-// computes it in double)
+// does not underflow, hence is exact. Below, it is computed in double,
+// where it is exact, and only its sign is kept (unitTest/specialValues/
+// test_directed.cxx: without it, the operations rounded near the underflow
+// are not perturbed)
 constexpr float floatExactRemainderLimit = float(1. / (1ULL << 50) / (1ULL << 50)); // 2^-100
 
 template<class REALTYPE>
@@ -529,7 +531,6 @@ public:
   typedef vr_packArg<RealType,2> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-#ifdef VERROU_DENORM_HACKS_FLOAT
 #ifdef USE_VERROU_FMA
     // |c| >= 2^-100: the error is a multiple of 2^(e_a+e_b-46) >= 2^-147,
     // exact in float (vr_simd_op.hxx: same limit)
@@ -538,6 +539,8 @@ public:
       return vr_fma(p.arg1,p.arg2,-c);
     }
 #endif
+    // error exact in double (product of two floats); its sign only: the
+    // error itself may underflow in float
     const double p1d=(double)p.arg1;
     const double p2d=(double)p.arg2;
     const double cd=(double)c;
@@ -550,9 +553,6 @@ public:
       return 1.f;
     }
     return 0.f;
-#else
-    return ErrorForMul<double>::apply(p.arg1,p.arg2,c);
-#endif
   };
 };
 
@@ -694,7 +694,6 @@ public:
   typedef vr_packArg<RealType,2> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-#ifdef VERROU_DENORM_HACKS_FLOAT
 #ifdef USE_VERROU_FMA
     // |x| >= 2^-100: c*y is a multiple of 2^(e_x-47) >= 2^-149, the remainder
     // computed in float is exact (vr_simd_op.hxx: same limit)
@@ -703,10 +702,7 @@ public:
       return apply_float(p,c);
     }
 #endif
-    return apply_double(p,c);
-#else
-    return apply_float(p,c);
-#endif
+    return apply_double(p,c); // the remainder may underflow in float
   }
 
   static inline RealType apply_double (const PackArgs& p,const RealType& c) {
@@ -1058,9 +1054,6 @@ public:
   static const bool sign_denorm_hack_needed=true;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-#ifndef VERROU_DENORM_HACKS_FLOAT
-    return apply_float(p,c);
-#else
 #ifdef USE_VERROU_FMA
     // a >= 2^-100: x*x is a multiple of 2^(e_a-47) >= 2^-149, the remainder
     // computed in float is exact (vr_simd_op.hxx: same limit)
@@ -1068,8 +1061,7 @@ public:
       return apply_float(p,c);
     }
 #endif
-    return apply_double(p,c);
-#endif
+    return apply_double(p,c); // the remainder may underflow in float
   }
 
   static inline RealType apply_double (const PackArgs& p,const RealType& c) {

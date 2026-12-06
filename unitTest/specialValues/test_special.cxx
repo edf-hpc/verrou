@@ -3,7 +3,7 @@
    nearest result, the one rounded downward or the one rounded upward
    (bits ; zero of any sign when one of them is zero, NaN of any sign when
    the nearest result is NaN). Compiled natively with
-   the backend, with each denormal hack (makefile).
+   the backend.
 
    Arguments: zeros, infinities, NaN, denormals, the bounds of the normal
    numbers and ordinary values, by pairs, and random products and quotients
@@ -12,10 +12,10 @@
    away_zero and zero: the one of largest or smallest magnitude.
 
    Regressions caught: mul and div of double rounded to zero stayed zero
-   with away_zero without the denormal hack of double ; x/inf and sqrt(0) (error 0*inf: NaN) moved to
+   with away_zero without the former denormal hack of double ; x/inf and sqrt(0) (error 0*inf: NaN) moved to
    -denorm_min with nearness and to NaN with random and prandom ; mul and
    div of double rounded to zero moved to NaN with random and prandom
-   without the denormal hack of double. */
+   without the former denormal hack of double. */
 
 #include "interflop_verrou.h"
 
@@ -144,6 +144,6 @@ int main () {
   MODE(NEARNESS); MODE(NEARNESS_DET); MODE(NEARNESS_COMDET); MODE(NEARNESS_SCOMDET);
   MODE(PRANDOM); MODE(PRANDOM_DET); MODE(PRANDOM_COMDET);
   MODE(SR_MONOTONIC); MODE(SR_SMONOTONIC);
-  printf("test_special %s: %ld checks, %ld failed\n", TEST_CONFIG, nbChecks, nbFailures);
+  printf("test_special: %ld checks, %ld failed\n", nbChecks, nbFailures);
   return nbFailures == 0 ? 0 : 1;
 }

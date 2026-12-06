@@ -308,32 +308,6 @@ AS_CASE([$vg_cv_verrou_det_hash],
 
 AC_SUBST(vg_cv_verrou_det_hash)
 
-AC_CACHE_CHECK([verrou-denorm-hack], vg_cv_verrou_denorm_hack,
-[
-AC_ARG_WITH(
-	[verrou-denorm-hack],
-	[  --with-verrou-denorm-hack=hack_name	hack avtivated to deals with denorm : none,float,double],
-	[vg_cv_verrou_denorm_hack=$withval],
-	[vg_cv_verrou_denorm_hack=float]
-)])
-
-AS_CASE([$vg_cv_verrou_denorm_hack],
-	[yes],[vg_cv_verrou_denorm_hack=float],
-	[none],[echo "none denorm hack selected"],
-	[float],[echo "float denorm hack selected"],
-	[double],[echo "double dernorm hack selected"],
-	[all],[echo "all denorm hack selected"],
-        [*],[AC_MSG_ERROR(["invalid --with-verrou-denorm-hack : ", $vg_cv_verrou_denorm_hack])])
-
-
-
-AM_CONDITIONAL([USE_VERROU_DENORM_HACK_FLOAT], test x$vg_cv_verrou_denorm_hack = xfloat -o  x$vg_cv_verrou_denorm_hack = xall,[])
-AM_CONDITIONAL([USE_VERROU_DENORM_HACK_DOUBLE], test x$vg_cv_verrou_denorm_hack = xdouble  -o  x$vg_cv_verrou_denorm_hack = xall,[])
-
-
-AC_SUBST(vg_cv_verrou_denorm_hack)
-
-
 # avx512
 vg_test_no_avx512f_flag=-mno-avx512f
 AC_LANG_PUSH(C++)

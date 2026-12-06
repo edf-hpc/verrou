@@ -57,12 +57,6 @@ jobs:
       - name: Build nochecknaninf
         run: make -f travis.mk clean && make -f travis.mk reconfigure-nochecknaninf && make -f travis.mk build
 
-      - name: Build allhack
-        run: make -f travis.mk clean && make -f travis.mk reconfigure-allhack && make -f travis.mk build
-
-      - name: Build nohack
-        run: make -f travis.mk clean && make -f travis.mk reconfigure-nohack && make -f travis.mk build
-
       - name: Build noquadmath
         run: make -f travis.mk clean && make -f travis.mk reconfigure-noquadmath && make -f travis.mk build
 

@@ -1,7 +1,7 @@
 /* Vector operators of the verrou backend (interflop_verrou_<op>_<type>_x<N>_<MODE>):
    same results and same draws of the random generator as N calls of the
    scalar operator, bit for bit. Compiled natively with the backend (with
-   or without VERROU_SIMD and VERROU_DENORM_HACKS_FLOAT).
+   or without VERROU_SIMD).
 
    For each operator, many vectors of arguments: regular lanes (the SIMD
    fast path) and lanes of every special kind (zero, subnormal, infinity,

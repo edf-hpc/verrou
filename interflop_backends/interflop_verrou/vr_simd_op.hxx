@@ -107,16 +107,6 @@ inline Vec<float, D::size()> signToFloat (const D& e) {
   return convert<float>(clamp(e * 0x1p1000, -1., 1.));
 }
 
-// Error of a float operation computed in double: its sign
-// (VERROU_DENORM_HACKS_FLOAT) or its value rounded to float
-template<class D>
-inline Vec<float, D::size()> floatError (const D& e) {
-#ifdef VERROU_DENORM_HACKS_FLOAT
-  return signToFloat(e);
-#else
-  return convert<float>(e);
-#endif
-}
 
 /*--- Operations: nearest result, regular lanes, (sign of the) error ---*/
 
@@ -186,7 +176,7 @@ struct OpMul<float, N> {
     // sameSignOfErrorForMul<float>: exact error in double. Unlike div and
     // sqrt, faster in AVX than the error in float above
     // floatExactRemainderLimit (scalar operator), measured with vecBench.sh
-    return floatError(fusedMulAdd(convert<double>(a), convert<double>(b), D(-convert<double>(x))));
+    return signToFloat(fusedMulAdd(convert<double>(a), convert<double>(b), D(-convert<double>(x))));
   }
   // MulOp<float>::error: ErrorForMul<float>, in float
   static V error (const V& a, const V& b, const V& x) { return fusedMulAdd(a, b, V(-x)); }
@@ -221,13 +211,9 @@ struct OpDiv<float, N> {
   static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a / b; }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
-#ifdef VERROU_DENORM_HACKS_FLOAT
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
     // smaller dividends: scalar operators (remainder in double)
     return regularResult(x) && inRange(a, floatExactRemainderLimit, std::numeric_limits<float>::max());
-#else
-    return regularResult(x);
-#endif
   }
   static V signError (const V& a, const V& b, const V& x) {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
@@ -264,13 +250,9 @@ struct OpSqrt<float, N> {
   static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a); }
   static V nearest (const V& a, const V& b) { return squareRoot(a); }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
-#ifdef VERROU_DENORM_HACKS_FLOAT
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
     // smaller arguments: scalar operators (remainder in double)
     return a >= floatExactRemainderLimit && a <= Limits<float>::high;
-#else
-    return a >= Limits<float>::minNormal && a <= Limits<float>::high;
-#endif
   }
   static V signError (const V& a, const V& b, const V& x) {
     return fusedMulAdd(V(-x), x, a); // sameSignOfErrorForSqrt<float>

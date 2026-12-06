@@ -31,14 +31,6 @@ reconfigure-nochecknaninf:
 	@echo "*** CONFIGURE NO NAN INF CHECK***"
 	cd ../valgrind+verrou && ./configure --enable-only64bit --enable-verrou-check-naninf=no --prefix=$${PWD}/../install
 
-reconfigure-allhack:
-	@echo "*** CONFIGURE DENORM HACK ALL***"
-	cd ../valgrind+verrou && ./configure --enable-only64bit --with-verrou-denorm-hack=all --prefix=$${PWD}/../install
-
-reconfigure-nohack:
-	@echo "*** CONFIGURE DENORM HACK NO***"
-	cd ../valgrind+verrou && ./configure --enable-only64bit --with-verrou-denorm-hack=none --prefix=$${PWD}/../install
-
 reconfigure-noxoshiro:
 	@echo "*** CONFIGURE XOSHIRO  NO***"
 	cd ../valgrind+verrou && ./configure --enable-only64bit  --enable-verrou-xoshiro=no  --prefix=$${PWD}/../install

@@ -2,10 +2,10 @@
    verrou backend near the underflow, compared to the exact rounding: the
    error of a float operation is exact in double (products of two floats).
 
-   Checks the denormal hack of float (VERROU_DENORM_HACKS_FLOAT): below the
-   underflow, the error computed in float rounds to zero or changes sign,
-   and the operation is not perturbed (without the hack: 43% of mul, 5% of
-   div, 16% of sqrt wrong in these ranges). The results cover both sides of
+   Below the underflow, the error computed in float rounds to zero or
+   changes sign, and the operation is not perturbed: the backend computes
+   it in double (with the error in float: 43% of mul, 5% of div, 16% of
+   sqrt wrong in these ranges). The results cover both sides of
    floatExactRemainderLimit (2^-100: error in float above, in double below).
 
    test_special.cxx accepts any of the three results (nearest, downward,

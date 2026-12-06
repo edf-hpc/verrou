@@ -1,8 +1,8 @@
 # Vector operators of the verrou backend compared to the scalar ones, bit for
 # bit (test_vector.cxx), natively with UBSan (make check-asan: with
 # AddressSanitizer, longer to compile). Several
-# configurations: SIMD (std::experimental::simd) or loop, with or without
-# the denormal hacks of float. No installed verrou needed.
+# configurations: SIMD (std::experimental::simd, native or fixed_size ABI,
+# with the vector random generator) or loop. No installed verrou needed.
 #
 # check-symbols: the backend compiled as in the tool (-O2 -fno-builtin, no
 # exceptions nor RTTI) must not call the libc nor the libm (stdx::fma, for
@@ -28,17 +28,16 @@ TOOL_FLAGS=-O2 -fno-exceptions -fno-rtti -fno-stack-protector $(COMMON_FLAGS)
 ALLOWED_SYMBOLS=tinymt64_init
 SYMBOL_CONFIGS=simd simd_vecrng
 
-CONFIGS=simd simd_nohack simd_fixed simd_vecrng loop
+CONFIGS=simd simd_fixed simd_vecrng loop
 
 # the sanitizers only for the main configuration (compilation time of the backend)
-FLAGS_simd=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT $(SANITIZE)
-FLAGS_asan=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT $(SANITIZE_ASAN) -DTEST_ITERATIONS=1500
-FLAGS_simd_nohack=-std=c++17 -DVERROU_SIMD
+FLAGS_simd=-std=c++17 -DVERROU_SIMD $(SANITIZE)
+FLAGS_asan=-std=c++17 -DVERROU_SIMD $(SANITIZE_ASAN) -DTEST_ITERATIONS=1500
 # fixed_size ABI of the simd types (the 32 bytes vectors of aarch64)
-FLAGS_simd_fixed=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT -DVR_SIMD_FIXED_SIZE
+FLAGS_simd_fixed=-std=c++17 -DVERROU_SIMD -DVR_SIMD_FIXED_SIZE
 # vector generator: random, nearness and prandom checked by their statistics
-FLAGS_simd_vecrng=-std=c++17 -DVERROU_SIMD -DVERROU_DENORM_HACKS_FLOAT -DVERROU_VECTOR_RNG
-FLAGS_loop=-std=c++11 -DVERROU_DENORM_HACKS_FLOAT
+FLAGS_simd_vecrng=-std=c++17 -DVERROU_SIMD -DVERROU_VECTOR_RNG
+FLAGS_loop=-std=c++11
 
 TESTS=$(addprefix test_vector_,$(CONFIGS))
 

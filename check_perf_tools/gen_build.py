@@ -17,28 +17,28 @@ valgrind_version="valgrind-3.28.0"
 verrouConfigListHash={
     #good idea to keep the same definition of "current" and "current_fast" (see bellow)
     "current":          { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":""},
-    "current_fast":     { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--enable-verrou-check-naninf=no --with-verrou-denorm-hack=none"},
-    "dietzfelbinger":   { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=dietzfelbinger --enable-verrou-check-naninf=no  --with-verrou-denorm-hack=none"},
-    "multiply_shift":   { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=multiply_shift --enable-verrou-check-naninf=no  --with-verrou-denorm-hack=none"},
-    "double_tabulation":{ "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=double_tabulation --enable-verrou-check-naninf=no  --with-verrou-denorm-hack=none"},
-    "tabulation":       { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=tabulation --enable-verrou-check-naninf=no  --with-verrou-denorm-hack=none"},
-    "mersenne_twister": { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=mersenne_twister --enable-verrou-check-naninf=no  --with-verrou-denorm-hack=none"},
-    "xxhash":           { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=xxhash --enable-verrou-check-naninf=no  --with-verrou-denorm-hack=none"},
+    "current_fast":     { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--enable-verrou-check-naninf=no"},
+    "dietzfelbinger":   { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=dietzfelbinger --enable-verrou-check-naninf=no"},
+    "multiply_shift":   { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=multiply_shift --enable-verrou-check-naninf=no"},
+    "double_tabulation":{ "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=double_tabulation --enable-verrou-check-naninf=no"},
+    "tabulation":       { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=tabulation --enable-verrou-check-naninf=no"},
+    "mersenne_twister": { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=mersenne_twister --enable-verrou-check-naninf=no"},
+    "xxhash":           { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--with-verrou-det-hash=xxhash --enable-verrou-check-naninf=no"},
 }
 
 verrouConfigListCmpToStable={
     #good idea to keep the same definition of "current" and "current_fast" (see above)
     "stable":       { "tag":"v2.5.0" ,"flags":"--enable-verrou-fma"},
     "current":      { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":""},
-    "current_fast": { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--enable-verrou-check-naninf=no --with-verrou-denorm-hack=none"},
+    "current_fast": { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--enable-verrou-check-naninf=no"},
 }
 
 verrouConfigListCmpBranch={
 #    "stable":           { "tag":"v2.5.0" ,"flags":"--enable-verrou-fma" },
-    "master_fast":{ "valgrind":valgrind_version, "branch_verrou":"master" ,"flags":"--enable-verrou-check-naninf=no --with-verrou-denorm-hack=none"},
+    "master_fast":{ "valgrind":valgrind_version, "branch_verrou":"master" ,"flags":"--enable-verrou-check-naninf=no"},
     "master":     { "valgrind":valgrind_version, "branch_verrou":"master" ,   "flags":""},
     "vprec":       { "valgrind":valgrind_version, "branch_verrou":"bl/vprec", "flags":""},
-    "vprec_fast":  { "valgrind":valgrind_version, "branch_verrou":"bl/vprec", "flags":"--enable-verrou-check-naninf=no --with-verrou-denorm-hack=none"},
+    "vprec_fast":  { "valgrind":valgrind_version, "branch_verrou":"bl/vprec", "flags":"--enable-verrou-check-naninf=no"},
 }
 
 
