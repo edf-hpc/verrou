@@ -182,41 +182,32 @@ struct nextTool{
     }
     return nextTowardZero<RealType>(res);
   }
-};
 
-template<class REALTYPE, bool SIGN_DENORM_HACK_NEEDED>
-struct nextForRandom;
+  // SAFE (OP::may_round_to_zero): the safe or the unsafe version
+  template<bool SAFE>
+  static inline RealType next(const RealType& res, const RealType& signError){
+    if constexpr (SAFE) return next_safe(res,signError);
+    else return next_unsafe(res,signError);
+  }
 
+  template<bool SAFE>
+  static inline RealType nextAway(const RealType& res, const RealType& signError){
+    if constexpr (SAFE) return nextAway_safe(res,signError);
+    else return nextAway_unsafe(res,signError);
+  }
 
-template<class REALTYPE>
-struct nextForRandom<REALTYPE,false>{
-  typedef REALTYPE RealType;
+  template<bool SAFE>
+  static inline RealType nextAfter(const RealType& res){
+    if constexpr (SAFE) return nextAfter_safe(res);
+    else return nextAfter_unsafe(res);
+  }
 
-  static inline RealType next(const RealType& res, const RealType& sign){
-    return nextTool<RealType>::next_unsafe(res,sign);
+  template<bool SAFE>
+  static inline RealType nextPrev(const RealType& res){
+    if constexpr (SAFE) return nextPrev_safe(res);
+    else return nextPrev_unsafe(res);
   }
 };
-
-
-template<>
-struct nextForRandom<double,true>{
-  typedef double RealType;
-
-  static inline RealType next(const RealType& res, const RealType& sign){
-    return nextTool<RealType>::next_safe(res,sign);
-  }
-};
-
-
-template<>
-struct nextForRandom<float,true>{
-  typedef float RealType;
-
-  static inline RealType next(const RealType& res, const RealType& sign){
-    return nextTool<RealType>::next_safe(res,sign);
-  }
-};
-
 
 
 
@@ -246,58 +237,11 @@ public:
       if(doNoChange){
 	return res;
       }else{
-	return nextForRandom<RealType, OP::sign_denorm_hack_needed >::next(res,signError);
+	return nextTool<RealType>::template next<OP::may_round_to_zero>(res,signError);
       }
     }
   } ;
 };
-
-
-
-
-template<class REALTYPE, bool SIGN_DENORM_HACK_NEEDED>
-struct nextForPRandom;
-
-
-template<class REALTYPE>
-struct nextForPRandom<REALTYPE,false>{
-  typedef REALTYPE RealType;
-
-  static inline RealType nextAfter(const RealType& res){
-    return nextTool<RealType>::nextAfter_unsafe(res);
-  }
-  static inline RealType nextPrev(const RealType& res){
-    return nextTool<RealType>::nextPrev_unsafe(res);
-  }
-};
-
-
-template<>
-struct nextForPRandom<double,true>{
-  typedef double RealType;
-
-  static inline RealType nextAfter(const RealType& res){
-    return nextTool<RealType>::nextAfter_safe(res);
-  }
-
-    static inline RealType nextPrev(const RealType& res){
-    return nextTool<RealType>::nextPrev_safe(res);
-  }
-};
-
-template<>
-struct nextForPRandom<float,true>{
-  typedef float RealType;
-
-  static inline RealType nextAfter(const RealType& res){
-    return nextTool<RealType>::nextAfter_safe(res);
-  }
-
-    static inline RealType nextPrev(const RealType& res){
-    return nextTool<RealType>::nextPrev_safe(res);
-  }
-};
-
 
 
 
@@ -327,14 +271,14 @@ public:
 	if(doNoChange){
 	  return res;
 	}else{
-	  return nextForPRandom<RealType,OP::sign_denorm_hack_needed>::nextAfter(res);
+	  return nextTool<RealType>::template nextAfter<OP::may_round_to_zero>(res);
 	}
       }
       const bool doNoChange = !RAND::randBool(&vr_rand, p);
       if(doNoChange){
 	return res;
       }else{
-	return nextForPRandom<RealType,OP::sign_denorm_hack_needed>::nextPrev(res);
+	return nextTool<RealType>::template nextPrev<OP::may_round_to_zero>(res);
       }
     }
   } ;
@@ -473,7 +417,6 @@ public:
     }
   };
 };
-
 
 
 
@@ -624,40 +567,6 @@ public:
 
 
 
-
-template<class REALTYPE, bool SIGN_DENORM_HACK_NEEDED>
-struct nextForAway;
-
-
-template<class REALTYPE>
-struct nextForAway<REALTYPE,false>{
-  typedef REALTYPE RealType;
-
-  static inline RealType nextAway(const RealType& res, const RealType& signError){
-    return nextTool<RealType>::nextAway_unsafe(res,signError);
-  }
-};
-
-
-template<>
-struct nextForAway<double,true>{
-  typedef double RealType;
-
-  static inline RealType nextAway(const RealType& res, const RealType& signError){
-    return nextTool<RealType>::nextAway_safe(res,signError);
-  }
-};
-
-
-template<>
-struct nextForAway<float,true>{
-  typedef float RealType;
-
-  static inline RealType nextAway(const RealType& res, const RealType& signError){
-    return nextTool<RealType>::nextAway_safe(res,signError);
-  }
-};
-
 template<class OP>
 class RoundingAwayZero{
 public:
@@ -679,10 +588,9 @@ public:
       INC_EXACTOP;
     }
 #endif
-    return nextForAway<RealType, OP::sign_denorm_hack_needed >::nextAway(res,signError);
+    return nextTool<RealType>::template nextAway<OP::may_round_to_zero>(res,signError);
   } ;
 };
-
 
 
 
@@ -814,7 +722,6 @@ public:
     }
   }
 };
-
 
 
 

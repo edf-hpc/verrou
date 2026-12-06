@@ -263,7 +263,11 @@ public:
   typedef AddOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  // may_round_to_zero (each operation): the result may be rounded to zero,
+  // the rounding modes then use the *_safe functions of nextTool
+  // (vr_roundingOp.hxx), which move a zero to the denormal on the side of
+  // the error
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "add";}
   static inline uint32_t getHash(){return (uint32_t)opHash::addHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -354,7 +358,7 @@ public:
   typedef SubOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "sub";}
   static inline uint32_t getHash(){return (uint32_t)opHash::subHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -597,7 +601,7 @@ public:
   typedef MulOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=true;
+  static constexpr bool may_round_to_zero=true;
 
   static const char* OpName(){return "mul";}
   static inline uint32_t getHash(){return (uint32_t)opHash::mulHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -776,7 +780,7 @@ public:
   typedef DivOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=true;
+  static constexpr bool may_round_to_zero=true;
 
   static const char* OpName(){return "div";}
   static inline uint32_t getHash(){return (uint32_t)opHash::divHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -856,7 +860,7 @@ public:
   typedef MAddOp<float> FloatOp;
   typedef vr_packArg<float,3> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "madd";}
   static inline uint32_t getHash(){return (uint32_t)opHash::maddHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -1002,7 +1006,7 @@ public:
   typedef RealTypeOut RealType;
   typedef vr_packArg<RealTypeIn,1> PackArgs;
   typedef CastOp<float,float> FloatOp;
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "cast";}
   static inline uint32_t getHash(){return (uint32_t)opHash::castHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -1126,7 +1130,7 @@ public:
   typedef SqrtOp<float> FloatOp;
   typedef vr_packArg<float,1> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=true;
+  static constexpr bool may_round_to_zero=true;
 
   static const char* OpName(){return "sqrt";}
   static inline uint32_t getHash(){return (uint32_t)opHash::sqrtHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}

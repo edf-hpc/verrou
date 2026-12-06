@@ -40,61 +40,28 @@
 #include <limits>
 
 #include "interflop_verrou.h"
+#include "vr_isNan.hxx" // vr_bits
 
 
+// next floating-point value away from zero (toward zero): the bits of a
+// positive or negative value are incremented (decremented)
 template<class REALTYPE>
 inline REALTYPE nextAwayFromZero(REALTYPE a){
-   vr_panicHandler("nextAwayFromZero called on unknown type");
-};
-
-template<>
-inline double nextAwayFromZero<double>(double a){
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wuninitialized"
-  double res=a;
-  uint64_t* resU=reinterpret_cast<uint64_t*>(&res);
+  REALTYPE res=a;
+  typename vr_bits<REALTYPE>::Uint* resU=reinterpret_cast<typename vr_bits<REALTYPE>::Uint*>(&res);
   (*resU)+=1;
   return res;
 #pragma GCC diagnostic pop
 };
-
-
-template<>
-inline float nextAwayFromZero<float>(float a){
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wuninitialized"
-  float res=a;
-  uint32_t* resU=reinterpret_cast<uint32_t*>(&res);
-  (*resU)+=1;
-  return res;
-#pragma GCC diagnostic pop
-};
-
-
 
 template<class REALTYPE>
 inline REALTYPE nextTowardZero(REALTYPE a){
-  vr_panicHandler("nextTowardZero called on unknown type");
-};
-
-template<>
-inline double nextTowardZero<double>(double a){
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wuninitialized"
-  double res=a;
-  uint64_t* resU=reinterpret_cast<uint64_t*>(&res);
-  (*resU)-=1;
-  return res;
-#pragma GCC diagnostic pop
-};
-
-
-template<>
-inline float nextTowardZero<float>(float a){
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wuninitialized"
-  float res=a;
-  uint32_t* resU=reinterpret_cast<uint32_t*>(&res);
+  REALTYPE res=a;
+  typename vr_bits<REALTYPE>::Uint* resU=reinterpret_cast<typename vr_bits<REALTYPE>::Uint*>(&res);
   (*resU)-=1;
   return res;
 #pragma GCC diagnostic pop

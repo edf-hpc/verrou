@@ -817,7 +817,7 @@ public:
   typedef libMathFunction1<LIBMQ,float> FloatOp;
   typedef vr_packArg<float,1> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "libmath 1 param";}
   static inline uint32_t getHash(){return LIBMQ::getHash();}
@@ -894,7 +894,7 @@ public:
   typedef libMathFunction2<LIBMQ,float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "libmath 2 param";}
   static inline uint32_t getHash(){return LIBMQ::getHash();}
@@ -984,7 +984,7 @@ public:
   typedef libMathFunction2IntFP<LIBMQ,float> FloatOp;
   typedef packargsIntReal<float> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "libmath Int+Fp param";}
   static inline uint32_t getHash(){return LIBMQ::getHash();}
@@ -1044,7 +1044,7 @@ public:
   typedef libMathFunction3Fma<LIBMQ,float> FloatOp;
   typedef vr_packArg<float,3> FloatPackArgs;
 
-  static const bool sign_denorm_hack_needed=false;
+  static constexpr bool may_round_to_zero=false;
 
   static const char* OpName(){return "libmath 3 param";}
   static inline uint32_t getHash(){return MAddOp<REALTYPE>::getHash();}

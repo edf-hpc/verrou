@@ -39,56 +39,42 @@
 #include "interflop_verrou.h"
 
 
-template <class REALTYPE>
-inline bool isNan (const REALTYPE & x) {
-  vr_panicHandler("isNan called on an unknown type");
-  return false;
-}
+// Unsigned integer of the size of a float or a double, and the masks of its
+// exponent and of its mantissa. Not defined for the other types: isNan,
+// isNanInf, nextAwayFromZero and nextTowardZero do not compile for them.
+template<class REALTYPE>
+struct vr_bits;
 
-template <>
-inline bool isNan<double> (const double & x) {
-  static const uint64_t maskSpecial = 0x7ff0000000000000;
-  static const uint64_t maskInf     = 0x000fffffffffffff;
-  const uint64_t* X = reinterpret_cast<const uint64_t*>(&x);
-  if ((*X & maskSpecial) == maskSpecial) {
-    if ((*X & maskInf) != 0) {
-      return true;
-    }
-  }
-  return false;
-}
+template<>
+struct vr_bits<float>{
+  typedef uint32_t Uint;
+  static constexpr Uint exponentMask = 0x7f800000;
+  static constexpr Uint mantissaMask = 0x007fffff;
+};
 
-template <>
-inline bool isNan<float> (const float & x) {
-  static const uint32_t maskSpecial = 0x7f800000;
-  static const uint32_t maskInf     = 0x007fffff;
-  const uint32_t* X = reinterpret_cast<const uint32_t*>(&x);
-  if ((*X & maskSpecial) == maskSpecial) {
-    if ((*X & maskInf) != 0) {
-      return true;
-    }
-  }
-  return false;
-}
-
+template<>
+struct vr_bits<double>{
+  typedef uint64_t Uint;
+  static constexpr Uint exponentMask = 0x7ff0000000000000;
+  static constexpr Uint mantissaMask = 0x000fffffffffffff;
+};
 
 
 template<class REALTYPE>
-inline bool isNanInf (const REALTYPE & x) {
-  vr_panicHandler("isNanInf called on an unknown type");
+inline bool isNan (const REALTYPE & x) {
+  typedef vr_bits<REALTYPE> Bits;
+  const typename Bits::Uint* X = reinterpret_cast<const typename Bits::Uint*>(&x);
+  if ((*X & Bits::exponentMask) == Bits::exponentMask) {
+    if ((*X & Bits::mantissaMask) != 0) {
+      return true;
+    }
+  }
   return false;
 }
 
-template <>
-inline bool isNanInf<double> (const double & x) {
-  static const uint64_t mask = 0x7ff0000000000000;
-  const uint64_t* X = reinterpret_cast<const uint64_t*>(&x);
-  return (*X & mask) == mask;
-}
-
-template <>
-inline bool isNanInf<float> (const float & x) {
-  static const uint32_t mask = 0x7f800000;
-  const uint32_t* X = reinterpret_cast<const uint32_t*>(&x);	
-  return (*X & mask) == mask;  
+template<class REALTYPE>
+inline bool isNanInf (const REALTYPE & x) {
+  typedef vr_bits<REALTYPE> Bits;
+  const typename Bits::Uint* X = reinterpret_cast<const typename Bits::Uint*>(&x);
+  return (*X & Bits::exponentMask) == Bits::exponentMask;
 }
