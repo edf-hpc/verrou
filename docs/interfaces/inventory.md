@@ -132,6 +132,16 @@ Defined in `vr_clo_table.py`, read by `vr_env_clo`, equivalent to the option.
 | VERROU_TASK_STOP_START | libVerrouTask/libverrouTask.cxx |
 | VERROU_VALGRIND | launcher/verrou |
 
+## Environment variables of the configuration (`env.sh`)
+
+Exported by `env.sh` (yes or no), read by the tests; the implementation of the vector operators is also printed with `-v` (`Backend verrou vector operators`).
+
+| variable | configure option |
+|---|---|
+| VERROU_COMPILED_WITH_FMA | --enable-verrou-fma |
+| VERROU_COMPILED_WITH_QUADMATH | --enable-verrou-quadmath |
+| VERROU_COMPILED_WITH_VECTOR_RNG | --enable-verrou-vector-rng |
+
 ## Client requests (`verrou.h`)
 
 Numbered from `VG_USERREQ_TOOL_BASE('V','R')` in the order of the enum: the numbers are the ABI.

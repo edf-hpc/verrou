@@ -221,6 +221,19 @@ unsigned int verrou_get_seed (void) {
   return vr_rand_getSeed (&vr_rand);
 }
 
+// same conditions as the inclusion of vr_simd_op.hxx
+const char* verrou_vector_operators_config (void) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+#ifdef VERROU_VECTOR_RNG
+  return "simd, vector random generator";
+#else
+  return "simd";
+#endif
+#else
+  return "loop over the scalar operators";
+#endif
+}
+
 void verrou_set_rounding_mode ( vr_RoundingMode mode) {
   ROUNDINGMODE=mode;
 }

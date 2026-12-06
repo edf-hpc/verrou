@@ -215,6 +215,15 @@ def library_env_variables():
     return rows
 
 
+def configure_env_variables():
+    """environment variables exported by env.sh: the configure options the
+    tests depend on"""
+    options = dict(re.findall(r"AC_CACHE_CHECK\(\[[^\]]*\],\s*(\w+),\s*\[AC_ARG_ENABLE\(([\w-]+)",
+                              read("configure.ac")))
+    return [(var, "--enable-" + options[cv] if cv in options else cv)
+            for var, cv in re.findall(r"^export (VERROU_\w+)=@(\w+)@", read("env.sh.in"), re.M)]
+
+
 # --------------------------------------------------------------------------
 # python tools
 
@@ -432,6 +441,11 @@ def generate():
 
     w("\n## Environment variables of the libraries and of the launcher\n\n")
     w(md_table(["variable", "read by"], library_env_variables()))
+
+    w("\n## Environment variables of the configuration (`env.sh`)\n\n")
+    w("Exported by `env.sh` (yes or no), read by the tests; the implementation of the vector "
+      "operators is also printed with `-v` (`Backend verrou vector operators`).\n\n")
+    w(md_table(["variable", "configure option"], configure_env_variables()))
 
     w("\n## Client requests (`verrou.h`)\n\n")
     w("Numbered from `VG_USERREQ_TOOL_BASE('V','R')` in the order of the enum: the numbers are the ABI.\n\n")

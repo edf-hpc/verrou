@@ -104,6 +104,10 @@ enum vr_RoundingMode {
   void verrou_set_rounding_mode(enum vr_RoundingMode mode);
 
   unsigned int verrou_get_seed (void);
+  // Implementation of the vector operators (configure --enable-verrou-simd,
+  // --enable-verrou-vector-rng): "loop over the scalar operators", "simd" or
+  // "simd, vector random generator" (other results with a given seed)
+  const char* verrou_vector_operators_config (void);
   void verrou_seed_save_state (void);
   void verrou_seed_restore_state (void);
 

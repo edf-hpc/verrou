@@ -209,7 +209,9 @@ def log(stderr):
         if in_config and l.startswith("\t"):
             continue
         in_config = False
-        if re.match(r"^Backend \S+ : ", l) or l.startswith("For lists of detected"):
+        # version of the backends, configuration of the vector operators
+        if re.match(r"^Backend \S+ : ", l) or l.startswith("Backend verrou vector operators : ") \
+           or l.startswith("For lists of detected"):
             continue
         l = FRAME.sub(r"\1 ", l)
         # seed of a deterministic section: derived from the pid

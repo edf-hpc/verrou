@@ -69,6 +69,9 @@ void vr_backends_init (void) {
    verrou_set_debug_print_op(&print_op);//Use only verrou backend is configured to use it
 
    VR_UMSG_CONF("Backend %s : %s\n", interflop_verrou_get_backend_name() , interflop_verrou_get_backend_version() );
+   // configure options which change the speed or, for the vector random
+   // generator, the results obtained with a given seed
+   VR_UMSG_CONF("Backend verrou vector operators : %s\n", verrou_vector_operators_config());
 
    interflop_verrou_configure(vr.roundingMode,backend_verrou_context);
    verrou_set_seed (vr.firstSeed);

@@ -52,6 +52,21 @@ reconfigure-NEARNESS4:
 	cd ../valgrind+verrou && VERROU_NUM_NEARNESS=4 ./configure --enable-only64bit --prefix=$${PWD}/../install
 
 
+reconfigure-nosimd:
+	@echo "*** CONFIGURE --enable-verrou-simd=no ***"
+	cd ../valgrind+verrou && ./configure --enable-only64bit --enable-verrou-simd=no --prefix=$${PWD}/../install
+
+reconfigure-vectorrng:
+	@echo "*** CONFIGURE --enable-verrou-vector-rng ***"
+	cd ../valgrind+verrou && ./configure --enable-only64bit --enable-verrou-vector-rng --prefix=$${PWD}/../install
+
+# Reference corpus with the installed verrou: same results bit for bit
+# (without simd), or all but the seeded random, nearness and prandom cases
+# (vector rng: other draws)
+refcorpus-check:
+	@echo "*** REFCORPUS CHECK ***"
+	cd ../valgrind+verrou/verrou/unitTest/refCorpus && make check
+
 reconfigure-disableoptim:
 	@echo "*** CONFIGURE --disable-verrou-optim ***"
 	cd ../valgrind+verrou && ./configure --enable-only64bit --disable-verrou-optim --prefix=$${PWD}/../install

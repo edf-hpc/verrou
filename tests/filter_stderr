@@ -4,6 +4,8 @@ dir=`dirname $0`
 
 cmd="$dir/../../tests/filter_stderr_basic"
 cmd="${cmd} |perl -pne 's/For lists of detected and suppressed errors, rerun with: -s\n//'"
+# depends on the configure options (--enable-verrou-simd, --enable-verrou-vector-rng)
+cmd="${cmd} |perl -ne 'print unless m/^Backend verrou vector operators : /'"
 while [ ! -z "$1" ]; do
     case "$1" in
         "-seed")

@@ -69,6 +69,12 @@ jobs:
       - name: Build NEARNESS4
         run: make -f travis.mk clean && make -f travis.mk reconfigure-NEARNESS4 && make -f travis.mk build
 
+      - name: Build nosimd and check the reference corpus
+        run: make -f travis.mk clean && make -f travis.mk reconfigure-nosimd && make -f travis.mk build && make -f travis.mk refcorpus-check
+
+      - name: Build vectorrng and check the reference corpus
+        run: make -f travis.mk clean && make -f travis.mk reconfigure-vectorrng && make -f travis.mk build && make -f travis.mk refcorpus-check
+
       - name: Build disableoptim
         run: make -f travis.mk clean && make -f travis.mk reconfigure-disableoptim && make -f travis.mk build
 
