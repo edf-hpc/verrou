@@ -22,8 +22,9 @@ COMMON_FLAGS=-march=native $(FMAFLAG) $(AVX512FLAG) -ffp-contract=off -fno-built
 	-DVERROU_NUM_NEARNESS=1 -DVERROU_DET_HASH=vr_xxhash_hash -DINTERFLOP_STATIC_INTERFACE_ENABLED \
 	-I$(BACKEND) -I$(SRC)
 FLAGS=-O1 -g -Wall -fno-strict-aliasing $(COMMON_FLAGS)
-# flags of the tool (Makefile.am: VERROU_FLAG_CXX)
-TOOL_FLAGS=-O2 -fno-exceptions -fno-rtti $(COMMON_FLAGS)
+# flags of the tool (Makefile.am: VERROU_FLAG_CXX, with the -fno-stack-protector
+# of AM_CFLAGS: gcc of Ubuntu protects the stack by default, __stack_chk_fail)
+TOOL_FLAGS=-O2 -fno-exceptions -fno-rtti -fno-stack-protector $(COMMON_FLAGS)
 ALLOWED_SYMBOLS=tinymt64_init
 SYMBOL_CONFIGS=simd simd_vecrng
 
