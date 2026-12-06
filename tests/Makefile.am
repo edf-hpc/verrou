@@ -122,4 +122,7 @@ VERROU_FLAG += @vg_test_mfma_flag@ -DUSE_VERROU_FMA
 endif
 AM_CFLAGS   += $(AM_FLAG_M3264_PRI)  $(VERROU_FLAG)
 AM_CXXFLAGS += $(AM_FLAG_M3264_PRI)  -std=c++11 $(VERROU_FLAG)
+# --as-needed (default of Debian and Ubuntu, not of RHEL): the libm only in
+# the tests that use it, otherwise its automatic exclusion changes stderr
+AM_LDFLAGS = -Wl,--as-needed
 LDADD  =  -lm
