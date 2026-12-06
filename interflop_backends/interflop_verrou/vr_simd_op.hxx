@@ -183,7 +183,9 @@ struct OpMul<float, N> {
     return regularResult(x);
   }
   static V signError (const V& a, const V& b, const V& x) {
-    // sameSignOfErrorForMul<float>: exact error in double
+    // sameSignOfErrorForMul<float>: exact error in double. Unlike div and
+    // sqrt, faster in AVX than the error in float above
+    // floatExactRemainderLimit (scalar operator), measured with vecBench.sh
     return floatError(fusedMulAdd(convert<double>(a), convert<double>(b), D(-convert<double>(x))));
   }
   // MulOp<float>::error: ErrorForMul<float>, in float
@@ -219,17 +221,19 @@ struct OpDiv<float, N> {
   static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a / b; }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
+#ifdef VERROU_DENORM_HACKS_FLOAT
+    // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
+    // smaller dividends: scalar operators (remainder in double)
+    return regularResult(x) && inRange(a, floatExactRemainderLimit, std::numeric_limits<float>::max());
+#else
     return regularResult(x);
+#endif
   }
   static V signError (const V& a, const V& b, const V& x) {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
     // 0 if it is zero (only the sign is used: sign of the remainder times
     // the sign of b, b being finite and non-zero)
-#ifdef VERROU_DENORM_HACKS_FLOAT
-    const V r = signToFloat(-fusedMulAdd(convert<double>(x), convert<double>(b), D(-convert<double>(a))));
-#else
     const V r = clamp(-fusedMulAdd(x, b, V(-a)) * 0x1p100f, -1.f, 1.f);
-#endif
     return r * clamp(b * 0x1p100f, -1.f, 1.f);
   }
   static V error (const V& a, const V& b, const V& x) { return -fusedMulAdd(x, b, V(-a)) / b; }
@@ -260,15 +264,16 @@ struct OpSqrt<float, N> {
   static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a); }
   static V nearest (const V& a, const V& b) { return squareRoot(a); }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
+#ifdef VERROU_DENORM_HACKS_FLOAT
+    // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
+    // smaller arguments: scalar operators (remainder in double)
+    return a >= floatExactRemainderLimit && a <= Limits<float>::high;
+#else
     return a >= Limits<float>::minNormal && a <= Limits<float>::high;
+#endif
   }
   static V signError (const V& a, const V& b, const V& x) {
-#ifdef VERROU_DENORM_HACKS_FLOAT
-    const D xd = convert<double>(x);
-    return signToFloat(fusedMulAdd(D(-xd), xd, convert<double>(a)));
-#else
-    return fusedMulAdd(V(-x), x, a);
-#endif
+    return fusedMulAdd(V(-x), x, a); // sameSignOfErrorForSqrt<float>
   }
   // SqrtOp<float>::error: the remainder in float, divided by 2*x in double
   static V error (const V& a, const V& b, const V& x) {

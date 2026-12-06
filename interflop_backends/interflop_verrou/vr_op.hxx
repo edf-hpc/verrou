@@ -481,6 +481,12 @@ public:
 };
 
 
+// Float multiplication, division and square root: above this result,
+// dividend or argument, the error (remainder) computed in float with a FMA
+// does not underflow, hence is exact (below, the denormal hack of float
+// computes it in double)
+constexpr float floatExactRemainderLimit = float(1. / (1ULL << 50) / (1ULL << 50)); // 2^-100
+
 template<class REALTYPE>
 class sameSignOfErrorForMul;
 
@@ -524,6 +530,14 @@ public:
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
 #ifdef VERROU_DENORM_HACKS_FLOAT
+#ifdef USE_VERROU_FMA
+    // |c| >= 2^-100: the error is a multiple of 2^(e_a+e_b-46) >= 2^-147,
+    // exact in float (vr_simd_op.hxx: same limit)
+    const RealType absC(c >= 0 ? c : -c);
+    if(absC >= floatExactRemainderLimit){
+      return vr_fma(p.arg1,p.arg2,-c);
+    }
+#endif
     const double p1d=(double)p.arg1;
     const double p2d=(double)p.arg2;
     const double cd=(double)c;
@@ -681,6 +695,14 @@ public:
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
 #ifdef VERROU_DENORM_HACKS_FLOAT
+#ifdef USE_VERROU_FMA
+    // |x| >= 2^-100: c*y is a multiple of 2^(e_x-47) >= 2^-149, the remainder
+    // computed in float is exact (vr_simd_op.hxx: same limit)
+    const RealType absX(p.arg1 >= 0 ? p.arg1 : -p.arg1);
+    if(absX >= floatExactRemainderLimit){
+      return apply_float(p,c);
+    }
+#endif
     return apply_double(p,c);
 #else
     return apply_float(p,c);
@@ -1039,6 +1061,13 @@ public:
 #ifndef VERROU_DENORM_HACKS_FLOAT
     return apply_float(p,c);
 #else
+#ifdef USE_VERROU_FMA
+    // a >= 2^-100: x*x is a multiple of 2^(e_a-47) >= 2^-149, the remainder
+    // computed in float is exact (vr_simd_op.hxx: same limit)
+    if(p.arg1 >= floatExactRemainderLimit){
+      return apply_float(p,c);
+    }
+#endif
     return apply_double(p,c);
 #endif
   }

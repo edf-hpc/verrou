@@ -19,7 +19,9 @@ CONFIGS=none all
 FLAGS_none=
 FLAGS_all=-DVERROU_DENORM_HACKS_FLOAT -DVERROU_DENORM_HACKS_DOUBLE
 
-TESTS=$(addprefix test_special_,$(CONFIGS))
+# directed rounding of float near the underflow (test_directed.cxx): with the
+# denormal hack of float (without it, the operations are not all perturbed)
+TESTS=$(addprefix test_special_,$(CONFIGS)) test_directed
 
 .PHONY: check clean
 
@@ -30,6 +32,9 @@ check: $(TESTS)
 
 test_special_%: test_special.cxx $(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEND)/*.hxx)
 	g++ $(FLAGS) $(FLAGS_$*) -DTEST_CONFIG='"$*"' -o $@ test_special.cxx $(BACKEND_SRC)
+
+test_directed: test_directed.cxx $(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEND)/*.hxx)
+	g++ $(FLAGS) -DVERROU_DENORM_HACKS_FLOAT -o $@ test_directed.cxx $(BACKEND_SRC)
 
 clean:
 	rm -f $(TESTS)
