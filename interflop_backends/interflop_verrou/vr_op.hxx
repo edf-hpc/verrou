@@ -443,14 +443,10 @@ public:
   typedef REALTYPE RealType;
   static inline RealType apply(const RealType& a, const RealType& b, const RealType& x){
     /*Provient de "Accurate Sum and dot product" OGITA RUMP OISHI */
-#ifdef    USE_VERROU_FMA
-    return vr_fma(a,b,-x);
-#else
-    return noFma(a,b,x);
-#endif
+    if constexpr (vr_useFma) return vr_fma(a,b,-x);
+    else return noFma(a,b,x);
   }
 
-#ifndef USE_VERROU_FMA
   // float: the error is exact in double (product of two floats), rounded once
   // to float as the FMA does. The split of dekker would underflow near the
   // denormals (wrong sign of the error: nearness, sr_monotonic).
@@ -505,7 +501,6 @@ public:
 
     return (((a1*b1-x)+a1*b2+a2*b1)+a2*b2);
   }
-#endif
 
   static inline void split(RealType a, RealType& x, RealType& y){
     //    const RealType factor=134217729; //((2^27)+1); /*27 en double*/
@@ -567,14 +562,14 @@ public:
   typedef vr_packArg<RealType,2> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-#ifdef USE_VERROU_FMA
-    // |c| >= 2^-100: the error is a multiple of 2^(e_a+e_b-46) >= 2^-147,
-    // exact in float (vr_simd_op.hxx: same limit)
-    const RealType absC(c >= 0 ? c : -c);
-    if(absC >= floatExactRemainderLimit){
-      return vr_fma(p.arg1,p.arg2,-c);
+    if constexpr (vr_useFma){
+      // |c| >= 2^-100: the error is a multiple of 2^(e_a+e_b-46) >= 2^-147,
+      // exact in float (vr_simd_op.hxx: same limit)
+      const RealType absC(c >= 0 ? c : -c);
+      if(absC >= floatExactRemainderLimit){
+	return vr_fma(p.arg1,p.arg2,-c);
+      }
     }
-#endif
     // error exact in double (product of two floats); its sign only: the
     // error itself may underflow in float
     const double p1d=(double)p.arg1;
@@ -696,29 +691,27 @@ public:
   };
 
   static inline RealType remainder (const RealType& x,const RealType& y,const RealType& c) {
-#ifdef    USE_VERROU_FMA
-    return -vr_fma(c,y,-x);
-#else
-    constexpr RealType limit(splitLimit<RealType>());
-    if(x > limit || x < -limit){
-      // c*y may overflow : x and the largest factor are scaled down (exactly as they are large)
-      constexpr RealType down(splitDown<RealType>());
-      if((c>0 ? c : -c) >= (y>0 ? y : -y)){
-	return remainderDekker(x*down,y,c*down);
+    if constexpr (vr_useFma){
+      return -vr_fma(c,y,-x);
+    }else{
+      constexpr RealType limit(splitLimit<RealType>());
+      if(x > limit || x < -limit){
+	// c*y may overflow : x and the largest factor are scaled down (exactly as they are large)
+	constexpr RealType down(splitDown<RealType>());
+	if((c>0 ? c : -c) >= (y>0 ? y : -y)){
+	  return remainderDekker(x*down,y,c*down);
+	}
+	return remainderDekker(x*down,y*down,c);
       }
-      return remainderDekker(x*down,y*down,c);
+      return remainderDekker(x,y,c);
     }
-    return remainderDekker(x,y,c);
-#endif
   };
 
-#ifndef USE_VERROU_FMA
   static inline RealType remainderDekker (const RealType& x,const RealType& y,const RealType& c) {
     RealType u,uu;
     MulOp<RealType>::twoProd(c,y,u,uu);
     return x-u-uu;
   };
-#endif
 };
 
 
@@ -730,35 +723,20 @@ public:
   typedef vr_packArg<RealType,2> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-#ifdef USE_VERROU_FMA
-    // |x| >= 2^-100: c*y is a multiple of 2^(e_x-47) >= 2^-149, the remainder
-    // computed in float is exact (vr_simd_op.hxx: same limit)
-    const RealType absX(p.arg1 >= 0 ? p.arg1 : -p.arg1);
-    if(absX >= floatExactRemainderLimit){
-      return apply_float(p,c);
+    if constexpr (vr_useFma){
+      // |x| >= 2^-100: c*y is a multiple of 2^(e_x-47) >= 2^-149, the remainder
+      // computed in float is exact (vr_simd_op.hxx: same limit)
+      const RealType absX(p.arg1 >= 0 ? p.arg1 : -p.arg1);
+      if(absX >= floatExactRemainderLimit){
+	return apply_float(p,c);
+      }
     }
-#endif
     return apply_double(p,c); // the remainder may underflow in float
   }
 
-  static inline RealType apply_double (const PackArgs& p,const RealType& c) {
-    const double x((double)p.arg1);
-    const double y((double) p.arg2);
-#ifdef    USE_VERROU_FMA
-    const double r=-vr_fma((double)c,y,-x);
-#else
-    const double r=x-(double)c*y; // c*y is exact in double
-#endif
-
-    if(r>0){return p.arg2;}
-    if(r<0){return -p.arg2;}
-    //if(r==0){
-    return 0.;
-    //}
-  };
-
-#ifdef    USE_VERROU_FMA
-  // only above floatExactRemainderLimit (exact remainder)
+  // only above floatExactRemainderLimit (exact remainder), with FMA (template:
+  // not instantiated without FMA, where vr_fma is not defined)
+  template<bool FMA=vr_useFma>
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
     const RealType x(p.arg1);
     const RealType y(p.arg2);
@@ -767,7 +745,20 @@ public:
     if(r<0){return -p.arg2;}
     return 0.;
   };
-#endif
+
+  static inline RealType apply_double (const PackArgs& p,const RealType& c) {
+    const double x((double)p.arg1);
+    const double y((double) p.arg2);
+    double r;
+    if constexpr (vr_useFma) r=-vr_fma((double)c,y,-x);
+    else r=x-(double)c*y; // c*y is exact in double
+
+    if(r>0){return p.arg2;}
+    if(r<0){return -p.arg2;}
+    //if(r==0){
+    return 0.;
+    //}
+  };
 };
 
 
@@ -795,14 +786,14 @@ public:
   static inline RealType error (const PackArgs& p, const RealType& c) {
     const RealType & x(p.arg1);
     const RealType & y(p.arg2);
-#ifdef    USE_VERROU_FMA
-    const RealType r=-vr_fma(c,y,-x);
-    return r/y;
-#else
-    RealType u,uu;
-    MulOp<RealType>::twoProd(c,y,u,uu);
-    return ( x-u-uu)/y ;
-#endif
+    if constexpr (vr_useFma){
+      const RealType r=-vr_fma(c,y,-x);
+      return r/y;
+    }else{
+      RealType u,uu;
+      MulOp<RealType>::twoProd(c,y,u,uu);
+      return ( x-u-uu)/y ;
+    }
   };
 
   static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
@@ -866,14 +857,14 @@ public:
   static inline uint32_t getHash(){return (uint32_t)opHash::maddHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
 
   static RealType inline nearestOp (const PackArgs& p) {
-#ifdef    USE_VERROU_FMA
-    const RealType & a(p.arg1);
-    const RealType & b(p.arg2);
-    const RealType & c(p.arg3);
-    return vr_fma(a,b,c);
-#else
-    return 0./0.;
-#endif
+    if constexpr (vr_useFma){
+      const RealType & a(p.arg1);
+      const RealType & b(p.arg2);
+      const RealType & c(p.arg3);
+      return vr_fma(a,b,c);
+    }else{
+      return 0./0.;
+    }
   };
 
   static inline RealType error (const PackArgs& p, const RealType& z) {
@@ -1065,13 +1056,13 @@ public:
   static inline RealType apply (const PackArgs& p,const RealType& c) {
     const RealType a(p.arg1) ;
     const RealType x(c);
-#ifdef    USE_VERROU_FMA
-    return vr_fma(-x,x,a) ;
-#else
-    RealType u,uu;
-    MulOp<RealType>::twoProd(x,x,u,uu);
-    return ((a-u)-uu);
-#endif
+    if constexpr (vr_useFma){
+      return vr_fma(-x,x,a) ;
+    }else{
+      RealType u,uu;
+      MulOp<RealType>::twoProd(x,x,u,uu);
+      return ((a-u)-uu);
+    }
   };
 };
 
@@ -1084,39 +1075,40 @@ public:
   typedef vr_packArg<RealType,1> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-#ifdef USE_VERROU_FMA
-    // a >= 2^-100: x*x is a multiple of 2^(e_a-47) >= 2^-149, the remainder
-    // computed in float is exact (vr_simd_op.hxx: same limit)
-    if(p.arg1 >= floatExactRemainderLimit){
-      return apply_float(p,c);
+    if constexpr (vr_useFma){
+      // a >= 2^-100: x*x is a multiple of 2^(e_a-47) >= 2^-149, the remainder
+      // computed in float is exact (vr_simd_op.hxx: same limit)
+      if(p.arg1 >= floatExactRemainderLimit){
+	return apply_float(p,c);
+      }
     }
-#endif
     return apply_double(p,c); // the remainder may underflow in float
   }
 
   static inline RealType apply_double (const PackArgs& p,const RealType& c) {
     const double a(p.arg1) ;
     const double x(c);
-#ifdef    USE_VERROU_FMA
-    const double res=vr_fma(-x,x,a) ;
-#else
-    double u,uu;
-    MulOp<double>::twoProd(x,x,u,uu);
-    const double res ((a-u)-uu) ;
-#endif
+    double res;
+    if constexpr (vr_useFma){
+      res=vr_fma(-x,x,a) ;
+    }else{
+      double u,uu;
+      MulOp<double>::twoProd(x,x,u,uu);
+      res=(a-u)-uu;
+    }
     if(res==0.) return 0.;
     if(res<0) return -1.;
     return 1.; //to avoid flush to zero during double to float cast
   };
 
-#ifdef    USE_VERROU_FMA
-  // only above floatExactRemainderLimit (exact remainder)
+  // only above floatExactRemainderLimit (exact remainder), with FMA (template:
+  // not instantiated without FMA, where vr_fma is not defined)
+  template<bool FMA=vr_useFma>
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
     const float a(p.arg1) ;
     const float x(c);
     return vr_fma(-x,x, a) ;
   };
-#endif
 };
 
 
@@ -1141,13 +1133,13 @@ public:
 
   static inline RealType error (const PackArgs& p, const RealType& z) {
     const RealType & a(p.arg1);
-#ifdef    USE_VERROU_FMA
-    return vr_fma(-z,z,a) / (2.*z);
-#else
-    RealType u,uu;
-    MulOp<RealType>::twoProd(z,z,u,uu);
-    return ((a-u)-uu)  / (2.*z);
-#endif
+    if constexpr (vr_useFma){
+      return vr_fma(-z,z,a) / (2.*z);
+    }else{
+      RealType u,uu;
+      MulOp<RealType>::twoProd(z,z,u,uu);
+      return ((a-u)-uu)  / (2.*z);
+    }
   };
 
   static inline RealType sameSignOfError (const PackArgs& p,const RealType& z) {

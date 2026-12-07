@@ -33,6 +33,18 @@
 
 #pragma once
 
+// vr_useFma: vr_fma is defined (configure --enable-verrou-fma). Otherwise it is
+// only declared: the calls are in the branches of if constexpr (vr_useFma),
+// discarded without FMA
+#ifdef    USE_VERROU_FMA
+constexpr bool vr_useFma=true;
+#else
+constexpr bool vr_useFma=false;
+#endif
+
+template<class REALTYPE>
+inline REALTYPE vr_fma(const REALTYPE&, const REALTYPE&, const REALTYPE&);
+
 #ifdef    USE_VERROU_FMA
 
 #if defined(VGA_amd64) || defined(__x86_64__)
@@ -42,10 +54,6 @@
 #if defined(VGA_arm64) || defined(__aarch64__)
 #include "arm_neon.h"
 #endif
-
-
-template<class REALTYPE>
-inline REALTYPE vr_fma(const REALTYPE&, const REALTYPE&, const REALTYPE&);
 
 
 #if defined(__x86_64__)
