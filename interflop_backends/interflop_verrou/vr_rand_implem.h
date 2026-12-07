@@ -99,7 +99,7 @@ inline void vr_rand_setSeed (Vr_Rand * r, uint64_t c) {
   r->p=p;
 }
 
-uint64_t libmMask=457547457;
+constexpr uint64_t libmMask=457547457;
 
 inline void vr_rand_setSeed_for_libm (Vr_Rand * r, uint64_t c) {
   r->count_   = 0;

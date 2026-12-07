@@ -752,7 +752,7 @@ public:
 
 #ifdef DEBUG_PRINT_OP
   static inline void printDebug(const PackArgs& p, const RealType* res){
-    static const int nbParam= OP::PackArgs::nb;
+    constexpr int nbParam= OP::PackArgs::nb;
 
     double args[nbParam];
     const double resDouble(*res);

@@ -97,7 +97,7 @@ inline uint32_t realToUint32_reinterpret_cast(const float x)
 
 template<class REALTYPE>
 struct vr_packArg<REALTYPE,1>{
-  static const int nb= 1;
+  static constexpr int nb= 1;
   typedef REALTYPE RealType;
 
   inline vr_packArg(const RealType& v1):arg1(v1)
@@ -118,7 +118,7 @@ struct vr_packArg<REALTYPE,1>{
 
 template<class REALTYPE>
 struct vr_packArg<REALTYPE,2>{
-  static const int nb= 2;
+  static constexpr int nb= 2;
   typedef REALTYPE RealType;
 
   vr_packArg(const RealType& v1,const RealType& v2):arg1(v1),arg2(v2)
@@ -147,7 +147,7 @@ template<class REALTYPE>
 struct packargsIntReal{
 public:
 
-  static const int nb= 2;
+  static constexpr int nb= 2;
   typedef REALTYPE RealType;
 
   inline packargsIntReal(const int& v1, const REALTYPE& v2):arg1(v1),arg2(v2)
@@ -172,7 +172,7 @@ public:
 
 template<class REALTYPE>
 struct vr_packArg<REALTYPE,3>{
-  static const int nb= 3;
+  static constexpr int nb= 3;
   typedef REALTYPE RealType;
 
   vr_packArg(const RealType& v1,const RealType& v2,const RealType& v3):arg1(v1),arg2(v2),arg3(v3){
@@ -405,35 +405,26 @@ public:
 
 
 
-//splitFactor used by MulOp
+// Split of the error-free product without FMA (ErrorForMul, twoProd):
+// - factor: 2^27+1 in double, 2^12+1 in float (half of the mantissa) ;
+// - above limit, the split or the partial products of ErrorForMul may
+//   overflow: the arguments are scaled by down (and 1/down).
 template<class REALTYPE>
-constexpr REALTYPE splitFactor();
+struct vr_split;
 
 template<>
-constexpr double splitFactor<double>(){
-  return 134217729; //((2^27)+1); /27 en double  sup(53/2) /
-}
+struct vr_split<double>{
+  static constexpr double factor = 134217729;
+  static constexpr double limit = 0x1p995;
+  static constexpr double down = 0x1p-30;
+};
 
 template<>
-constexpr float splitFactor<float>(){
-  return 4097; //((2^12)+1); / 24/2 en float/
-}
-
-//Above splitLimit, the split or the partial products of ErrorForMul (without FMA) may overflow :
-//the arguments are scaled by splitDown (and 1/splitDown)
-template<class REALTYPE>
-constexpr REALTYPE splitLimit();
-template<>
-constexpr double splitLimit<double>(){ return 0x1.p995;}
-template<>
-constexpr float splitLimit<float>(){ return 0x1.p115f;}
-
-template<class REALTYPE>
-constexpr REALTYPE splitDown();
-template<>
-constexpr double splitDown<double>(){ return 1./0x1.p30;}
-template<>
-constexpr float splitDown<float>(){ return 1.f/0x1.p14f;}
+struct vr_split<float>{
+  static constexpr float factor = 4097;
+  static constexpr float limit = 0x1p115f;
+  static constexpr float down = 0x1p-14f;
+};
 
 
 
@@ -461,7 +452,7 @@ public:
       // dekker underflow: the arguments below 1 and x are scaled up
       // exactly (as in sameSignOfErrorForMul<double>), then the error is
       // scaled down (rounded, its sign kept or zero)
-      constexpr double shift(0x1.p600);
+      constexpr double shift(0x1p600);
       double as=a, bs=b, xs=x;
       int nbShift=0;
       if(as < 1. && as > -1.){
@@ -476,8 +467,8 @@ public:
       }
       return e;
     }
-    constexpr double limit(splitLimit<double>());
-    constexpr double down(splitDown<double>());
+    constexpr double limit(vr_split<double>::limit);
+    constexpr double down(vr_split<double>::down);
     if(x > limit || x < -limit){
       // the largest argument and x are scaled down (exactly as they are large)
       const bool aIsLargest= (a>0 ? a : -a) >= (b>0 ? b : -b);
@@ -503,8 +494,7 @@ public:
   }
 
   static inline void split(RealType a, RealType& x, RealType& y){
-    //    const RealType factor=134217729; //((2^27)+1); /*27 en double*/
-    constexpr RealType factor(splitFactor<RealType>());
+    constexpr RealType factor(vr_split<RealType>::factor);
     const RealType c=factor*a;
     x=(c-(c-a));
     y=(a-x);
@@ -518,7 +508,7 @@ public:
 // where it is exact, and only its sign is kept (unitTest/specialValues/
 // test_directed.cxx: without it, the operations rounded near the underflow
 // are not perturbed)
-constexpr float floatExactRemainderLimit = float(1. / (1ULL << 50) / (1ULL << 50)); // 2^-100
+constexpr float floatExactRemainderLimit = 0x1p-100f;
 
 template<class REALTYPE>
 class sameSignOfErrorForMul;
@@ -539,7 +529,7 @@ public:
     RealType arg1=p.arg1;
     RealType arg2=p.arg2;
     RealType cshift=c;
-    constexpr RealType shift(0x1.p600);
+    constexpr RealType shift(0x1p600);
     constexpr RealType mone(-1.);
     if(arg1 < 1. && arg1 >mone){
       arg1 *= shift;
@@ -684,7 +674,7 @@ public:
   static inline RealType apply (const PackArgs& p,const RealType& c) {
     // Below this limit the remainder may underflow : x and c are shifted
     constexpr RealType limit(1e-270);
-    constexpr RealType shift(0x1.p500);
+    constexpr RealType shift(0x1p500);
     const RealType & x(p.arg1);
     const RealType r= (x >= limit || x <= -limit) ? remainder(x,p.arg2,c) : remainder(x*shift,p.arg2,c*shift);
     return p.arg2>0 ? r : -r; // r*y could underflow
@@ -694,10 +684,10 @@ public:
     if constexpr (vr_useFma){
       return -vr_fma(c,y,-x);
     }else{
-      constexpr RealType limit(splitLimit<RealType>());
+      constexpr RealType limit(vr_split<RealType>::limit);
       if(x > limit || x < -limit){
 	// c*y may overflow : x and the largest factor are scaled down (exactly as they are large)
-	constexpr RealType down(splitDown<RealType>());
+	constexpr RealType down(vr_split<RealType>::down);
 	if((c>0 ? c : -c) >= (y>0 ? y : -y)){
 	  return remainderDekker(x*down,y,c*down);
 	}
