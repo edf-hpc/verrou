@@ -70,6 +70,14 @@ inline uint32_t getTypeHash<double>(){return typeHash::doubleHash;}
 template<class REALTYPE, int NB>
 struct vr_packArg;
 
+// Result of an error-free transformation (twoSum, twoProd, split):
+// value + error = exact result
+template<class REALTYPE>
+struct vr_twoTerms{
+  REALTYPE value;
+  REALTYPE error;
+};
+
 
 /*
  * takes a real number and returns a uint64_t by reinterpreting its bits, NOT casting it
@@ -122,10 +130,6 @@ struct vr_packArg<REALTYPE,2>{
   typedef REALTYPE RealType;
 
   vr_packArg(const RealType& v1,const RealType& v2):arg1(v1),arg2(v2)
-  {
-  };
-
-  vr_packArg(const std::pair<const REALTYPE&, const REALTYPE&>& pair):arg1(pair.first),arg2(pair.second)
   {
   };
 
@@ -296,17 +300,17 @@ public:
   static inline void check(const PackArgs& p,const RealType & c){
   }
 
-  static inline void twoSum(const RealType& a,const RealType& b, RealType& x, RealType& y){
+  static inline vr_twoTerms<RealType> twoSum(const RealType& a,const RealType& b){
     const PackArgs p(a,b);
-    x=AddOp<REAL>::nearestOp(p);
-    y=AddOp<REAL>::error(p,x);
+    const RealType x=AddOp<REAL>::nearestOp(p);
+    return {x, AddOp<REAL>::error(p,x)};
   }
 
 
   template<class RANDSCOM>
   static inline typename RANDSCOM::TypeOut hashCom(const RANDSCOM& r,const PackArgs& p){
-    const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,p.arg2));
-    const PackArgs pnew(pminmax);
+    const auto [lo, hi] = std::minmax(p.arg1,p.arg2);
+    const PackArgs pnew(lo, hi);
     const uint32_t hashOp(AddOp<RealType>::getHash());
     return r.hash(pnew, hashOp);
   }
@@ -317,15 +321,15 @@ public:
       if( p.arg2 >0){
 	// p.arg1 >0  p.arg2 >0
 	const uint32_t hashOp(AddOp<RealType>::getHash());
-	const std::pair<const RealType&, const RealType&> pminmax(std::minmax(p.arg1,p.arg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(p.arg1,p.arg2);
+	const PackArgs pnew(lo, hi);
 	return r.hash(pnew, hashOp);
       }else{
 	// p.arg1 >0  p.arg2 <0
 	const uint32_t hashOp(SubOp<RealType>::getHash());
 	const RealType mparg2(-p.arg2);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,mparg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(p.arg1,mparg2);
+	const PackArgs pnew(lo, hi);
 	return r.hash(pnew, hashOp);
       }
     }else{//p.arg1<0
@@ -333,16 +337,16 @@ public:
 	// p.arg1 <0  p.arg2 >0
 	const uint32_t hashOp(SubOp<RealType>::getHash());
 	const RealType mparg1(-p.arg1);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(mparg1,p.arg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(mparg1,p.arg2);
+	const PackArgs pnew(lo, hi);
 	return r.hashBar(pnew, hashOp);
       }else{
 	// p.arg1 <0  p.arg2 <0
 	const uint32_t hashOp(AddOp<RealType>::getHash());
 	const RealType mparg1(-p.arg1);
 	const RealType mparg2(-p.arg2);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(mparg1,mparg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(mparg1,mparg2);
+	const PackArgs pnew(lo, hi);
 	return r.hashBar(pnew,hashOp);
       }
     }
@@ -485,19 +489,17 @@ public:
   }
 
   static inline RealType dekker(const RealType& a, const RealType& b, const RealType& x){
-    RealType a1,a2;
-    RealType b1,b2;
-    ErrorForMul<RealType>::split(a,a1,a2);
-    ErrorForMul<RealType>::split(b,b1,b2);
+    const auto [a1, a2] = ErrorForMul<RealType>::split(a);
+    const auto [b1, b2] = ErrorForMul<RealType>::split(b);
 
     return (((a1*b1-x)+a1*b2+a2*b1)+a2*b2);
   }
 
-  static inline void split(RealType a, RealType& x, RealType& y){
+  static inline vr_twoTerms<RealType> split(RealType a){
     constexpr RealType factor(vr_split<RealType>::factor);
     const RealType c=factor*a;
-    x=(c-(c-a));
-    y=(a-x);
+    const RealType x=(c-(c-a));
+    return {x, a-x};
   }
 };
 
@@ -616,16 +618,16 @@ public:
   static inline void check(const PackArgs& p,const RealType & c){
   };
 
-  static inline void twoProd(const RealType& a,const RealType& b, RealType& x,RealType& y){
+  static inline vr_twoTerms<RealType> twoProd(const RealType& a,const RealType& b){
     const PackArgs p(a,b);
-    x=MulOp<REAL>::nearestOp(p);
-    y=MulOp<REAL>::error(p,x);
+    const RealType x=MulOp<REAL>::nearestOp(p);
+    return {x, MulOp<REAL>::error(p,x)};
   }
 
   template<class RANDSCOM>
   static inline typename RANDSCOM::TypeOut hashCom(const RANDSCOM& r,const PackArgs& p){
-    const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,p.arg2));
-    const PackArgs pnew(pminmax);
+    const auto [lo, hi] = std::minmax(p.arg1,p.arg2);
+    const PackArgs pnew(lo, hi);
     const uint32_t hashOp(MulOp<RealType>::getHash());
     return r.hash(pnew, hashOp);
   }
@@ -636,26 +638,26 @@ public:
     const uint32_t hashOp(MulOp<RealType>::getHash());
     if( p.arg1 >0 ){
       if( p.arg2 >0 ){
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,p.arg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(p.arg1,p.arg2);
+	const PackArgs pnew(lo, hi);
 	return r.hash(pnew,hashOp);
       }else{
 	const RealType mparg2(-p.arg2);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,mparg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(p.arg1,mparg2);
+	const PackArgs pnew(lo, hi);
 	return r.hashBar(pnew,hashOp);
       }
     }else{//p.arg1 <0
       if( p.arg2 >0){
 	const RealType mparg1(-p.arg1);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(mparg1,p.arg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(mparg1,p.arg2);
+	const PackArgs pnew(lo, hi);
 	return r.hashBar(pnew,hashOp);
       }else{
 	const RealType mparg1(-p.arg1);
 	const RealType mparg2(-p.arg2);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(mparg1,mparg2));
-	const PackArgs pnew(pminmax);
+	const auto [lo, hi] = std::minmax(mparg1,mparg2);
+	const PackArgs pnew(lo, hi);
 	return r.hash(pnew,hashOp);
       }
     }
@@ -698,8 +700,7 @@ public:
   };
 
   static inline RealType remainderDekker (const RealType& x,const RealType& y,const RealType& c) {
-    RealType u,uu;
-    MulOp<RealType>::twoProd(c,y,u,uu);
+    const auto [u, uu] = MulOp<RealType>::twoProd(c,y);
     return x-u-uu;
   };
 };
@@ -780,8 +781,7 @@ public:
       const RealType r=-vr_fma(c,y,-x);
       return r/y;
     }else{
-      RealType u,uu;
-      MulOp<RealType>::twoProd(c,y,u,uu);
+      const auto [u, uu] = MulOp<RealType>::twoProd(c,y);
       return ( x-u-uu)/y ;
     }
   };
@@ -863,11 +863,8 @@ public:
     const RealType & x(p.arg2);
     const RealType & b(p.arg3);
 
-    RealType ph,pl;
-    MulOp<RealType>::twoProd(a,x, ph,pl);
-
-    RealType uh,ul;
-    AddOp<RealType>::twoSum(b,ph, uh,ul);
+    const auto [ph, pl] = MulOp<RealType>::twoProd(a,x);
+    const auto [uh, ul] = AddOp<RealType>::twoSum(b,ph);
 
     const RealType t(uh-z);
     return (t+(pl+ul)) ;
@@ -886,8 +883,8 @@ public:
 
   template<class RANDSCOM>
   static inline typename RANDSCOM::TypeOut hashCom(const RANDSCOM& r,const PackArgs& p){
-    const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,p.arg2));
-    const vr_packArg<RealType,3> pnew(pminmax.first, pminmax.second, p.arg3);
+    const auto [lo, hi] = std::minmax(p.arg1,p.arg2);
+    const vr_packArg<RealType,3> pnew(lo, hi, p.arg3);
     const uint32_t hashOp(MAddOp::getHash());
     return r.hash(pnew,hashOp);
   }
@@ -920,56 +917,56 @@ public:
     const uint32_t hashOp(MAddOp::getHash());
     if(p.arg1 >0){
       if(p.arg2 >0){
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,p.arg2));
+	const auto [lo, hi] = std::minmax(p.arg1,p.arg2);
 	if(p.arg3 >0){
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,p.arg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,p.arg3);
 	  //evenNumPositive: False
 	  return r.hash( pnew,hashOp);
 	}else{//p.arg3<0
 	  //evenNumPositive: True
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,p.arg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,p.arg3);
 	  return r.hashBar(pnew,hashOp);
 	}
       }else{//p.arg2<0
 	const RealType mparg2(-p.arg2);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(p.arg1,mparg2));
+	const auto [lo, hi] = std::minmax(p.arg1,mparg2);
 	if(p.arg3 >0){
 	  //evenNumPositive: True
 	  const RealType mparg3(-p.arg3);
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,mparg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,mparg3);
 	  return r.hash(pnew,hashOp);
 	}else{//p.arg3<0
 	  //evenNumPositive: False
 	  const RealType mparg3(-p.arg3);
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,mparg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,mparg3);
 	  return r.hashBar(pnew, hashOp);
 	}
       }
     }else{//p.arg1<0
       const RealType mparg1(-p.arg1);
       if(p.arg2 >0){
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(mparg1,p.arg2));
+	const auto [lo, hi] = std::minmax(mparg1,p.arg2);
 	if(p.arg3 >0){
 	  //evenNumPositive: True
 	  const RealType mparg3(-p.arg3);
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,mparg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,mparg3);
 	  return r.hash(pnew,hashOp);
 	}else{//p.arg3<0
 	  //evenNumPositive: False
 	  const RealType mparg3(-p.arg3);
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,mparg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,mparg3);
 	  return r.hashBar(pnew, hashOp);
 	}
       }else{//p.arg1<0 p.arg2<0
 	const RealType mparg2(-p.arg2);
-	const std::pair<const RealType&,const RealType&> pminmax(std::minmax(mparg1,mparg2));
+	const auto [lo, hi] = std::minmax(mparg1,mparg2);
 	if(p.arg3 >0){
 	  //evenNumPositive: False
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,p.arg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,p.arg3);
 	  return r.hash( pnew,hashOp);
 	}else{//p.arg3<0
 	  //evenNumPositive: True
-	  const vr_packArg<RealType,3> pnew(pminmax.first,pminmax.second,p.arg3);
+	  const vr_packArg<RealType,3> pnew(lo,hi,p.arg3);
 	  return r.hashBar(pnew,hashOp);
 	}
       }
@@ -1049,8 +1046,7 @@ public:
     if constexpr (vr_useFma){
       return vr_fma(-x,x,a) ;
     }else{
-      RealType u,uu;
-      MulOp<RealType>::twoProd(x,x,u,uu);
+      const auto [u, uu] = MulOp<RealType>::twoProd(x,x);
       return ((a-u)-uu);
     }
   };
@@ -1082,8 +1078,7 @@ public:
     if constexpr (vr_useFma){
       res=vr_fma(-x,x,a) ;
     }else{
-      double u,uu;
-      MulOp<double>::twoProd(x,x,u,uu);
+      const auto [u, uu] = MulOp<double>::twoProd(x,x);
       res=(a-u)-uu;
     }
     if(res==0.) return 0.;
@@ -1126,8 +1121,7 @@ public:
     if constexpr (vr_useFma){
       return vr_fma(-z,z,a) / (2.*z);
     }else{
-      RealType u,uu;
-      MulOp<RealType>::twoProd(z,z,u,uu);
+      const auto [u, uu] = MulOp<RealType>::twoProd(z,z);
       return ((a-u)-uu)  / (2.*z);
     }
   };
