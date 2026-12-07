@@ -93,10 +93,24 @@ inline void store (const V& v, typename V::value_type* p) {
   v.copy_to(p, stdx::element_aligned);
 }
 
-// a*b+c with one rounding
+// a*b+c with one rounding. Element by element, the vectorizer of gcc (SLP)
+// makes one instruction of it, but not in every context (size of the
+// function, register pressure): N scalar FMA and shuffles. The intrinsics
+// for the native vectors of x86.
 template<class V>
 inline V fusedMulAdd (const V& a, const V& b, const V& c) {
   typedef typename V::value_type T;
+#if defined(__x86_64__) && defined(__FMA__) && !defined(VR_SIMD_FIXED_SIZE)
+  if constexpr (sizeof(V) == 32 && sizeof(T) == sizeof(float)) {
+    return __builtin_bit_cast(V, _mm256_fmadd_ps(__builtin_bit_cast(__m256, a), __builtin_bit_cast(__m256, b), __builtin_bit_cast(__m256, c)));
+  } else if constexpr (sizeof(V) == 32 && sizeof(T) == sizeof(double)) {
+    return __builtin_bit_cast(V, _mm256_fmadd_pd(__builtin_bit_cast(__m256d, a), __builtin_bit_cast(__m256d, b), __builtin_bit_cast(__m256d, c)));
+  } else if constexpr (sizeof(V) == 16 && sizeof(T) == sizeof(float)) {
+    return __builtin_bit_cast(V, _mm_fmadd_ps(__builtin_bit_cast(__m128, a), __builtin_bit_cast(__m128, b), __builtin_bit_cast(__m128, c)));
+  } else if constexpr (sizeof(V) == 16 && sizeof(T) == sizeof(double)) {
+    return __builtin_bit_cast(V, _mm_fmadd_pd(__builtin_bit_cast(__m128d, a), __builtin_bit_cast(__m128d, b), __builtin_bit_cast(__m128d, c)));
+  }
+#endif
   return V([&](auto i) {
       if constexpr (sizeof(T) == sizeof(float)) {
         return __builtin_fmaf(T(a[i]), T(b[i]), T(c[i]));
