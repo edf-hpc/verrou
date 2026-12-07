@@ -315,8 +315,10 @@ public:
     return r.hash(pnew, hashOp);
   }
 
+  // hashScom: always inlined (one hash per branch of the signs: without it,
+  // gcc does not inline it in the scalar operators, one call per operation)
   template<class RANDSCOM>
-  static inline typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r,const PackArgs& p){
+  static inline __attribute__((always_inline)) typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r,const PackArgs& p){
     if( p.arg1 >0){//same sign
       if( p.arg2 >0){
 	// p.arg1 >0  p.arg2 >0
@@ -634,7 +636,7 @@ public:
 
 
   template<class RANDSCOM>
-  static inline typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r, const PackArgs& p){
+  static inline __attribute__((always_inline)) typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r, const PackArgs& p){
     const uint32_t hashOp(MulOp<RealType>::getHash());
     if( p.arg1 >0 ){
       if( p.arg2 >0 ){
@@ -805,7 +807,7 @@ public:
 
 
   template<class RANDSCOM>
-  static inline typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r, const PackArgs& p){
+  static inline __attribute__((always_inline)) typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r, const PackArgs& p){
     const uint32_t hashOp(DivOp::getHash());
     if( p.arg1 >0){
       if( p.arg2 >0){
@@ -890,7 +892,7 @@ public:
   }
 
   template<class RANDSCOM>
-  static inline typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r,const PackArgs& p){
+  static inline __attribute__((always_inline)) typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r,const PackArgs& p){
     if(p.arg3==0.){
       const vr_packArg<RealType,2> pnew(p.arg1, p.arg2);
       return MulOp<RealType>::hashScom(r,pnew);
@@ -1019,12 +1021,12 @@ public:
 
 
   template<class RANDSCOM>
-  static inline typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r,const PackArgs& p){
+  static inline __attribute__((always_inline)) typename RANDSCOM::TypeOut hashScom(const RANDSCOM& r,const PackArgs& p){
     const uint32_t hashOp(CastOp::getHash());
     if( p.arg1 >0){
       return r.hash(p, hashOp);
     }else{
-      const RealType mparg1(-p.arg1);
+      const RealTypeIn mparg1(-p.arg1);  // RealType: type of the output
       return r.hashBar(PackArgs(mparg1), hashOp);
     }
   }
