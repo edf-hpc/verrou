@@ -28,7 +28,7 @@ verrouConfigListHash={
 
 verrouConfigListCmpToStable={
     #good idea to keep the same definition of "current" and "current_fast" (see above)
-    "stable":       { "tag":"v2.5.0" ,"flags":"--enable-verrou-fma"},
+    "stable":       { "tag":"v2.7.0" ,"flags":"--enable-verrou-fma"},
     "current":      { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":""},
     "current_fast": { "valgrind":valgrind_version, "branch_verrou":branch ,"flags":"--enable-verrou-check-naninf=no"},
 }
@@ -62,6 +62,7 @@ valgrindConfigList={
     "v2.3.1":          {"file": "v2.3.1.tar.gz","url":"https://github.com/edf-hpc/verrou/releases/download/v2.3.1/valgrind-3.17.0_verrou-2.3.1.tar.gz"},
     "v2.4.0":          {"file": "v2.4.0.tar.gz","url":"https://github.com/edf-hpc/verrou/releases/download/v2.4.0/valgrind-3.20.0_verrou-2.4.0.tar.gz"},
     "v2.5.0":          {"file": "v2.5.0.tar.gz","url":"https://github.com/edf-hpc/verrou/releases/download/v2.5.0/valgrind-3.21.0_verrou-2.5.0.tar.gz"},
+    "v2.7.0":          {"file": "v2.7.0.tar.gz","url":"https://github.com/edf-hpc/verrou/releases/download/v2.7.0/valgrind-3.26.0_verrou-2.7.0.tar.gz"},
 }
 
 
