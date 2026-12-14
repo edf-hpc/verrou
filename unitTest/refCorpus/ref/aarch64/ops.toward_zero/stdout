@@ -4,8 +4,8 @@ dsub              776 862bf4fc932ad449
 dmul              776 23ac69a83e71bd8e
 ddiv              776 865785913d7c8beb
 dsqrt             776 25748f30862944eb
-dfma              776 d875dcbb01f7d7ca
-dfms              776 993bb1615bc45625
+dfma              776 0fd7d91a81615304
+dfms              776 112246df6d9e72b2
 dcvt2f            776 57369c389b77ecce
 dcvti             776 3557e4c8a5d12093
 fadd              776 78559e3991d2fcdb
@@ -20,8 +20,8 @@ neon_subpd        400 178573b006b52ebd
 neon_mulpd        400 78d1daf193ebb41c
 neon_divpd        400 8c69ad4d60e1495c
 neon_sqrtpd       400 fa72ab39072d190a
-neon_fmapd        400 9536563f3e211973
-neon_fmspd        400 5cbe0c3c1ae39133
+neon_fmapd        400 988cc88835c3c183
+neon_fmspd        400 b90da79b53c4ffee
 neon_addps        400 e7904b8696894d1a
 neon_divps        400 5ab6958f4c9a4b95
 neon_mulps        400 3a56b433d8f1ebce
