@@ -38,7 +38,9 @@ simdRoundings={"UPWARD":"ModeUpward", "DOWNWARD":"ModeDownward", "ZERO":"ModeZer
 # Modes whose SIMD version is only used for float: in double, the hash or the
 # draw of each lane dominates and the loop over the scalar operator is as
 # fast or faster (measured with unitTest/testPerf/vecBench.sh). sr_monotonic
-# and sr_smonotonic always loop.
+# and sr_smonotonic always loop: a LaneMode path (hash of the neighbour lane
+# by lane) was slower, double +5 to +40%, float mul +10 to +20%, other float
+# operations -15 to +30% (vecBench, December 2026); a vector hash is needed.
 simdFloatOnly=["RANDOM_DET", "RANDOM_COMDET", "NEARNESS", "NEARNESS_DET", "NEARNESS_COMDET", "NEARNESS_SCOMDET"]
 
 # --enable-verrou-vector-rng (VERROU_VECTOR_RNG): own draws in vector registers
