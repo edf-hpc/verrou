@@ -231,7 +231,8 @@ if test "$vg_cv_verrou_simd" != no; then
 ]], [[
       namespace stdx = std::experimental;
       stdx::fixed_size_simd<double, 4> a(1.), b(2.);
-      return stdx::all_of(a + b > 0.) ? 0 : 1;
+      // the SIMD operators also use __builtin_bit_cast
+      return (stdx::all_of(a + b > 0.) && __builtin_bit_cast(long long, 1.) > 0) ? 0 : 1;
     ]])],
     [AC_MSG_RESULT([yes]) ; vg_cv_verrou_simd=yes],
     [AC_MSG_RESULT([no])

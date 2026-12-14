@@ -47,7 +47,7 @@
 template<class REALTYPE>
 inline REALTYPE addToBits(REALTYPE a, typename vr_bits<REALTYPE>::Uint d){
   typedef typename vr_bits<REALTYPE>::Uint Uint;
-  return __builtin_bit_cast(REALTYPE, Uint(__builtin_bit_cast(Uint, a) + d));
+  return vr_bitCast<REALTYPE>(Uint(vr_bitCast<Uint>(a) + d));
 }
 
 // next floating-point value away from zero (toward zero): the bits of a

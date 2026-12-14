@@ -4,7 +4,9 @@
 #   one rounded downward or the one rounded upward ;
 # - test_directed.cxx: directed rounding of the float mul, div and sqrt near
 #   the underflow, compared to the exact rounding.
-# With FMA, and without (configure --enable-verrou-fma=no: other errors).
+# With FMA, and without (configure --enable-verrou-fma=no: other errors) ;
+# _nobitcast: with the union of vr_bitCast (compilers without
+# __builtin_bit_cast, vr_isNan.hxx).
 
 include ../flag.mk
 
@@ -18,7 +20,8 @@ COMMON_FLAGS=-O2 -g -Wall -fno-strict-aliasing -march=native $(AVX512FLAG) -ffp-
 FLAGS=$(COMMON_FLAGS) $(FMAFLAG) -DUSE_VERROU_FMA
 FLAGS_NOFMA=$(COMMON_FLAGS)
 
-TESTS=test_special test_directed test_special_nofma test_directed_nofma
+TESTS=test_special test_directed test_special_nofma test_directed_nofma \
+	test_special_nobitcast test_directed_nobitcast
 DEPS=$(BACKEND_SRC) $(wildcard $(BACKEND)/*.h $(BACKEND)/*.hxx)
 
 .PHONY: check clean
@@ -30,6 +33,9 @@ check: $(TESTS)
 
 test_%_nofma: test_%.cxx $(DEPS)
 	g++ $(FLAGS_NOFMA) -o $@ $< $(BACKEND_SRC)
+
+test_%_nobitcast: test_%.cxx $(DEPS)
+	g++ $(FLAGS) -DVR_NO_BUILTIN_BIT_CAST -o $@ $< $(BACKEND_SRC)
 
 test_%: test_%.cxx $(DEPS)
 	g++ $(FLAGS) -o $@ $< $(BACKEND_SRC)

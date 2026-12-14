@@ -2,3 +2,5 @@ test_special
 test_directed
 test_special_nofma
 test_directed_nofma
+test_special_nobitcast
+test_directed_nobitcast

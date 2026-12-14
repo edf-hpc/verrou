@@ -39,6 +39,29 @@
 #include "interflop_verrou.h"
 
 
+// The bits of x reinterpreted as a TO (same size): __builtin_bit_cast (gcc 11,
+// clang 9) when the compiler provides it, a union otherwise (type punning
+// defined by gcc and clang; no memcpy: the tool is linked without libc).
+// VR_NO_BUILTIN_BIT_CAST forces the union (tests).
+#if !defined(VR_NO_BUILTIN_BIT_CAST) && defined(__has_builtin)
+#if __has_builtin(__builtin_bit_cast)
+#define VR_HAVE_BUILTIN_BIT_CAST
+#endif
+#endif
+
+template<class TO, class FROM>
+inline TO vr_bitCast(const FROM& x){
+  static_assert(sizeof(TO)==sizeof(FROM), "vr_bitCast: different sizes");
+#ifdef VR_HAVE_BUILTIN_BIT_CAST
+  return __builtin_bit_cast(TO, x);
+#else
+  union { FROM from; TO to; } u;
+  u.from=x;
+  return u.to;
+#endif
+}
+
+
 // Unsigned and signed integers of the size of a float or a double, and the
 // masks of the exponent and of the mantissa. Not defined for the other
 // types: isNan, isNanInf, nextAwayFromZero and nextTowardZero do not compile
