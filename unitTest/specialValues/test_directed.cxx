@@ -1,12 +1,17 @@
-/* Directed rounding (upward, downward) of the float mul, div and sqrt of the
+/* Directed rounding (upward, downward) of the float mul, div and sqrt, of
+   the cast of double to float and of the float and double FMA of the
    verrou backend near the underflow, compared to the exact rounding: the
-   error of a float operation is exact in double (products of two floats).
+   error of a float operation is exact in double (products of two floats),
+   the one of the double FMA in __float128 (ranges chosen for it).
 
    Below the underflow, the error computed in float rounds to zero or
    changes sign, and the operation is not perturbed: the backend computes
    it in double (with the error in float: 43% of mul, 5% of div, 16% of
    sqrt wrong in these ranges). The results cover both sides of
    floatExactRemainderLimit (2^-100: error in float above, in double below).
+
+   The cast and the FMA rounded to zero or to a denormal kept the nearest
+   result when the error underflowed in the output type.
 
    test_special.cxx accepts any of the three results (nearest, downward,
    upward): it does not detect an operation which is not perturbed. */
@@ -44,8 +49,36 @@ static float randomFloat (int e) {
   return (gen() & 1) ? v : -v;
 }
 
+// normal double of exponent e (sign random), or denormal for e < -1022
+static double randomDouble (int e) {
+  double v;
+  if (e < -1022) {
+    v = std::ldexp((double)(1 + gen() % (UINT64_C(1) << 52)), -1074);
+  } else {
+    std::uniform_real_distribution<double> m(1., 2.);
+    v = std::ldexp(m(gen), e);
+  }
+  return (gen() & 1) ? v : -v;
+}
+
+// sign of the exact error of the result x of a*b+c, double: the product
+// (106 bits) and x-c (below 2^-990, on the grid of the denormals) are exact
+// in __float128
+[[maybe_unused]] static double errorFma (double a, double b, double c, double x) {
+  const __float128 p = (__float128)a * (__float128)b;
+  const __float128 r = (__float128)x - (__float128)c;
+  return p > r ? 1. : (p < r ? -1. : 0.);
+}
+
+// float: a*b exact in double, a*b+c-x exact in __float128 (below 106 bits)
+[[maybe_unused]] static double errorFma (float a, float b, float c, float x) {
+  const __float128 e = (__float128)((double)a * (double)b) + (__float128)c - (__float128)x;
+  return e > 0 ? 1. : (e < 0 ? -1. : 0.);
+}
+
 // directed rounding from the nearest result x and the sign of the exact error e
-static float directed (float x, double e, bool up) {
+template<class T>
+static T directed (T x, double e, bool up) {
   if (e > 0 && up) {
     return std::nextafter(x, INFINITY);
   }
@@ -55,17 +88,18 @@ static float directed (float x, double e, bool up) {
   return x;
 }
 
+template<class T>
 struct Counter {
   const char* name;
   long checks, failures;
   explicit Counter (const char* n) : name(n), checks(0), failures(0) {}
-  void check (float x, double e, float up, float down, float a, float b) {
+  void check (T x, double e, T up, T down, double a, double b) {
     checks += 2;
-    const float eu = directed(x, e, true), ed = directed(x, e, false);
+    const T eu = directed(x, e, true), ed = directed(x, e, false);
     if (up != eu || down != ed) {
       if (failures < 5) {
         fprintf(stderr, "%s(%a, %a): nearest %a, upward %a (expected %a), downward %a (expected %a)\n",
-                name, a, b, x, up, eu, down, ed);
+                name, a, b, (double)x, (double)up, (double)eu, (double)down, (double)ed);
       }
       failures += (up != eu) + (down != ed);
     }
@@ -74,7 +108,9 @@ struct Counter {
 
 int main () {
   verrou_set_panic_handler(&panic);
-  Counter cMul("mul"), cDiv("div"), cSqrt("sqrt");
+  Counter<float> cMul("mul float"), cDiv("div float"), cSqrt("sqrt float"), cCast("cast double to float");
+  Counter<float> cFmaF("fma float");
+  Counter<double> cFmaD("fma double");
   const int n = 200000;
   for (int k = 0; k < n; k++) {
     float x, u, d;
@@ -101,11 +137,46 @@ int main () {
     interflop_verrou_sqrt_float_UPWARD(a, &u, nullptr);
     interflop_verrou_sqrt_float_DOWNWARD(a, &d, nullptr);
     cSqrt.check(x, (double)a - (double)x * (double)x, u, d, a, 0.f);
+
+    // cast: doubles between 2^-170 and 2^-120 (float denormals and below)
+    const double ad = randomDouble(-120 - int(gen() % 51));
+    interflop_verrou_cast_double_to_float_NEAREST(ad, &x, nullptr);
+    interflop_verrou_cast_double_to_float_UPWARD(ad, &u, nullptr);
+    interflop_verrou_cast_double_to_float_DOWNWARD(ad, &d, nullptr);
+    cCast.check(x, ad - (double)x, u, d, ad, 0.);
+
+#ifdef USE_VERROU_FMA
+    // fma float: products between 2^-200 and 2^-110, c zero, of the same
+    // magnitude, or the opposite of the rounded product (cancellation)
+    a = randomFloat(-55 - int(gen() % 46));
+    b = randomFloat(-55 - int(gen() % 46));
+    float c = (gen() % 3 == 0) ? 0.f : (gen() % 2 ? randomFloat(-110 - int(gen() % 40)) : -(a * b));
+    interflop_verrou_madd_float_NEAREST(a, b, c, &x, nullptr);
+    interflop_verrou_madd_float_UPWARD(a, b, c, &u, nullptr);
+    interflop_verrou_madd_float_DOWNWARD(a, b, c, &d, nullptr);
+    cFmaF.check(x, errorFma(a, b, c, x), u, d, a, b);
+
+    // fma double: products between 2^-1130 and 2^-990, c zero, below 2^-1000
+    // or the opposite of the rounded product
+    {
+      const double a2 = randomDouble(-495 - int(gen() % 70)), b2 = randomDouble(-495 - int(gen() % 70));
+      const double c2 = (gen() % 3 == 0) ? 0. : (gen() % 2 ? randomDouble(-1000 - int(gen() % 74)) : -(a2 * b2));
+      double x2, u2, d2;
+      interflop_verrou_madd_double_NEAREST(a2, b2, c2, &x2, nullptr);
+      interflop_verrou_madd_double_UPWARD(a2, b2, c2, &u2, nullptr);
+      interflop_verrou_madd_double_DOWNWARD(a2, b2, c2, &d2, nullptr);
+      cFmaD.check(x2, errorFma(a2, b2, c2, x2), u2, d2, a2, b2);
+    }
+#endif
   }
   long failures = 0;
-  for (const Counter* c : {&cMul, &cDiv, &cSqrt}) {
-    printf("test_directed%s %s float: %ld checks, %ld failed\n", FMA_LABEL, c->name, c->checks, c->failures);
-    failures += c->failures;
-  }
+  auto print = [&failures] (const auto& c) {
+    printf("test_directed%s %s: %ld checks, %ld failed\n", FMA_LABEL, c.name, c.checks, c.failures);
+    failures += c.failures;
+  };
+  print(cMul); print(cDiv); print(cSqrt); print(cCast);
+#ifdef USE_VERROU_FMA
+  print(cFmaF); print(cFmaD);
+#endif
   return failures == 0 ? 0 : 1;
 }

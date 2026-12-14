@@ -183,7 +183,7 @@ struct nextTool{
     return nextTowardZero<RealType>(res);
   }
 
-  // SAFE (OP::may_round_to_zero): the safe or the unsafe version
+  // SAFE (OP::zero_result_may_be_inexact): the safe or the unsafe version
   template<bool SAFE>
   static inline RealType next(const RealType& res, const RealType& signError){
     if constexpr (SAFE) return next_safe(res,signError);
@@ -237,7 +237,7 @@ public:
       if(doNoChange){
 	return res;
       }else{
-	return nextTool<RealType>::template next<OP::may_round_to_zero>(res,signError);
+	return nextTool<RealType>::template next<OP::zero_result_may_be_inexact>(res,signError);
       }
     }
   } ;
@@ -271,14 +271,14 @@ public:
 	if(doNoChange){
 	  return res;
 	}else{
-	  return nextTool<RealType>::template nextAfter<OP::may_round_to_zero>(res);
+	  return nextTool<RealType>::template nextAfter<OP::zero_result_may_be_inexact>(res);
 	}
       }
       const bool doNoChange = !RAND::randBool(&vr_rand, p);
       if(doNoChange){
 	return res;
       }else{
-	return nextTool<RealType>::template nextPrev<OP::may_round_to_zero>(res);
+	return nextTool<RealType>::template nextPrev<OP::zero_result_may_be_inexact>(res);
       }
     }
   } ;
@@ -588,7 +588,7 @@ public:
       INC_EXACTOP;
     }
 #endif
-    return nextTool<RealType>::template nextAway<OP::may_round_to_zero>(res,signError);
+    return nextTool<RealType>::template nextAway<OP::zero_result_may_be_inexact>(res,signError);
   } ;
 };
 

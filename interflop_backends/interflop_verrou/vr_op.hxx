@@ -38,6 +38,7 @@
 #include "cmath"
 #include "vr_fma.hxx"
 #include <algorithm>
+#include <type_traits>
 
 enum opHash : uint32_t{
   addHash=0,
@@ -267,11 +268,12 @@ public:
   typedef AddOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  // may_round_to_zero (each operation): the result may be rounded to zero,
-  // the rounding modes then use the *_safe functions of nextTool
-  // (vr_roundingOp.hxx), which move a zero to the denormal on the side of
-  // the error
-  static constexpr bool may_round_to_zero=false;
+  // zero_result_may_be_inexact (each operation): sameSignOfError may be
+  // non-zero with a zero result (rounded to zero), the rounding modes then use
+  // the *_safe functions of nextTool (vr_roundingOp.hxx), which move the zero
+  // to the denormal on the side of the error. False for add and sub (a zero
+  // result is exact) and sqrt (never rounded to zero)
+  static constexpr bool zero_result_may_be_inexact=false;
 
   static const char* OpName(){return "add";}
   static inline uint32_t getHash(){return (uint32_t)opHash::addHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -364,7 +366,7 @@ public:
   typedef SubOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=false;
 
   static const char* OpName(){return "sub";}
   static inline uint32_t getHash(){return (uint32_t)opHash::subHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -415,6 +417,12 @@ public:
 // - factor: 2^27+1 in double, 2^12+1 in float (half of the mantissa) ;
 // - above limit, the split or the partial products of ErrorForMul may
 //   overflow: the arguments are scaled by down (and 1/down).
+// -1, 0 or 1 in REALTYPE: sign of an error which may underflow in REALTYPE
+template<class REALTYPE, class T>
+inline REALTYPE signOf(const T& e){
+  return e>0 ? REALTYPE(1) : (e<0 ? REALTYPE(-1) : REALTYPE(0));
+}
+
 template<class REALTYPE>
 struct vr_split;
 
@@ -590,7 +598,7 @@ public:
   typedef MulOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=true;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "mul";}
   static inline uint32_t getHash(){return (uint32_t)opHash::mulHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -764,7 +772,7 @@ public:
   typedef DivOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=true;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "div";}
   static inline uint32_t getHash(){return (uint32_t)opHash::divHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -843,7 +851,7 @@ public:
   typedef MAddOp<float> FloatOp;
   typedef vr_packArg<float,3> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "madd";}
   static inline uint32_t getHash(){return (uint32_t)opHash::maddHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -860,11 +868,15 @@ public:
   };
 
   static inline RealType error (const PackArgs& p, const RealType& z) {
-    //ErrFmaApp : Exact and Aproximated Error of the FMA By Boldo and Muller
-    const RealType & a(p.arg1);
-    const RealType & x(p.arg2);
-    const RealType & b(p.arg3);
+    if constexpr (std::is_same_v<RealType,float>){
+      return (float)errorFloatInDouble(p,z);
+    }else{
+      return errorFma(p.arg1,p.arg2,p.arg3,z);
+    }
+  };
 
+  //ErrFmaApp : Exact and Aproximated Error of the FMA By Boldo and Muller
+  static inline RealType errorFma (const RealType& a, const RealType& x, const RealType& b, const RealType& z) {
     const auto [ph, pl] = MulOp<RealType>::twoProd(a,x);
     const auto [uh, ul] = AddOp<RealType>::twoSum(b,ph);
 
@@ -872,8 +884,49 @@ public:
     return (t+(pl+ul)) ;
   };
 
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
-    return error(p,c) ;
+  // float: a*b exact in double, a*b+c exact as uh+ul, uh-z exact (Sterbenz):
+  // the error rounded once, without underflow (products of floats >= 2^-298)
+  static inline double errorFloatInDouble (const PackArgs& p, const float& z) {
+    const double ph=(double)p.arg1*(double)p.arg2;
+    const auto [uh, ul] = AddOp<double>::twoSum((double)p.arg3,ph);
+    return (uh-(double)z)+ul;
+  };
+
+  // The error of the FMA may underflow (result rounded to zero or near the
+  // underflow): only its sign is kept, computed without underflow
+  static inline RealType sameSignOfError (const PackArgs& p,const RealType& z) {
+    if constexpr (std::is_same_v<RealType,float>){
+      return signOf<float>(errorFloatInDouble(p,z));
+    }else{
+      return sameSignOfErrorDouble(p,z);
+    }
+  };
+
+  // double: pl of twoProd is exact while |a*b| >= 2^-860 (ulp(a)*ulp(b) >= 2^-1074)
+  static inline double sameSignOfErrorDouble (const PackArgs& p,const double& z) {
+    constexpr double limit(0x1p-860);
+    const double a(p.arg1), b(p.arg2), c(p.arg3);
+    const double ph(a*b);
+    if(ph >= limit || ph <= -limit){
+      return errorFma(a,b,c,z);
+    }
+    const double absPh(ph>=0 ? ph : -ph);
+    if((c>=0 ? c : -c) >= absPh*0x1p60){
+      // |a*b| < ulp(c)/2: z==c, the error is the product
+      if(a==0. || b==0.) return 0.;
+      return ((a>0)==(b>0)) ? 1. : -1.;
+    }
+    // |c| and |z| below 2^-799: the arguments below 1, c and z are scaled up
+    // exactly (no overflow), the scaled product has an exact pl
+    constexpr double shift(0x1p600);
+    double as(a), bs(b), cs(c), zs(z);
+    if(as < 1. && as > -1.){
+      as*=shift; cs*=shift; zs*=shift;
+    }
+    if(bs < 1. && bs > -1.){
+      bs*=shift; cs*=shift; zs*=shift;
+    }
+    return errorFma(as,bs,cs,zs);
   };
 
   static inline void check(const PackArgs& p, const RealType& d){
@@ -986,7 +1039,7 @@ public:
   typedef RealTypeOut RealType;
   typedef vr_packArg<RealTypeIn,1> PackArgs;
   typedef CastOp<float,float> FloatOp;
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "cast";}
   static inline uint32_t getHash(){return (uint32_t)opHash::castHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}
@@ -1002,8 +1055,10 @@ public:
     return (RealTypeOut) errorHo;
   };
 
+  // sign of the error, exact in RealTypeIn: in RealTypeOut it may underflow
+  // (result rounded to zero or near the underflow)
   static inline RealTypeOut sameSignOfError (const PackArgs& p,const RealTypeOut& c) {
-    return error(p,c) ;
+    return signOf<RealTypeOut>(p.arg1 - (RealTypeIn)c);
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -1109,7 +1164,7 @@ public:
   typedef SqrtOp<float> FloatOp;
   typedef vr_packArg<float,1> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=true;
+  static constexpr bool zero_result_may_be_inexact=false;
 
   static const char* OpName(){return "sqrt";}
   static inline uint32_t getHash(){return (uint32_t)opHash::sqrtHash * (uint32_t)typeHash::nbTypeHash + (uint32_t)getTypeHash<RealType>();}

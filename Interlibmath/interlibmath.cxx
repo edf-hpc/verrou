@@ -817,7 +817,7 @@ public:
   typedef libMathFunction1<LIBMQ,float> FloatOp;
   typedef vr_packArg<float,1> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "libmath 1 param";}
   static inline uint32_t getHash(){return LIBMQ::getHash();}
@@ -832,19 +832,23 @@ public:
     return (RealType)ref;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
 #ifdef INTERLIBM_STAND_ALONE
     const myFloat128 a(p.arg1);
     myFloat128 ref=LIBMQ::apply(a);
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    const myFloat128 error128=  ref -(myFloat128)z ;
-    return (RealType)error128;
+    return ref -(myFloat128)z;
   };
 
+  static inline RealType error (const PackArgs& p, const RealType& z) {
+    return (RealType)errorHigh(p,z);
+  };
+
+  // sign only: the error may underflow in RealType (result rounded to zero)
   static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
-    return error(p,c) ;
+    return signOf<RealType>(errorHigh(p,c));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -894,7 +898,7 @@ public:
   typedef libMathFunction2<LIBMQ,float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "libmath 2 param";}
   static inline uint32_t getHash(){return LIBMQ::getHash();}
@@ -909,7 +913,7 @@ public:
     return (RealType)ref;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
 #ifdef INTERLIBM_STAND_ALONE
     const myFloat128 a(p.arg1);
     const myFloat128 b(p.arg2);
@@ -917,12 +921,16 @@ public:
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    const myFloat128 error128=  ref -(myFloat128)z ;
-    return (RealType)error128;
+    return ref -(myFloat128)z;
   };
 
+  static inline RealType error (const PackArgs& p, const RealType& z) {
+    return (RealType)errorHigh(p,z);
+  };
+
+  // sign only: the error may underflow in RealType (result rounded to zero)
   static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
-    return error(p,c) ;
+    return signOf<RealType>(errorHigh(p,c));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -984,7 +992,7 @@ public:
   typedef libMathFunction2IntFP<LIBMQ,float> FloatOp;
   typedef packargsIntReal<float> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "libmath Int+Fp param";}
   static inline uint32_t getHash(){return LIBMQ::getHash();}
@@ -999,7 +1007,7 @@ public:
     return (RealType)ref;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
 #ifdef INTERLIBM_STAND_ALONE
     const int & a(p.arg1);
     const myFloat128  b(p.arg2);
@@ -1007,12 +1015,16 @@ public:
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    const myFloat128 error128=  ref -(myFloat128)z ;
-    return (RealType)error128;
+    return ref -(myFloat128)z;
   };
 
+  static inline RealType error (const PackArgs& p, const RealType& z) {
+    return (RealType)errorHigh(p,z);
+  };
+
+  // sign only: the error may underflow in RealType (result rounded to zero)
   static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
-    return error(p,c) ;
+    return signOf<RealType>(errorHigh(p,c));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -1044,7 +1056,7 @@ public:
   typedef libMathFunction3Fma<LIBMQ,float> FloatOp;
   typedef vr_packArg<float,3> FloatPackArgs;
 
-  static constexpr bool may_round_to_zero=false;
+  static constexpr bool zero_result_may_be_inexact=true;
 
   static const char* OpName(){return "libmath 3 param";}
   static inline uint32_t getHash(){return MAddOp<REALTYPE>::getHash();}
@@ -1060,7 +1072,7 @@ public:
     return (RealType)ref;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
 #ifdef INTERLIBM_STAND_ALONE
     const myFloat128 a(p.arg1);
     const myFloat128 b(p.arg2);
@@ -1069,12 +1081,16 @@ public:
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    const myFloat128 error128=  ref -(myFloat128)z ;
-    return (RealType)error128;
+    return ref -(myFloat128)z;
   };
 
+  static inline RealType error (const PackArgs& p, const RealType& z) {
+    return (RealType)errorHigh(p,z);
+  };
+
+  // sign only: the error may underflow in RealType (result rounded to zero)
   static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
-    return error(p,c) ;
+    return signOf<RealType>(errorHigh(p,c));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
