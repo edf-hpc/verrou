@@ -272,9 +272,9 @@ static void vr_post_clo_init(void)
    // (after vr_backends_init: it allocates the states of the backends' generators)
    vr_seed_init(1);
 
-   if( vr.checkDenorm || vr.dumpDenormIn || vr.dumpDenormOut|| vr.ftz || vr.daz || vr.counterDenorm){
+   if( vr_denormCheckRequested() || vr_isDenormMode(vr.roundingMode)){
      if( vr.backend==vr_mcaquad ||
-         (vr.backend==vr_verrou && !(vr.roundingMode==VR_NEAREST || vr.roundingMode==VR_FTZ ||vr.roundingMode==VR_DAZ||vr.roundingMode==VR_DAZFTZ|| vr.roundingMode==VR_NATIVE))){
+         (vr.backend==vr_verrou && !vr_isCheckdenormMode(vr.roundingMode))){
         VR_(user_error)("backend checkDenorm incompatible with other backend");
      }
      vr.backend=vr_checkdenorm;

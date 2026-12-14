@@ -44,6 +44,7 @@
 #include <experimental/simd>
 #include <cstdint>
 #include <functional>
+#include "vr_isNan.hxx" // vr_bits
 #if defined(__x86_64__)
 #include <immintrin.h>
 #endif
@@ -66,13 +67,9 @@ using Vec = stdx::simd<T, stdx::simd_abi::deduce_t<T, N>>;
 template<class T, int N>
 using Mask = typename Vec<T, N>::mask_type;
 
-// Integer of the same size as the floating-point type
-template<class T> struct BitsOf;
-template<> struct BitsOf<double> { typedef int64_t Type; };
-template<> struct BitsOf<float>  { typedef int32_t Type; };
-
+// Signed integers of the same size as the floating-point type
 template<class T, int N>
-using Bits = Vec<typename BitsOf<T>::Type, N>;
+using Bits = Vec<typename vr_bits<T>::Int, N>;
 
 // Arguments of 32 bytes: loaded as two halves of 16 bytes. Valgrind writes
 // them with two stores of 16 bytes (V256 of VEX): one load of 32 bytes
@@ -136,13 +133,13 @@ inline Vec<U, V::size()> convert (const V& a) {
 template<class V>
 inline Bits<typename V::value_type, V::size()> toBits (const V& a) {
   typedef typename V::value_type T;
-  typedef typename BitsOf<T>::Type I;
+  typedef typename vr_bits<T>::Int I;
   return Bits<T, V::size()>([&](auto i) { return __builtin_bit_cast(I, T(a[i])); });
 }
 
 template<class T, int N>
 inline Vec<T, N> fromBits (const Bits<T, N>& a) {
-  typedef typename BitsOf<T>::Type I;
+  typedef typename vr_bits<T>::Int I;
   return Vec<T, N>([&](auto i) { return __builtin_bit_cast(T, I(a[i])); });
 }
 

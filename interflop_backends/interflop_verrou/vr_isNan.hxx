@@ -39,15 +39,17 @@
 #include "interflop_verrou.h"
 
 
-// Unsigned integer of the size of a float or a double, and the masks of its
-// exponent and of its mantissa. Not defined for the other types: isNan,
-// isNanInf, nextAwayFromZero and nextTowardZero do not compile for them.
+// Unsigned and signed integers of the size of a float or a double, and the
+// masks of the exponent and of the mantissa. Not defined for the other
+// types: isNan, isNanInf, nextAwayFromZero and nextTowardZero do not compile
+// for them.
 template<class REALTYPE>
 struct vr_bits;
 
 template<>
 struct vr_bits<float>{
   typedef uint32_t Uint;
+  typedef int32_t Int;
   static constexpr Uint exponentMask = 0x7f800000;
   static constexpr Uint mantissaMask = 0x007fffff;
 };
@@ -55,6 +57,7 @@ struct vr_bits<float>{
 template<>
 struct vr_bits<double>{
   typedef uint64_t Uint;
+  typedef int64_t Int;
   static constexpr Uint exponentMask = 0x7ff0000000000000;
   static constexpr Uint mantissaMask = 0x000fffffffffffff;
 };

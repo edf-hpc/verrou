@@ -79,6 +79,35 @@ struct vr_twoTerms{
   REALTYPE error;
 };
 
+template<class REALTYPE>
+inline REALTYPE absOf(const REALTYPE& x){
+  return x>=0 ? x : -x;
+}
+
+// -1, 0 or 1 in REALTYPE: sign of an error which may underflow in REALTYPE
+template<class REALTYPE, class T>
+inline REALTYPE signOf(const T& e){
+  return e>0 ? REALTYPE(1) : (e<0 ? REALTYPE(-1) : REALTYPE(0));
+}
+
+// Error near the underflow, in double: each factor a, b below 1 in absolute
+// value is multiplied by vr_smallFactorShift, and the values of others (the
+// result, the addend) with it. Exact: the scaled values do not overflow when
+// the product is small. Returns the number of scaled factors.
+constexpr double vr_smallFactorShift = 0x1p600;
+
+template<class... T>
+inline int scaleUpSmallFactors(double& a, double& b, T&... others){
+  int nbShift=0;
+  if(a < 1. && a > -1.){
+    a*=vr_smallFactorShift; ((others*=vr_smallFactorShift), ...); nbShift++;
+  }
+  if(b < 1. && b > -1.){
+    b*=vr_smallFactorShift; ((others*=vr_smallFactorShift), ...); nbShift++;
+  }
+  return nbShift;
+}
+
 
 /*
  * takes a real number and returns a uint64_t by reinterpreting its bits, NOT casting it
@@ -270,9 +299,10 @@ public:
 
   // zero_result_may_be_inexact (each operation): sameSignOfError may be
   // non-zero with a zero result (rounded to zero), the rounding modes then use
-  // the *_safe functions of nextTool (vr_roundingOp.hxx), which move the zero
-  // to the denormal on the side of the error. False for add and sub (a zero
-  // result is exact) and sqrt (never rounded to zero)
+  // the safe versions of nextAfter, nextPrev (vr_nextUlp.hxx) and nextTool
+  // (vr_roundingOp.hxx), which move the zero to the denormal on the side of
+  // the error. False for add and sub (a zero result is exact) and sqrt (never
+  // rounded to zero)
   static constexpr bool zero_result_may_be_inexact=false;
 
   static const char* OpName(){return "add";}
@@ -417,12 +447,6 @@ public:
 // - factor: 2^27+1 in double, 2^12+1 in float (half of the mantissa) ;
 // - above limit, the split or the partial products of ErrorForMul may
 //   overflow: the arguments are scaled by down (and 1/down).
-// -1, 0 or 1 in REALTYPE: sign of an error which may underflow in REALTYPE
-template<class REALTYPE, class T>
-inline REALTYPE signOf(const T& e){
-  return e>0 ? REALTYPE(1) : (e<0 ? REALTYPE(-1) : REALTYPE(0));
-}
-
 template<class REALTYPE>
 struct vr_split;
 
@@ -466,18 +490,11 @@ public:
       // dekker underflow: the arguments below 1 and x are scaled up
       // exactly (as in sameSignOfErrorForMul<double>), then the error is
       // scaled down (rounded, its sign kept or zero)
-      constexpr double shift(0x1p600);
       double as=a, bs=b, xs=x;
-      int nbShift=0;
-      if(as < 1. && as > -1.){
-	as*=shift; xs*=shift; nbShift++;
-      }
-      if(bs < 1. && bs > -1.){
-	bs*=shift; xs*=shift; nbShift++;
-      }
+      const int nbShift=scaleUpSmallFactors(as,bs,xs);
       double e=dekker(as,bs,xs);
       for(int i=0; i<nbShift; i++){
-	e/=shift;
+	e/=vr_smallFactorShift;
       }
       return e;
     }
@@ -485,7 +502,7 @@ public:
     constexpr double down(vr_split<double>::down);
     if(x > limit || x < -limit){
       // the largest argument and x are scaled down (exactly as they are large)
-      const bool aIsLargest= (a>0 ? a : -a) >= (b>0 ? b : -b);
+      const bool aIsLargest= absOf(a) >= absOf(b);
       return dekker(aIsLargest ? a*down : a, aIsLargest ? b : b*down, x*down)/down;
     }
     if(a > limit || a < -limit){
@@ -541,16 +558,7 @@ public:
     RealType arg1=p.arg1;
     RealType arg2=p.arg2;
     RealType cshift=c;
-    constexpr RealType shift(0x1p600);
-    constexpr RealType mone(-1.);
-    if(arg1 < 1. && arg1 >mone){
-      arg1 *= shift;
-      cshift*=shift;
-    }
-    if(arg2 < 1. && arg2 > mone){
-      arg2 *= shift;
-      cshift*=shift;
-    }
+    scaleUpSmallFactors(arg1,arg2,cshift);
     return ErrorForMul<RealType>::apply(arg1,arg2,cshift);
   };
 };
@@ -567,8 +575,7 @@ public:
     if constexpr (vr_useFma){
       // |c| >= 2^-100: the error is a multiple of 2^(e_a+e_b-46) >= 2^-147,
       // exact in float (vr_simd_op.hxx: same limit)
-      const RealType absC(c >= 0 ? c : -c);
-      if(absC >= floatExactRemainderLimit){
+      if(absOf(c) >= floatExactRemainderLimit){
 	return vr_fma(p.arg1,p.arg2,-c);
       }
     }
@@ -578,14 +585,7 @@ public:
     const double p2d=(double)p.arg2;
     const double cd=(double)c;
 
-    const double res(ErrorForMul<double>::apply(p1d,p2d,cd));
-    if(res<0){
-      return -1.f;
-    }
-    if(res>0){
-      return 1.f;
-    }
-    return 0.f;
+    return signOf<float>(ErrorForMul<double>::apply(p1d,p2d,cd));
   };
 };
 
@@ -700,7 +700,7 @@ public:
       if(x > limit || x < -limit){
 	// c*y may overflow : x and the largest factor are scaled down (exactly as they are large)
 	constexpr RealType down(vr_split<RealType>::down);
-	if((c>0 ? c : -c) >= (y>0 ? y : -y)){
+	if(absOf(c) >= absOf(y)){
 	  return remainderDekker(x*down,y,c*down);
 	}
 	return remainderDekker(x*down,y*down,c);
@@ -728,8 +728,7 @@ public:
       // |x| >= 2^-100: c*y is a multiple of 2^(e_x-47) >= 2^-149, the remainder
       // computed in float is exact (vr_simd_op.hxx: same limit). Test and float
       // FMA: 3 to 4% faster than apply_double alone (vecBench, scalar div)
-      const RealType absX(p.arg1 >= 0 ? p.arg1 : -p.arg1);
-      if(absX >= floatExactRemainderLimit){
+      if(absOf(p.arg1) >= floatExactRemainderLimit){
 	return apply_float(p,c);
       }
     }
@@ -742,10 +741,7 @@ public:
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
     const RealType x(p.arg1);
     const RealType y(p.arg2);
-    const RealType r=-vr_fma(c,y,-x);
-    if(r>0){return p.arg2;}
-    if(r<0){return -p.arg2;}
-    return 0.;
+    return signOfError(-vr_fma(c,y,-x), y);
   };
 
   static inline RealType apply_double (const PackArgs& p,const RealType& c) {
@@ -754,12 +750,16 @@ public:
     double r;
     if constexpr (vr_useFma) r=-vr_fma((double)c,y,-x);
     else r=x-(double)c*y; // c*y is exact in double
+    return signOfError(r, p.arg2);
+  };
 
-    if(r>0){return p.arg2;}
-    if(r<0){return -p.arg2;}
-    //if(r==0){
+  // sign of the error from the remainder r of x/y: y (finite, non-zero) or
+  // -y with the sign of r, 0 if it is zero (r*y could underflow)
+  template<class R>
+  static inline RealType signOfError (const R& r, const RealType& y) {
+    if(r>0){return y;}
+    if(r<0){return -y;}
     return 0.;
-    //}
   };
 };
 
@@ -911,22 +911,15 @@ public:
     if(ph >= limit || ph <= -limit){
       return errorFma(a,b,c,z);
     }
-    const double absPh(ph>=0 ? ph : -ph);
-    if((c>=0 ? c : -c) >= absPh*0x1p60){
+    if(absOf(c) >= absOf(ph)*0x1p60){
       // |a*b| < ulp(c)/2: z==c, the error is the product
       if(a==0. || b==0.) return 0.;
       return ((a>0)==(b>0)) ? 1. : -1.;
     }
     // |c| and |z| below 2^-799: the arguments below 1, c and z are scaled up
     // exactly (no overflow), the scaled product has an exact pl
-    constexpr double shift(0x1p600);
     double as(a), bs(b), cs(c), zs(z);
-    if(as < 1. && as > -1.){
-      as*=shift; cs*=shift; zs*=shift;
-    }
-    if(bs < 1. && bs > -1.){
-      bs*=shift; cs*=shift; zs*=shift;
-    }
+    scaleUpSmallFactors(as,bs,cs,zs);
     return errorFma(as,bs,cs,zs);
   };
 

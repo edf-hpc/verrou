@@ -32,6 +32,7 @@
 
 #include "vr_main.h"
 #include "vr_clreq.h"
+#include "vr_backends.h"
 
 #include "pub_tool_transtab.h"       // VG_(discard_translations_safely)
 // * Start-stop instrumentation
@@ -100,16 +101,15 @@ void vr_set_instrument_state (const HChar* reason, Vr_Instr state, Bool isHard) 
 // rounding mode.
 void vr_set_rounding_mode(const char* modeStr){
    enum vr_RoundingMode mode= verrou_rounding_mode_enum(modeStr);
-   const Bool denormMode= (mode==VR_FTZ || mode==VR_DAZ || mode==VR_DAZFTZ);
+   const Bool denormMode= vr_isDenormMode(mode);
    // denormals detected or counted: checkdenorm is kept, without rounding perturbation
-   const Bool denormCheck= vr.checkDenorm || vr.dumpDenormIn || vr.dumpDenormOut || vr.counterDenorm;
-   const vr_backend_name_t backend= (denormMode || denormCheck) ? vr_checkdenorm : vr_verrou;
+   const vr_backend_name_t backend= (denormMode || vr_denormCheckRequested()) ? vr_checkdenorm : vr_verrou;
 
    if(mode==VR_ENUM_SIZE){
       VR_(umsg)("Invalid mode %s\n", modeStr);
    }else if(vr.backend!=vr_verrou && vr.backend!=vr_checkdenorm){
       VR_(umsg)("Rounding mode %s ignored: the rounding mode can only be changed with the verrou and checkdenorm backends\n", modeStr);
-   }else if(backend==vr_checkdenorm && !denormMode && !(mode==VR_NEAREST || mode==VR_NATIVE)){
+   }else if(backend==vr_checkdenorm && !vr_isCheckdenormMode(mode)){
       VR_(umsg)("Rounding mode %s not available with the detection of denormals (only nearest, native, ftz, daz and dazftz)\n", modeStr);
    }else if(backend==vr_checkdenorm && vr.checkFloatMax){
       VR_(umsg)("Rounding mode %s not available with --check-max-float\n", modeStr);
@@ -121,8 +121,7 @@ void vr_set_rounding_mode(const char* modeStr){
       if(mode!=vr.roundingMode || backend!=vr.backend){
          vr.roundingMode=mode;
          vr.backend=backend;
-         vr.ftz= (mode==VR_FTZ || mode==VR_DAZFTZ);
-         vr.daz= (mode==VR_DAZ || mode==VR_DAZFTZ);
+         vr_setDenormFlags(mode);
          checkdenorm_set_ftz_daz(vr.ftz, vr.daz);
          verrou_set_rounding_mode(mode);
          // the operators called by the translations depend on the backend and the rounding mode

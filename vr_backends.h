@@ -39,4 +39,15 @@ void vr_backends_init (void);
 void vr_backends_print_selected (void);
 void vr_backends_finalize (void);
 
+// Choice between the verrou and checkdenorm backends (vr_post_clo_init and
+// the client request VERROU_SET_ROUNDING_MODE):
+// - ftz, daz and dazftz are rounding modes of checkdenorm ;
+Bool vr_isDenormMode (enum vr_RoundingMode mode);
+// - the options which detect or count the denormals select checkdenorm ;
+Bool vr_denormCheckRequested (void);
+// - checkdenorm accepts these modes, nearest and native.
+Bool vr_isCheckdenormMode (enum vr_RoundingMode mode);
+// vr.ftz and vr.daz from the rounding mode
+void vr_setDenormFlags (enum vr_RoundingMode mode);
+
 #endif /* __VR_BACKENDS_H */

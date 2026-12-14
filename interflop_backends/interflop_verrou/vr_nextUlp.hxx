@@ -43,50 +43,54 @@
 #include "vr_isNan.hxx" // vr_bits
 
 
+// a with the integer d added to its representation
+template<class REALTYPE>
+inline REALTYPE addToBits(REALTYPE a, typename vr_bits<REALTYPE>::Uint d){
+  typedef typename vr_bits<REALTYPE>::Uint Uint;
+  return __builtin_bit_cast(REALTYPE, Uint(__builtin_bit_cast(Uint, a) + d));
+}
+
 // next floating-point value away from zero (toward zero): the bits of a
 // positive or negative value are incremented (decremented)
 template<class REALTYPE>
 inline REALTYPE nextAwayFromZero(REALTYPE a){
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wuninitialized"
-  REALTYPE res=a;
-  typename vr_bits<REALTYPE>::Uint* resU=reinterpret_cast<typename vr_bits<REALTYPE>::Uint*>(&res);
-  (*resU)+=1;
-  return res;
-#pragma GCC diagnostic pop
-};
+  return addToBits(a, 1);
+}
 
 template<class REALTYPE>
 inline REALTYPE nextTowardZero(REALTYPE a){
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wuninitialized"
-  REALTYPE res=a;
-  typename vr_bits<REALTYPE>::Uint* resU=reinterpret_cast<typename vr_bits<REALTYPE>::Uint*>(&res);
-  (*resU)-=1;
-  return res;
-#pragma GCC diagnostic pop
-};
+  return addToBits(a, typename vr_bits<REALTYPE>::Uint(-1));
+}
 
 
-
-template<class REALTYPE>
+// next floating-point value upward (nextAfter) or downward (nextPrev).
+// SAFE (OP::zero_result_may_be_inexact for the rounding modes): a zero is
+// moved to the denormal on that side. Without it, a must not be zero (the
+// test of zero is the only cost of the safe version, never taken on the
+// usual path).
+template<class REALTYPE, bool SAFE=true>
 inline REALTYPE nextAfter(REALTYPE a){
-  if(a>=0 ){
-    return nextAwayFromZero(a);
-  }else{
-    return nextTowardZero(a);
+  if constexpr (SAFE){
+    if(__builtin_expect(a==0, 0)){
+      return std::numeric_limits<REALTYPE>::denorm_min();
+    }
   }
-};
+  if(a>0){
+    return nextAwayFromZero(a);
+  }
+  return nextTowardZero(a);
+}
 
-template<class REALTYPE>
+template<class REALTYPE, bool SAFE=true>
 inline REALTYPE nextPrev(REALTYPE a){
-  if(a==0){
-    return -std::numeric_limits<REALTYPE>::denorm_min();
+  if constexpr (SAFE){
+    if(__builtin_expect(a==0, 0)){
+      return -std::numeric_limits<REALTYPE>::denorm_min();
+    }
   }
-  if(a>0 ){
-    return nextTowardZero(a);
-  }else{
+  if(a<0){
     return nextAwayFromZero(a);
   }
-};
+  return nextTowardZero(a);
+}
 

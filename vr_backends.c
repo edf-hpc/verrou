@@ -158,12 +158,7 @@ void vr_backends_init (void) {
    VR_UMSG_CONF("Backend %s : %s\n", interflop_check_float_max_get_backend_name(), interflop_check_float_max_get_backend_version() );
 
    // Denormals: flush to zero (ftz) and denormals are zero (daz)
-   if(vr.roundingMode==VR_FTZ || vr.roundingMode==VR_DAZFTZ){
-      vr.ftz=True;
-   }
-   if(vr.roundingMode==VR_DAZ || vr.roundingMode==VR_DAZFTZ){
-      vr.daz=True;
-   }
+   vr_setDenormFlags(vr.roundingMode);
 
 
    checkdenorm_conf_t checkdenorm_conf;
@@ -176,6 +171,23 @@ void vr_backends_init (void) {
    checkdenorm_set_denorm_input_handler(&vr_handle_CD_input);
    checkdenorm_set_panic_handler(&VG_(tool_panic));
    VR_UMSG_CONF("Backend %s : %s\n", interflop_checkdenorm_get_backend_name(), interflop_checkdenorm_get_backend_version()  );
+}
+
+Bool vr_isDenormMode (enum vr_RoundingMode mode) {
+   return mode==VR_FTZ || mode==VR_DAZ || mode==VR_DAZFTZ;
+}
+
+Bool vr_denormCheckRequested (void) {
+   return vr.checkDenorm || vr.dumpDenormIn || vr.dumpDenormOut || vr.counterDenorm;
+}
+
+Bool vr_isCheckdenormMode (enum vr_RoundingMode mode) {
+   return vr_isDenormMode(mode) || mode==VR_NEAREST || mode==VR_NATIVE;
+}
+
+void vr_setDenormFlags (enum vr_RoundingMode mode) {
+   vr.ftz= (mode==VR_FTZ || mode==VR_DAZFTZ);
+   vr.daz= (mode==VR_DAZ || mode==VR_DAZFTZ);
 }
 
 void vr_backends_print_selected (void) {

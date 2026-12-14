@@ -65,6 +65,7 @@
 
 #pragma once
 
+#include <limits>
 #include "vr_simd.hxx"
 
 namespace vr_simd {
@@ -72,12 +73,10 @@ namespace vr_simd {
 template<class T> struct Limits;
 template<> struct Limits<double> {
   static constexpr double high = 0x1p1000;    // far from the overflow
-  static constexpr double minNormal = 0x1p-1022;
   static constexpr double mulDivLimit = 1e-270; // sameSignOfErrorFor{Mul,Div}<double>
 };
 template<> struct Limits<float> {
   static constexpr float high = 0x1p120f;
-  static constexpr float minNormal = 0x1p-126f;
 };
 
 // |v| in [low, high]
@@ -97,7 +96,7 @@ inline typename V::mask_type bounded (const V& v) {
 template<class V>
 inline typename V::mask_type regularResult (const V& x) {
   typedef typename V::value_type T;
-  return inRange(x, Limits<T>::minNormal, Limits<T>::high);
+  return inRange(x, std::numeric_limits<T>::min(), Limits<T>::high);
 }
 
 // Float with the sign of e (finite), zero if e is zero, not flushed to zero:
@@ -234,7 +233,7 @@ struct OpSqrt<double, N> {
   static typename Scalar::PackArgs pack (const double& a, const double& b) { return typename Scalar::PackArgs(a); }
   static V nearest (const V& a, const V& b) { return squareRoot(a); }
   static Mask<double, N> regular (const V& a, const V& b, const V& x) {
-    return a >= Limits<double>::minNormal && a <= Limits<double>::high;
+    return a >= std::numeric_limits<double>::min() && a <= Limits<double>::high;
   }
   static V signError (const V& a, const V& b, const V& x) {
     return fusedMulAdd(V(-x), x, a); // sameSignOfErrorForSqrt<double>
@@ -493,7 +492,7 @@ inline Vec<I, N> randomLanes () {
 // N random ratios in [0, 1): random mantissa of [1, 2), minus 1
 template<class T, int N>
 inline Vec<T, N> randomRatios () {
-  typedef typename BitsOf<T>::Type I;
+  typedef typename vr_bits<T>::Int I;
   const Vec<I, N> r = randomLanes<I, N>();
   if constexpr (sizeof(T) == 8) {
     const Vec<I, N> mantissa = (r >> 12) & I(0x000fffffffffffffLL);
@@ -508,7 +507,7 @@ inline Vec<T, N> randomRatios () {
 template<class V>
 inline auto nonZeroLanes (const V& v) {
   typedef typename V::value_type T;
-  return toBits(v) != typename BitsOf<T>::Type(0);
+  return toBits(v) != typename vr_bits<T>::Int(0);
 }
 
 // random: the inexact lanes whose random bit (sign of the integer) is 0 move
@@ -534,7 +533,7 @@ struct ModeNearnessVec {
   template<class OPV, class M, class V>
   static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
     typedef typename V::value_type T;
-    typedef typename BitsOf<T>::Type I;
+    typedef typename vr_bits<T>::Int I;
     constexpr int N = V::size();
     if (stdx::none_of(pos || neg)) {
       return pos || neg;

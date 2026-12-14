@@ -103,109 +103,48 @@ inline bool isExactError(const REALTYPE& e){
   return !__builtin_islessgreater(e, REALTYPE(0));
 }
 
+// Neighbour of the result res on the side of the error (sign of signError).
+// SAFE (OP::zero_result_may_be_inexact): a zero result (mul or div rounded to
+// zero) is moved to the denormal on the side of the error. The test of zero,
+// never taken on the usual path, is the only cost of the safe versions.
 template<class REALTYPE>
 struct nextTool{
   typedef REALTYPE RealType;
 
-  // The safe versions move a zero result (mul or div rounded to zero) to the
-  // denormal on the side of the error. The test of zero, never taken on the
-  // usual path, is their only cost over the unsafe versions.
-  static inline RealType next_safe(RealType res, RealType signError){
-    if(__builtin_expect(res==0, 0)){
-      return signError>0 ? std::numeric_limits<RealType>::denorm_min() : -std::numeric_limits<RealType>::denorm_min();
+  // signError non-zero: the neighbour on its side. Branch on the sign of res
+  // first (predictable), then on the one of the error (random with the
+  // random modes): 3 to 7% faster than the reverse order (vecBench, scalar)
+  template<bool SAFE>
+  static inline RealType next(const RealType& res, const RealType& signError){
+    if constexpr (SAFE){
+      if(__builtin_expect(res==0, 0)){
+        return signError>0 ? std::numeric_limits<RealType>::denorm_min() : -std::numeric_limits<RealType>::denorm_min();
+      }
     }
-    return next_unsafe(res,signError);
-  }
-
-  static inline RealType next_unsafe(RealType res, RealType signError){
-    //assert(res!=0 && signError!=0)
     if(res>0){
-      if(signError>0){
-	return nextAwayFromZero<RealType>(res);
-      }else{
-	return nextTowardZero<RealType>(res);
-      }
+      return signError>0 ? nextAwayFromZero<RealType>(res) : nextTowardZero<RealType>(res);
     }
-    if(signError<0){
-      return nextAwayFromZero<RealType>(res);
-    }else{
-      return nextTowardZero<RealType>(res);
-    }
+    return signError<0 ? nextAwayFromZero<RealType>(res) : nextTowardZero<RealType>(res);
   }
 
-
-  static inline RealType nextAway_safe(RealType res, RealType signError){
-    if(__builtin_expect(res==0, 0)){
-      if(signError>0){
-	return std::numeric_limits<RealType>::denorm_min();
+  // the neighbour away from zero if the error has the sign of res, res otherwise
+  template<bool SAFE>
+  static inline RealType nextAway(const RealType& res, const RealType& signError){
+    if constexpr (SAFE){
+      if(__builtin_expect(res==0, 0)){
+        if(signError>0){
+          return std::numeric_limits<RealType>::denorm_min();
+        }
+        if(signError<0){
+          return -std::numeric_limits<RealType>::denorm_min();
+        }
+        return res;
       }
-      if(signError<0){
-	return -std::numeric_limits<RealType>::denorm_min();
-      }
-      return res;
     }
-    return nextAway_unsafe(res,signError);
-  }
-
-  static inline RealType nextAway_unsafe(RealType res, RealType signError){
     if( (signError>0 && res >0)||(signError<0 && res<0) ){
       return  nextAwayFromZero<RealType>(res);
     }
     return res;
-  }
-
-
-  static inline RealType nextAfter_safe(RealType res){
-    if(__builtin_expect(res==0, 0)){
-      return std::numeric_limits<RealType>::denorm_min();
-    }
-    return nextAfter_unsafe(res);
-  }
-
-  static inline RealType nextPrev_safe(RealType res){
-    if(__builtin_expect(res==0, 0)){
-      return -std::numeric_limits<RealType>::denorm_min();
-    }
-    return nextPrev_unsafe(res);
-  }
-
-  static inline RealType nextAfter_unsafe(RealType res){
-    if(res >0){
-      return nextAwayFromZero<RealType>(res);
-    }
-    return nextTowardZero<RealType>(res);
-  }
-
-  static inline RealType nextPrev_unsafe(RealType res){
-    if(res <0){
-      return nextAwayFromZero<RealType>(res);
-    }
-    return nextTowardZero<RealType>(res);
-  }
-
-  // SAFE (OP::zero_result_may_be_inexact): the safe or the unsafe version
-  template<bool SAFE>
-  static inline RealType next(const RealType& res, const RealType& signError){
-    if constexpr (SAFE) return next_safe(res,signError);
-    else return next_unsafe(res,signError);
-  }
-
-  template<bool SAFE>
-  static inline RealType nextAway(const RealType& res, const RealType& signError){
-    if constexpr (SAFE) return nextAway_safe(res,signError);
-    else return nextAway_unsafe(res,signError);
-  }
-
-  template<bool SAFE>
-  static inline RealType nextAfter(const RealType& res){
-    if constexpr (SAFE) return nextAfter_safe(res);
-    else return nextAfter_unsafe(res);
-  }
-
-  template<bool SAFE>
-  static inline RealType nextPrev(const RealType& res){
-    if constexpr (SAFE) return nextPrev_safe(res);
-    else return nextPrev_unsafe(res);
   }
 };
 
@@ -271,14 +210,14 @@ public:
 	if(doNoChange){
 	  return res;
 	}else{
-	  return nextTool<RealType>::template nextAfter<OP::zero_result_may_be_inexact>(res);
+	  return nextAfter<RealType,OP::zero_result_may_be_inexact>(res);
 	}
       }
       const bool doNoChange = !RAND::randBool(&vr_rand, p);
       if(doNoChange){
 	return res;
       }else{
-	return nextTool<RealType>::template nextPrev<OP::zero_result_may_be_inexact>(res);
+	return nextPrev<RealType,OP::zero_result_may_be_inexact>(res);
       }
     }
   } ;
