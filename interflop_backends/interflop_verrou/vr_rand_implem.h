@@ -183,6 +183,41 @@ inline __attribute__((always_inline)) bool vr_rand_bool (Vr_Rand * r) {
   return res;
 }
 
+// The bits of value, from the lowest one, at the positions of the set bits of mask
+inline uint32_t vr_depositBits (uint32_t value, uint32_t mask) {
+#ifdef __BMI2__
+  return __builtin_ia32_pdep_si(value, mask);
+#else
+  uint32_t res = 0;
+  for (uint32_t m = mask; m != 0; m &= m - 1, value >>= 1){
+    if (value & 1){
+      res |= m & -m;
+    }
+  }
+  return res;
+#endif
+}
+
+// One draw of vr_rand_bool per set bit of mask (at most 31), from the
+// lowest one: the result has the draws at the positions of these bits.
+// Shift of the current word when it holds them, calls of vr_rand_bool
+// otherwise (next word of the generator during the draws: one call out of
+// 8 with 8 lanes)
+inline __attribute__((always_inline)) uint32_t vr_rand_mask (Vr_Rand * r, uint32_t mask) {
+  const uint32_t nb = __builtin_popcount(mask);
+  if (r->count_ + nb <= vr_loop()){
+    const uint32_t bits = (uint32_t)(r->current_ >> r->count_) & ((1u << nb) - 1);
+    r->count_ += nb;
+    return vr_depositBits(bits, mask);
+  }
+  // without branch on the random bits (unpredictable)
+  uint32_t res = 0;
+  for (uint32_t m = mask; m != 0; m &= m - 1){
+    res |= (m & -m) & -(uint32_t)vr_rand_bool(r);
+  }
+  return res;
+}
+
 
 
 //#ifndef VERROU_NUM_NEARNESS

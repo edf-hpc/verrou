@@ -107,15 +107,37 @@ inline Vec<float, D::size()> signToFloat (const D& e) {
 }
 
 
-/*--- Operations: nearest result, regular lanes, (sign of the) error ---*/
 
-// pack: arguments of a lane for the scalar classes (vr_packArg keeps
-// references: a and b must outlive it)
-template<class T, int N>
-struct OpAdd {
+/*--- Operations: nearest result, regular lanes, (sign of the) error ---*/
+// OPV::Scalar: the scalar operator ; OPV::pack: arguments of a lane for the
+// scalar classes (vr_packArg keeps references: a and b must outlive it) ;
+// OPV::error: the error (nearness), OPV::signError: a value with its sign.
+
+// Common part of the operations. DERIVED: the operation (CRTP)
+template<class DERIVED, class T, int N, class SCALAR>
+struct OpBase {
   typedef Vec<T, N> V;
-  typedef AddOp<T> Scalar;
+  typedef SCALAR Scalar;
   static typename Scalar::PackArgs pack (const T& a, const T& b) { return typename Scalar::PackArgs(a, b); }
+  // the value with the sign of the error is the error itself
+  static V error (const V& a, const V& b, const V& x) { return DERIVED::signError(a, b, x); }
+};
+
+// a - x*b, exact for the regular lanes of the division
+template<class V>
+inline V divRemainder (const V& a, const V& b, const V& x) {
+  return -fusedMulAdd(x, b, V(-a));
+}
+
+// a - x*x, exact for the regular lanes of the square root
+template<class V>
+inline V sqrtRemainder (const V& a, const V& x) {
+  return fusedMulAdd(V(-x), x, a);
+}
+
+template<class T, int N>
+struct OpAdd : OpBase<OpAdd<T, N>, T, N, AddOp<T>> {
+  typedef Vec<T, N> V;
   static V nearest (const V& a, const V& b) { return a + b; }
   static Mask<T, N> regular (const V& a, const V& b, const V& x) {
     return bounded(a) && bounded(b) && regularResult(x);
@@ -124,14 +146,11 @@ struct OpAdd {
     const V z = x - a; // AddOp::error (TwoSum)
     return (a - (x - z)) + (b - z);
   }
-  static V error (const V& a, const V& b, const V& x) { return signError(a, b, x); }
 };
 
 template<class T, int N>
-struct OpSub {
+struct OpSub : OpBase<OpSub<T, N>, T, N, SubOp<T>> {
   typedef Vec<T, N> V;
-  typedef SubOp<T> Scalar;
-  static typename Scalar::PackArgs pack (const T& a, const T& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a - b; }
   static Mask<T, N> regular (const V& a, const V& b, const V& x) {
     return bounded(a) && bounded(b) && regularResult(x);
@@ -141,16 +160,13 @@ struct OpSub {
     const V z = x - a;
     return (a - (x - z)) + (mb - z);
   }
-  static V error (const V& a, const V& b, const V& x) { return signError(a, b, x); }
 };
 
 template<class T, int N> struct OpMul;
 
 template<int N>
-struct OpMul<double, N> {
+struct OpMul<double, N> : OpBase<OpMul<double, N>, double, N, MulOp<double>> {
   typedef Vec<double, N> V;
-  typedef MulOp<double> Scalar;
-  static typename Scalar::PackArgs pack (const double& a, const double& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a * b; }
   static Mask<double, N> regular (const V& a, const V& b, const V& x) {
     return inRange(x, Limits<double>::mulDivLimit, Limits<double>::high);
@@ -158,15 +174,12 @@ struct OpMul<double, N> {
   static V signError (const V& a, const V& b, const V& x) {
     return fusedMulAdd(a, b, V(-x)); // ErrorForMul (FMA)
   }
-  static V error (const V& a, const V& b, const V& x) { return fusedMulAdd(a, b, V(-x)); }
 };
 
 template<int N>
-struct OpMul<float, N> {
+struct OpMul<float, N> : OpBase<OpMul<float, N>, float, N, MulOp<float>> {
   typedef Vec<float, N> V;
   typedef Vec<double, N> D;
-  typedef MulOp<float> Scalar;
-  static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a * b; }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
     return regularResult(x);
@@ -184,30 +197,25 @@ struct OpMul<float, N> {
 template<class T, int N> struct OpDiv;
 
 template<int N>
-struct OpDiv<double, N> {
+struct OpDiv<double, N> : OpBase<OpDiv<double, N>, double, N, DivOp<double>> {
   typedef Vec<double, N> V;
-  typedef DivOp<double> Scalar;
-  static typename Scalar::PackArgs pack (const double& a, const double& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a / b; }
   static Mask<double, N> regular (const V& a, const V& b, const V& x) {
     return regularResult(x) && (a >= Limits<double>::mulDivLimit || a <= -Limits<double>::mulDivLimit);
   }
   static V signError (const V& a, const V& b, const V& x) {
     // sameSignOfErrorForDiv<double>: remainder of the division, with the sign of b
-    const V r = -fusedMulAdd(x, b, V(-a));
+    const V r = divRemainder(a, b, x);
     V res = r;
     stdx::where(b <= 0, res) = -r;
     return res;
   }
-  static V error (const V& a, const V& b, const V& x) { return -fusedMulAdd(x, b, V(-a)) / b; }
+  static V error (const V& a, const V& b, const V& x) { return divRemainder(a, b, x) / b; }
 };
 
 template<int N>
-struct OpDiv<float, N> {
+struct OpDiv<float, N> : OpBase<OpDiv<float, N>, float, N, DivOp<float>> {
   typedef Vec<float, N> V;
-  typedef Vec<double, N> D;
-  typedef DivOp<float> Scalar;
-  static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a, b); }
   static V nearest (const V& a, const V& b) { return a / b; }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
@@ -218,35 +226,32 @@ struct OpDiv<float, N> {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
     // 0 if it is zero (only the sign is used: sign of the remainder times
     // the sign of b, b being finite and non-zero)
-    const V r = clamp(-fusedMulAdd(x, b, V(-a)) * 0x1p100f, -1.f, 1.f);
+    const V r = clamp(divRemainder(a, b, x) * 0x1p100f, -1.f, 1.f);
     return r * clamp(b * 0x1p100f, -1.f, 1.f);
   }
-  static V error (const V& a, const V& b, const V& x) { return -fusedMulAdd(x, b, V(-a)) / b; }
+  static V error (const V& a, const V& b, const V& x) { return divRemainder(a, b, x) / b; }
 };
 
 template<class T, int N> struct OpSqrt;
 
 template<int N>
-struct OpSqrt<double, N> {
+struct OpSqrt<double, N> : OpBase<OpSqrt<double, N>, double, N, SqrtOp<double>> {
   typedef Vec<double, N> V;
-  typedef SqrtOp<double> Scalar;
-  static typename Scalar::PackArgs pack (const double& a, const double& b) { return typename Scalar::PackArgs(a); }
+  static typename SqrtOp<double>::PackArgs pack (const double& a, const double& b) { return typename SqrtOp<double>::PackArgs(a); }
   static V nearest (const V& a, const V& b) { return squareRoot(a); }
   static Mask<double, N> regular (const V& a, const V& b, const V& x) {
     return a >= std::numeric_limits<double>::min() && a <= Limits<double>::high;
   }
   static V signError (const V& a, const V& b, const V& x) {
-    return fusedMulAdd(V(-x), x, a); // sameSignOfErrorForSqrt<double>
+    return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<double>
   }
-  static V error (const V& a, const V& b, const V& x) { return fusedMulAdd(V(-x), x, a) / (2. * x); }
+  static V error (const V& a, const V& b, const V& x) { return sqrtRemainder(a, x) / (2. * x); }
 };
 
 template<int N>
-struct OpSqrt<float, N> {
+struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
   typedef Vec<float, N> V;
-  typedef Vec<double, N> D;
-  typedef SqrtOp<float> Scalar;
-  static typename Scalar::PackArgs pack (const float& a, const float& b) { return typename Scalar::PackArgs(a); }
+  static typename SqrtOp<float>::PackArgs pack (const float& a, const float& b) { return typename SqrtOp<float>::PackArgs(a); }
   static V nearest (const V& a, const V& b) { return squareRoot(a); }
   static Mask<float, N> regular (const V& a, const V& b, const V& x) {
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
@@ -254,96 +259,89 @@ struct OpSqrt<float, N> {
     return a >= floatExactRemainderLimit && a <= Limits<float>::high;
   }
   static V signError (const V& a, const V& b, const V& x) {
-    return fusedMulAdd(V(-x), x, a); // sameSignOfErrorForSqrt<float>
+    return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<float>
   }
   // SqrtOp<float>::error: the remainder in float, divided by 2*x in double
   static V error (const V& a, const V& b, const V& x) {
-    return convert<float>(convert<double>(fusedMulAdd(V(-x), x, a)) / (2. * convert<double>(x)));
+    return convert<float>(convert<double>(sqrtRemainder(a, x)) / (2. * convert<double>(x)));
   }
 };
 
 /*--- Rounding modes: lanes which move to their neighbour ---*/
-// move: mask of the lanes which move, from the masks of integers pos, neg
-// (positive, negative error) and resPos (positive result), and from the
-// arguments a, b, the nearest result x and e: the error (needsError) or
-// a value with the sign of the error. OPV: the vector operation.
+// MODE::move(lanes) returns the mask of the lanes which move.
+// MODE::needsError: lanes.e is the error, a value with its sign otherwise.
+// MODE::draws: the mode draws random bits for the inexact lanes; apply
+// calls move only if one lane is inexact (no draw for exact operations).
+
+// What a mode reads, for the N lanes of the operation OPV
+template<class OPV, class V, class M>
+struct Lanes {
+  typedef OPV Op;
+  typedef V Values;  // vector of floating-point values
+  typedef M IntMask; // mask of the integer representations
+  const V& a;
+  const V& b;
+  const V& x;  // nearest result
+  const V& e;  // error, or a value with its sign
+  M pos;       // positive error
+  M neg;       // negative error
+  M resPos;    // positive result
+  M inexact () const { return pos || neg; }
+};
+
+// Step to the neighbour of x on the side of the error: +1 on the
+// representation (away from zero) when the error has the sign of the
+// result, -1 (toward zero) otherwise
+template<class M>
+inline typename M::simd_type neighbourStep (const M& pos, const M& resPos) {
+  typedef typename M::simd_type B;
+  typedef typename B::value_type I;
+  B step(I(-1));
+  stdx::where(resPos == pos, step) = I(1);
+  return step;
+}
 
 struct ModeUpward {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) { return pos; }
+  static constexpr bool draws = false;
+  template<class L>
+  static typename L::IntMask move (const L& l) { return l.pos; }
 };
 
 struct ModeDownward {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) { return neg; }
+  static constexpr bool draws = false;
+  template<class L>
+  static typename L::IntMask move (const L& l) { return l.neg; }
 };
 
 struct ModeZero {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
-    return (pos && !resPos) || (neg && resPos);
-  }
+  static constexpr bool draws = false;
+  template<class L>
+  static typename L::IntMask move (const L& l) { return (l.pos && !l.resPos) || (l.neg && l.resPos); }
 };
 
 struct ModeAwayZero {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
-    return (pos && resPos) || (neg && !resPos);
-  }
+  static constexpr bool draws = false;
+  template<class L>
+  static typename L::IntMask move (const L& l) { return (l.pos && l.resPos) || (l.neg && !l.resPos); }
 };
 
-// The bits of value, from the lowest one, at the positions of the set bits of mask
-inline uint32_t depositBits (uint32_t value, uint32_t mask) {
-#ifdef __BMI2__
-  return __builtin_ia32_pdep_si(value, mask);
-#else
-  uint32_t res = 0;
-  for (uint32_t m = mask; m != 0; m &= m - 1, value >>= 1) {
-    if (value & 1) {
-      res |= m & -m;
-    }
-  }
-  return res;
-#endif
-}
-
+// One bit of vr_rand_bool per inexact lane, in the order of the lanes;
+// the lane keeps the nearest result when its bit is 1
 struct ModeRandom {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
-    typedef typename M::simd_type B;
+  static constexpr bool draws = true;
+  template<class L>
+  static typename L::IntMask move (const L& l) {
+    typedef typename L::IntMask::simd_type B;
     typedef typename B::value_type I;
     constexpr int N = B::size();
-    // one bit per inexact lane, in the order of the lanes, as vr_rand_bool
-    // draws them: the bits count_, count_+1... of current_ (at most
-    // vr_loop() bits per word), 1 to keep the nearest result
-    const M inexactMask = pos || neg;
-    if (stdx::none_of(inexactMask)) {
-      return inexactMask; // exact operations (frequent: Sterbenz)
-    }
-    uint32_t inexact = maskToBits<I, N>(inexactMask);
-    const uint32_t nb = __builtin_popcount(inexact);
-    uint32_t keep;
-    if (vr_rand.count_ + nb <= vr_loop()) {
-      const uint32_t bits = uint32_t(vr_rand.current_ >> vr_rand.count_) & ((1u << nb) - 1);
-      vr_rand.count_ += nb;
-      keep = depositBits(bits, inexact);
-    } else {
-      // next word of the generator during the instruction
-      keep = 0;
-      while (inexact != 0) {
-        const uint32_t lane = inexact & -inexact;
-        if (vr_rand_bool(&vr_rand)) {
-          keep |= lane;
-        }
-        inexact &= inexact - 1;
-      }
-    }
-    return inexactMask && !bitsToMask<I, N>(keep);
+    const typename L::IntMask inexact = l.inexact();
+    const uint32_t keep = vr_rand_mask(&vr_rand, maskToBits<I, N>(inexact));
+    return inexact && !bitsToMask<I, N>(keep);
   }
 };
 
@@ -355,23 +353,21 @@ struct ModeRandom {
 template<class DECIDE>
 struct LaneMode {
   static constexpr bool needsError = DECIDE::needsError;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
-    typedef typename M::simd_type B;
+  static constexpr bool draws = true;
+  template<class L>
+  static typename L::IntMask move (const L& l) {
+    typedef typename L::Op OPV;
+    typedef typename L::IntMask::simd_type B;
     typedef typename B::value_type I;
-    typedef typename V::value_type T;
+    typedef typename L::Values::value_type T;
     constexpr int N = B::size();
-    const M inexactMask = pos || neg;
-    if (stdx::none_of(inexactMask)) {
-      return inexactMask;
-    }
     T av[N], bv[N], xv[N], ev[N];
-    store(a, av);
-    store(b, bv);
-    store(x, xv);
-    store(e, ev);
+    store(l.a, av);
+    store(l.b, bv);
+    store(l.x, xv);
+    store(l.e, ev);
     uint32_t res = 0;
-    for (uint32_t inexact = maskToBits<I, N>(inexactMask); inexact != 0; inexact &= inexact - 1) {
+    for (uint32_t inexact = maskToBits<I, N>(l.inexact()); inexact != 0; inexact &= inexact - 1) {
       const int lane = __builtin_ctz(inexact);
       if (DECIDE::template move<typename OPV::Scalar>(OPV::pack(av[lane], bv[lane]), xv[lane], ev[lane])) {
         res |= 1u << lane;
@@ -503,26 +499,25 @@ inline Vec<T, N> randomRatios () {
   }
 }
 
-// Mask of integers of the lanes where the value v of type T is non-zero
+// Mask of the integer representations from a mask m of the vector of
+// floating-point values V (the ABI of their masks differ)
 template<class V>
-inline auto nonZeroLanes (const V& v) {
+inline Mask<typename vr_bits<typename V::value_type>::Int, V::size()> intMask (const typename V::mask_type& m) {
   typedef typename V::value_type T;
+  V v(T(0));
+  stdx::where(m, v) = T(1);
   return toBits(v) != typename vr_bits<T>::Int(0);
 }
 
 // random: the inexact lanes whose random bit (sign of the integer) is 0 move
 struct ModeRandomVec {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
-    typedef typename M::simd_type B;
+  static constexpr bool draws = true;
+  template<class L>
+  static typename L::IntMask move (const L& l) {
+    typedef typename L::IntMask::simd_type B;
     typedef typename B::value_type I;
-    constexpr int N = B::size();
-    const M inexact = pos || neg;
-    if (stdx::none_of(inexact)) {
-      return inexact;
-    }
-    return inexact && (randomLanes<I, N>() >= I(0));
+    return l.inexact() && (randomLanes<I, B::size()>() >= I(0));
   }
 };
 
@@ -530,26 +525,21 @@ struct ModeRandomVec {
 // |error| / |nb - x| (RoundingNearness)
 struct ModeNearnessVec {
   static constexpr bool needsError = true;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
+  static constexpr bool draws = true;
+  template<class L>
+  static typename L::IntMask move (const L& l) {
+    typedef typename L::Values V;
     typedef typename V::value_type T;
-    typedef typename vr_bits<T>::Int I;
     constexpr int N = V::size();
-    if (stdx::none_of(pos || neg)) {
-      return pos || neg;
-    }
-    // neighbour on the side of the error: +1 on the representation away from zero
-    const auto xBits = toBits(x);
-    Bits<T, N> step(I(-1));
-    stdx::where(resPos == pos, step) = I(1);
-    const V u = fromBits<T, N>(xBits + step) - x;   // has the sign of the error
+    // neighbour on the side of the error
+    const V u = fromBits<T, N>(toBits(l.x) + neighbourStep(l.pos, l.resPos)) - l.x; // has the sign of the error
     const V ratio = randomRatios<T, N>();
     // keep x if ratio * |u| > |error|
-    V keep(T(0));
-    stdx::where((e > T(0) && ratio * u > e) || (e < T(0) && ratio * u < e), keep) = T(1);
-    return (pos || neg) && !nonZeroLanes(keep);
+    const auto keep = (l.e > T(0) && ratio * u > l.e) || (l.e < T(0) && ratio * u < l.e);
+    return l.inexact() && !intMask<V>(keep);
   }
 };
+
 
 // Threshold t of type T with (ratio < t) == (ratio < p) for every ratio of
 // type T, as vr_rand_p compares a ratio to the double p: p itself for
@@ -572,17 +562,13 @@ inline T ratioThreshold (double p) {
 // negative error: moves if the bit is 1 (RoundingPRandom)
 struct ModePRandomVec {
   static constexpr bool needsError = false;
-  template<class OPV, class M, class V>
-  static M move (const M& pos, const M& neg, const M& resPos, const V& a, const V& b, const V& x, const V& e) {
+  static constexpr bool draws = true;
+  template<class L>
+  static typename L::IntMask move (const L& l) {
+    typedef typename L::Values V;
     typedef typename V::value_type T;
-    constexpr int N = V::size();
-    if (stdx::none_of(pos || neg)) {
-      return pos || neg;
-    }
-    V bit(T(0));
-    stdx::where(randomRatios<T, N>() < ratioThreshold<T>(vr_rand.p), bit) = T(1);
-    const M bitMask = nonZeroLanes(bit);
-    return (pos && !bitMask) || (neg && bitMask);
+    const auto bit = intMask<V>(randomRatios<T, V::size()>() < ratioThreshold<T>(vr_rand.p));
+    return (l.pos && !bit) || (l.neg && bit);
   }
 };
 #endif // VERROU_VECTOR_RNG
@@ -601,27 +587,26 @@ inline bool apply (const T* pa, const T* pb, T* pres) {
   if (!stdx::all_of(OP<T, N>::regular(a, b, x))) {
     return false;
   }
-  // error (nearness) or a value with its sign
-  V s;
+  V e;
   if constexpr (MODE::needsError) {
-    s = OP<T, N>::error(a, b, x);
+    e = OP<T, N>::error(a, b, x);
   } else {
-    s = OP<T, N>::signError(a, b, x);
+    e = OP<T, N>::signError(a, b, x);
   }
   const B xBits = toBits(x);
-  const BM pos = toBits(s) > I(0);
-  const BM neg = toBits(V(-s)) > I(0);
-  const BM resPos = xBits > I(0);
+  const Lanes<OP<T, N>, V, BM> lanes{a, b, x, e, toBits(e) > I(0), toBits(V(-e)) > I(0), xBits > I(0)};
 #ifdef PROFILING_EXACT
   vr_NumOp += N;
-  vr_NumExactOp += N - stdx::popcount(pos || neg);
+  vr_NumExactOp += N - stdx::popcount(lanes.inexact());
 #endif
-  const BM move = MODE::template move<OP<T, N>>(pos, neg, resPos, a, b, x, s);
-  // +1 on the representation away from zero, -1 toward zero
-  const BM away = resPos == pos;
+  if constexpr (MODE::draws) {
+    if (stdx::none_of(lanes.inexact())) {
+      store(x, pres); // exact operation (frequent: Sterbenz): no draw
+      return true;
+    }
+  }
   B step(I(0));
-  stdx::where(move && away, step) = I(1);
-  stdx::where(move && !away, step) = I(-1);
+  stdx::where(MODE::move(lanes), step) = neighbourStep(lanes.pos, lanes.resPos);
   store(fromBits<T, N>(xBits + step), pres);
   return true;
 }
