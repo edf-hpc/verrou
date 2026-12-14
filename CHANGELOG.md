@@ -55,6 +55,7 @@ This version is based on Valgrind-3.28.0.
 	- An unknown verrou client request (request of a newer verrou.h) returns 0, as the requests without value: VERROU_GET_API_VERSION returns 0 under a verrou older than the request in the next versions.
 	- The environment variables of libverrouTask are prefixed by VERROU_ (VERROU_TASK_LIST, VERROU_GENERATE_TASK_LIST...); the former names are deprecated.
 	- post_verrou_dd no longer loops forever when the delta-debugging was run without any VERROU_* variable in the environment.
+	- Without xoshiro (--enable-verrou-xoshiro=no), the booleans of the random rounding of Interlibmath (--libm=instrumented) are no longer the same as the ones of the instrumented operations (the first word of the generator was drawn before the mask of the libm seed).
 
 ---
 

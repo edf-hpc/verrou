@@ -111,6 +111,8 @@ inline void vr_rand_setSeed_for_libm (Vr_Rand * r, uint64_t c) {
   init_xoroshiro128_state(r->rng128r_, (r->seed_) ^ libmMask);
   init_xoshiro256_state(r->rng256_, (r->seed_) ^ libmMask);
 #endif
+  // without xoshiro, drawn again below from the masked TinyMT: this draw only keeps
+  // the state of gen_ of vr_rand_setSeed, so that genTable and p are the same
   r->current_ = vr_rand_next (r);
 #ifdef VERROU_VECTOR_RNG
   vr_rand_setSeed_vector(r, (r->seed_) ^ libmMask);
@@ -126,6 +128,10 @@ inline void vr_rand_setSeed_for_libm (Vr_Rand * r, uint64_t c) {
   r->p=p;
 
   tinymt64_init(&(r->gen_), (r->seed_)^libmMask);
+#ifndef USE_XOSHIRO
+  // booleans of the libm not equal to the ones of the tool
+  r->current_ = vr_rand_next (r);
+#endif
 }
 
 
