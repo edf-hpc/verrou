@@ -140,6 +140,11 @@ void checkdenorm_reset_counter(void){
   }
 }
 
+void checkdenorm_set_ftz_daz(int flushtozero, int denormarezero){
+  checkdenorm_conf.flushtozero=flushtozero;
+  checkdenorm_conf.denormarezero=denormarezero;
+}
+
 void checkdenorm_print_counter(myPrintfType myPrintf){
   myPrintf(" ---------------------------------------------------------------------\n");
   myPrintf("Denormalized numbers count\n");

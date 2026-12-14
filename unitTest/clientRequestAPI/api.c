@@ -20,9 +20,9 @@ int main(void)
     printf("set_lower %d\n", VERROU_GET_ROUNDING);
     VERROU_SET_ROUNDING_MODE("TOWARD_ZERO");
     printf("set_upper %d\n", VERROU_GET_ROUNDING);
-    /* dazftz (--rounding-mode= name which differs from the display name) is
-     * refused at runtime (checkdenorm backend selected at the start), the
-     * deprecated average_det is not a valid name: the mode is kept */
+    /* dazftz (--rounding-mode= name which differs from the display name)
+     * switches to the checkdenorm backend, the deprecated average_det is not
+     * a valid name: the mode is kept */
     VERROU_SET_ROUNDING_MODE("dazftz");
     printf("set_dazftz %d\n", VERROU_GET_ROUNDING);
     VERROU_SET_ROUNDING_MODE("average_det");

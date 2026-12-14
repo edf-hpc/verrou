@@ -19,13 +19,15 @@ for prog in ./api ./api_cxx; do
     check "$prog verrou: unknown request returns 0" "unknown_request 0" "$(grep ^unknown_request <<< "$out")"
     check "$prog verrou: set rounding in lower case (VR_DOWNWARD=2)" "set_lower 2" "$(grep ^set_lower <<< "$out")"
     check "$prog verrou: set rounding in upper case (VR_ZERO=3)" "set_upper 3" "$(grep ^set_upper <<< "$out")"
-    check "$prog verrou: dazftz refused at runtime (checkdenorm backend)" "set_dazftz 3" "$(grep ^set_dazftz <<< "$out")"
-    check "$prog verrou: dazftz recognized" "1" "$(grep -c "Rounding mode dazftz only available with --rounding-mode=" verrou.log)"
-    check "$prog verrou: deprecated average_det refused" "set_average_det 3" "$(grep ^set_average_det <<< "$out")"
+    check "$prog verrou: set rounding dazftz, checkdenorm backend (VR_DAZFTZ=23)" "set_dazftz 23" "$(grep ^set_dazftz <<< "$out")"
+    check "$prog verrou: deprecated average_det refused" "set_average_det 23" "$(grep ^set_average_det <<< "$out")"
     check "$prog verrou: set rounding nearness_det (VR_NEARNESS_DET=12)" "set_nearness_det 12" "$(grep ^set_nearness_det <<< "$out")"
     check "$prog verrou: invalid rounding kept" "set_invalid 12" "$(grep ^set_invalid <<< "$out")"
     out=$(valgrind --tool=verrou --backend=vprec $prog 2> verrou.log) || cat verrou.log
     check "$prog vprec: rounding change refused" "set_lower 0" "$(grep ^set_lower <<< "$out")"
-    check "$prog vprec: refusal reported" "1" "$(grep -c "Rounding mode downward ignored: the rounding mode can only be changed with the verrou backend" verrou.log)"
+    check "$prog vprec: refusal reported" "1" "$(grep -c "Rounding mode downward ignored: the rounding mode can only be changed with the verrou and checkdenorm backends" verrou.log)"
+    out=$(valgrind --tool=verrou --check-denorm=yes $prog 2> verrou.log) || cat verrou.log
+    check "$prog checkdenorm: dazftz set" "set_dazftz 23" "$(grep ^set_dazftz <<< "$out")"
+    check "$prog checkdenorm: nearness_det refused with the detection of denormals" "set_nearness_det 23" "$(grep ^set_nearness_det <<< "$out")"
 done
 exit $fail

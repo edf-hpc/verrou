@@ -128,9 +128,9 @@
 	  </varlistentry>
 
 	  <varlistentry>
-	    <term><option><![CDATA[--rounding=<nearest|upward|downward|toward_zero|away_zero|farthest|float|native|random|random_det|random_comdet|nearness|nearness_det|nearness_comdet|prandom|prandom_det|prandom_comdet|random_scomdet|nearness_scomdet|random_instr|sr_monotonic|sr_smonotonic>]]></option></term>
+	    <term><option><![CDATA[--rounding=<nearest|upward|downward|toward_zero|away_zero|farthest|float|ftz|daz|dazftz|native|random|random_det|random_comdet|nearness|nearness_det|nearness_comdet|prandom|prandom_det|prandom_comdet|random_scomdet|nearness_scomdet|random_instr|sr_monotonic|sr_smonotonic>]]></option></term>
 	    <listitem>
-	      <para>Switch the rounding mode.</para>
+	      <para>Switch the rounding mode (same rules as the client request <xref linkend="vr-manual.feat.set_rounding_mode"/>).</para>
 	    </listitem>
 	  </varlistentry>
 
@@ -1315,9 +1315,14 @@ det2
 	      <option>--rounding-mode</option>, in lower or upper case (for example <computeroutput>"upward"</computeroutput> or
 	      <computeroutput>"UPWARD"</computeroutput>; the deprecated <computeroutput>average</computeroutput> names are not accepted).
 	      An invalid value prints a message and keeps the current rounding mode. The modes <computeroutput>ftz</computeroutput>,
-	      <computeroutput>daz</computeroutput> and <computeroutput>dazftz</computeroutput> are refused the same way: they are only
-	      available with <option>--rounding-mode</option> (checkdenorm backend selected at the start). With another backend
-	      than verrou (mcaquad, vprec, checkdenorm), the change of rounding mode is refused the same way.
+	      <computeroutput>daz</computeroutput> and <computeroutput>dazftz</computeroutput> select the checkdenorm backend, the other
+	      modes the verrou backend. With the detection of denormals (<option>--check-denorm</option>,
+	      <option>--count-denorm</option>, <option>--cd[io]-gen-file</option>), only <computeroutput>nearest</computeroutput>,
+	      <computeroutput>native</computeroutput>, <computeroutput>ftz</computeroutput>, <computeroutput>daz</computeroutput> and
+	      <computeroutput>dazftz</computeroutput> are accepted; <computeroutput>ftz</computeroutput>, <computeroutput>daz</computeroutput>
+	      and <computeroutput>dazftz</computeroutput> are refused with <option>--check-max-float</option> and
+	      <option>--libm=instrumented</option>. With the mcaquad and vprec backends, the change of rounding mode is refused.
+	      Refused changes print a message and keep the current rounding mode.
 	      Changing the rounding mode implies a flush of the instrumentation cache.</para></listitem>
 	</varlistentry>
 

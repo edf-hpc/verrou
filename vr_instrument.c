@@ -61,12 +61,16 @@ static Bool vr_IsInstrumentedOp (IROp op);
 static ULong vr_randomInstrKey=0;
 static UInt vr_randomInstrRank=0;
 
-Bool vr_randomInstrAvailable (void) {
+Bool vr_randomInstrAvailableFor (vr_backend_name_t backend) {
 #if defined(USE_VERROU_OPTIM) && !defined(DEBUG_PRINT_OP)
-   return vr.backend==vr_verrou && !vr.checkCancellation && !vr.dumpCancellation && !vr.checkFloatMax;
+   return backend==vr_verrou && !vr.checkCancellation && !vr.dumpCancellation && !vr.checkFloatMax;
 #else
    return False; // the operators do not depend on the rounding mode
 #endif
+}
+
+Bool vr_randomInstrAvailable (void) {
+   return vr_randomInstrAvailableFor(vr.backend);
 }
 
 // The object and the offset do not depend on the addresses where the objects are loaded

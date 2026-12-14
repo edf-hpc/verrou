@@ -246,6 +246,7 @@ extern Vr_State vr;
 void vr_register_cache(unsigned int*, unsigned int);
 void vr_clean_cache(void);
 Bool vr_randomInstrAvailable(void);
+Bool vr_randomInstrAvailableFor(vr_backend_name_t backend);
 void vr_register_cache_seed(unsigned int*);
 void vr_clean_cache_seed(void);
 

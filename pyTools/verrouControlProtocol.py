@@ -54,8 +54,9 @@ Commands (handled by vr_handle_monitor_command in vr_clreq.c):
       switches the rounding mode. MODE is the display name of the mode
       (NEAREST, UPWARD, RANDOM_DET...) or its --rounding-mode= name (nearest,
       random_det...), the case is ignored; not the deprecated average* names.
-      ftz, daz and dazftz are refused (only available with --rounding-mode=),
-      as any mode with another backend than verrou.
+      ftz, daz and dazftz switch to the checkdenorm backend, the other modes to
+      the verrou backend. Refused with the mcaquad and vprec backends; with the
+      detection of denormals, only nearest, native, ftz, daz and dazftz.
   verbose on|off
       switches the verbose messages.
 

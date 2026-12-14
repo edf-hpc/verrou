@@ -82,6 +82,8 @@ extern "C" {
   void checkdenorm_set_denorm_input_handler(void (*)(check_subnormal_op_t, check_subnormal_type_t, unsigned int));
 
   void checkdenorm_reset_counter(void);
+  // flush to zero and denormals are zero changed at run time (counters kept)
+  void checkdenorm_set_ftz_daz(int flushtozero, int denormarezero);
   typedef unsigned int (*myPrintfType)(const char *format, ...);
   void checkdenorm_print_counter(myPrintfType myPrintf);
 
