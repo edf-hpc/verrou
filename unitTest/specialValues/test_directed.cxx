@@ -2,7 +2,7 @@
    the cast of double to float and of the float and double FMA of the
    verrou backend near the underflow, compared to the exact rounding: the
    error of a float operation is exact in double (products of two floats),
-   the one of the double FMA in __float128 (ranges chosen for it).
+   the one of the double FMA in binary128 (ranges chosen for it).
 
    Below the underflow, the error computed in float rounds to zero or
    changes sign, and the operation is not perturbed: the backend computes
@@ -61,18 +61,25 @@ static double randomDouble (int e) {
   return (gen() & 1) ? v : -v;
 }
 
+// IEEE binary128: __float128 on x86_64, long double on aarch64
+#if defined(__aarch64__)
+typedef long double binary128;
+#else
+typedef __float128 binary128;
+#endif
+
 // sign of the exact error of the result x of a*b+c, double: the product
 // (106 bits) and x-c (below 2^-990, on the grid of the denormals) are exact
-// in __float128
+// in binary128
 [[maybe_unused]] static double errorFma (double a, double b, double c, double x) {
-  const __float128 p = (__float128)a * (__float128)b;
-  const __float128 r = (__float128)x - (__float128)c;
+  const binary128 p = (binary128)a * (binary128)b;
+  const binary128 r = (binary128)x - (binary128)c;
   return p > r ? 1. : (p < r ? -1. : 0.);
 }
 
-// float: a*b exact in double, a*b+c-x exact in __float128 (below 106 bits)
+// float: a*b exact in double, a*b+c-x exact in binary128 (below 106 bits)
 [[maybe_unused]] static double errorFma (float a, float b, float c, float x) {
-  const __float128 e = (__float128)((double)a * (double)b) + (__float128)c - (__float128)x;
+  const binary128 e = (binary128)((double)a * (double)b) + (binary128)c - (binary128)x;
   return e > 0 ? 1. : (e < 0 ? -1. : 0.);
 }
 
