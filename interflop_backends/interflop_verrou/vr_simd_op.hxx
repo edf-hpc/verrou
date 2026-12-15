@@ -285,21 +285,22 @@ struct Lanes {
   const RealVec& b;
   const RealVec& x;  // nearest result
   const RealVec& e;  // error, or a value with its sign
-  IntMask pos;       // positive error
-  IntMask neg;       // negative error
-  IntMask resPos;    // positive result
-  IntMask inexact () const { return pos || neg; }
+  // Masks of the lanes (read on the integer representations, see above):
+  IntMask positiveError;  // error > 0 (asInt(e) > 0)
+  IntMask negativeError;  // error < 0 (asInt(-e) > 0); both false: exact lane
+  IntMask positiveResult; // x > 0 ; false: x < 0 (x is not zero on a regular lane)
+  IntMask inexact () const { return positiveError || negativeError; }
 };
 
 // Step to the neighbour of x on the side of the error: +1 on the
 // representation (away from zero) when the error has the sign of the
 // result, -1 (toward zero) otherwise
 template<class REALTYPE, int N>
-inline IntVec<REALTYPE, N> neighbourStep (const Mask<typename vr_bits<REALTYPE>::Int, N>& pos,
-                                          const Mask<typename vr_bits<REALTYPE>::Int, N>& resPos) {
+inline IntVec<REALTYPE, N> neighbourStep (const Mask<typename vr_bits<REALTYPE>::Int, N>& positiveError,
+                                          const Mask<typename vr_bits<REALTYPE>::Int, N>& positiveResult) {
   typedef typename vr_bits<REALTYPE>::Int Int;
   IntVec<REALTYPE, N> step(Int(-1));
-  stdx::where(resPos == pos, step) = Int(1);
+  stdx::where(positiveResult == positiveError, step) = Int(1);
   return step;
 }
 
@@ -307,28 +308,32 @@ struct ModeUpward {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) { return l.pos; }
+  static typename LANES::IntMask move (const LANES& l) { return l.positiveError; }
 };
 
 struct ModeDownward {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) { return l.neg; }
+  static typename LANES::IntMask move (const LANES& l) { return l.negativeError; }
 };
 
 struct ModeZero {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) { return (l.pos && !l.resPos) || (l.neg && l.resPos); }
+  static typename LANES::IntMask move (const LANES& l) {
+    return (l.positiveError && !l.positiveResult) || (l.negativeError && l.positiveResult);
+  }
 };
 
 struct ModeAwayZero {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) { return (l.pos && l.resPos) || (l.neg && !l.resPos); }
+  static typename LANES::IntMask move (const LANES& l) {
+    return (l.positiveError && l.positiveResult) || (l.negativeError && !l.positiveResult);
+  }
 };
 
 // One bit of vr_rand_bool per inexact lane, in the order of the lanes;
@@ -531,7 +536,8 @@ struct ModeNearnessVec {
     typedef typename LANES::RealType RealType;
     constexpr int N = LANES::N;
     // neighbour on the side of the error
-    const RealVec u = asReal<RealType, N>(asInt(l.x) + neighbourStep<RealType, N>(l.pos, l.resPos)) - l.x; // has the sign of the error
+    // u has the sign of the error
+    const RealVec u = asReal<RealType, N>(asInt(l.x) + neighbourStep<RealType, N>(l.positiveError, l.positiveResult)) - l.x;
     const RealVec ratio = randomRatios<RealType, N>();
     // keep x if ratio * |u| > |error|
     const auto keep = (l.e > RealType(0) && ratio * u > l.e) || (l.e < RealType(0) && ratio * u < l.e);
@@ -566,7 +572,7 @@ struct ModePRandomVec {
     typedef typename LANES::RealVec RealVec;
     typedef typename LANES::RealType RealType;
     const auto bit = intMask<RealVec>(randomRatios<RealType, LANES::N>() < ratioThreshold<RealType>(vr_rand.p));
-    return (l.pos && !bit) || (l.neg && bit);
+    return (l.positiveError && !bit) || (l.negativeError && bit);
   }
 };
 #endif // VERROU_VECTOR_RNG
@@ -604,7 +610,7 @@ inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
     }
   }
   IntVec<REALTYPE, N> step(Int(0));
-  stdx::where(MODE::move(lanes), step) = neighbourStep<REALTYPE, N>(lanes.pos, lanes.resPos);
+  stdx::where(MODE::move(lanes), step) = neighbourStep<REALTYPE, N>(lanes.positiveError, lanes.positiveResult);
   store(asReal<REALTYPE, N>(xInt + step), pres);
   return true;
 }
