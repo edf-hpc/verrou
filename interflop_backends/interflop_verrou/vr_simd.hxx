@@ -44,10 +44,14 @@
 #include <experimental/simd>
 #include <cstdint>
 #include <functional>
-#include "vr_isNan.hxx" // vr_bits
+#include "vr_isNan.hxx" // vr_bits, vr_bitCast
 #if defined(__x86_64__)
 #include <immintrin.h>
 #endif
+
+/* Names: REALTYPE is a floating-point type (float or double), ELEMTYPE the
+   type of the elements of any vector, N the number of lanes ; VEC is a
+   vector, INT the signed integer of the size of REALTYPE (vr_bits). */
 
 namespace vr_simd {
 
@@ -57,110 +61,113 @@ namespace stdx = std::experimental;
 // fixed_size otherwise (its masks are bitsets: slower), as the 32 bytes
 // vectors on aarch64. VR_SIMD_FIXED_SIZE: always fixed_size (tests).
 #ifdef VR_SIMD_FIXED_SIZE
-template<class T, int N>
-using Vec = stdx::fixed_size_simd<T, N>;
+template<class ELEMTYPE, int N>
+using Vec = stdx::fixed_size_simd<ELEMTYPE, N>;
 #else
-template<class T, int N>
-using Vec = stdx::simd<T, stdx::simd_abi::deduce_t<T, N>>;
+template<class ELEMTYPE, int N>
+using Vec = stdx::simd<ELEMTYPE, stdx::simd_abi::deduce_t<ELEMTYPE, N>>;
 #endif
 
-template<class T, int N>
-using Mask = typename Vec<T, N>::mask_type;
+template<class ELEMTYPE, int N>
+using Mask = typename Vec<ELEMTYPE, N>::mask_type;
 
-// Signed integers of the same size as the floating-point type
-template<class T, int N>
-using Bits = Vec<typename vr_bits<T>::Int, N>;
+// Signed integers of the same size as the floating-point type: the
+// representations of the floating-point values (asInt, asReal)
+template<class REALTYPE, int N>
+using IntVec = Vec<typename vr_bits<REALTYPE>::Int, N>;
 
 // Arguments of 32 bytes: loaded as two halves of 16 bytes. Valgrind writes
 // them with two stores of 16 bytes (V256 of VEX): one load of 32 bytes
 // would wait for the stores (no store forwarding).
-template<class T, int N>
-inline Vec<T, N> load (const T* p) {
-  if constexpr (N * sizeof(T) == 32) {
+template<class ELEMTYPE, int N>
+inline Vec<ELEMTYPE, N> load (const ELEMTYPE* p) {
+  if constexpr (N * sizeof(ELEMTYPE) == 32) {
     // concat gives the ABI of deduce_t: converted to the one of Vec
-    return stdx::static_simd_cast<Vec<T, N>>(
-      stdx::concat(Vec<T, N / 2>(p, stdx::element_aligned), Vec<T, N / 2>(p + N / 2, stdx::element_aligned)));
+    return stdx::static_simd_cast<Vec<ELEMTYPE, N>>(
+      stdx::concat(Vec<ELEMTYPE, N / 2>(p, stdx::element_aligned), Vec<ELEMTYPE, N / 2>(p + N / 2, stdx::element_aligned)));
   } else {
-    return Vec<T, N>(p, stdx::element_aligned);
+    return Vec<ELEMTYPE, N>(p, stdx::element_aligned);
   }
 }
 
-template<class V>
-inline void store (const V& v, typename V::value_type* p) {
+template<class VEC>
+inline void store (const VEC& v, typename VEC::value_type* p) {
   v.copy_to(p, stdx::element_aligned);
 }
 
 // a*b+c with one rounding. Element by element, the vectorizer of gcc (SLP)
 // makes one instruction of it, but not in every context (size of the
 // function, register pressure): N scalar FMA and shuffles. The intrinsics
-// for the native vectors of x86.
-template<class V>
-inline V fusedMulAdd (const V& a, const V& b, const V& c) {
-  typedef typename V::value_type T;
+// for the native vectors of x86 (__builtin_bit_cast: vr_bitCast falls back
+// on a union, impossible with the simd types; the vector backend requires
+// __builtin_bit_cast, checked by configure).
+template<class VEC>
+inline VEC fusedMulAdd (const VEC& a, const VEC& b, const VEC& c) {
+  typedef typename VEC::value_type RealType;
 #if defined(__x86_64__) && defined(__FMA__) && !defined(VR_SIMD_FIXED_SIZE)
-  if constexpr (sizeof(V) == 32 && sizeof(T) == sizeof(float)) {
-    return __builtin_bit_cast(V, _mm256_fmadd_ps(__builtin_bit_cast(__m256, a), __builtin_bit_cast(__m256, b), __builtin_bit_cast(__m256, c)));
-  } else if constexpr (sizeof(V) == 32 && sizeof(T) == sizeof(double)) {
-    return __builtin_bit_cast(V, _mm256_fmadd_pd(__builtin_bit_cast(__m256d, a), __builtin_bit_cast(__m256d, b), __builtin_bit_cast(__m256d, c)));
-  } else if constexpr (sizeof(V) == 16 && sizeof(T) == sizeof(float)) {
-    return __builtin_bit_cast(V, _mm_fmadd_ps(__builtin_bit_cast(__m128, a), __builtin_bit_cast(__m128, b), __builtin_bit_cast(__m128, c)));
-  } else if constexpr (sizeof(V) == 16 && sizeof(T) == sizeof(double)) {
-    return __builtin_bit_cast(V, _mm_fmadd_pd(__builtin_bit_cast(__m128d, a), __builtin_bit_cast(__m128d, b), __builtin_bit_cast(__m128d, c)));
+  if constexpr (sizeof(VEC) == 32 && sizeof(RealType) == sizeof(float)) {
+    return __builtin_bit_cast(VEC, _mm256_fmadd_ps(__builtin_bit_cast(__m256, a), __builtin_bit_cast(__m256, b), __builtin_bit_cast(__m256, c)));
+  } else if constexpr (sizeof(VEC) == 32 && sizeof(RealType) == sizeof(double)) {
+    return __builtin_bit_cast(VEC, _mm256_fmadd_pd(__builtin_bit_cast(__m256d, a), __builtin_bit_cast(__m256d, b), __builtin_bit_cast(__m256d, c)));
+  } else if constexpr (sizeof(VEC) == 16 && sizeof(RealType) == sizeof(float)) {
+    return __builtin_bit_cast(VEC, _mm_fmadd_ps(__builtin_bit_cast(__m128, a), __builtin_bit_cast(__m128, b), __builtin_bit_cast(__m128, c)));
+  } else if constexpr (sizeof(VEC) == 16 && sizeof(RealType) == sizeof(double)) {
+    return __builtin_bit_cast(VEC, _mm_fmadd_pd(__builtin_bit_cast(__m128d, a), __builtin_bit_cast(__m128d, b), __builtin_bit_cast(__m128d, c)));
   }
 #endif
-  return V([&](auto i) {
-      if constexpr (sizeof(T) == sizeof(float)) {
-        return __builtin_fmaf(T(a[i]), T(b[i]), T(c[i]));
+  return VEC([&](auto i) {
+      if constexpr (sizeof(RealType) == sizeof(float)) {
+        return __builtin_fmaf(RealType(a[i]), RealType(b[i]), RealType(c[i]));
       } else {
-        return __builtin_fma(T(a[i]), T(b[i]), T(c[i]));
+        return __builtin_fma(RealType(a[i]), RealType(b[i]), RealType(c[i]));
       }
     });
 }
 
-template<class V>
-inline V squareRoot (const V& a) {
+template<class VEC>
+inline VEC squareRoot (const VEC& a) {
   return stdx::sqrt(a);
 }
 
 // Conversion of the elements (float <-> double)
-template<class U, class V>
-inline Vec<U, V::size()> convert (const V& a) {
-  typedef typename V::value_type T;
-  return Vec<U, V::size()>([&](auto i) { return U(T(a[i])); });
+template<class TO, class FROM>
+inline Vec<TO, FROM::size()> convert (const FROM& a) {
+  typedef typename FROM::value_type FromType;
+  return Vec<TO, FROM::size()>([&](auto i) { return TO(FromType(a[i])); });
 }
 
-// Reinterpretation of the elements as integers, and back
-template<class V>
-inline Bits<typename V::value_type, V::size()> toBits (const V& a) {
-  typedef typename V::value_type T;
-  typedef typename vr_bits<T>::Int I;
-  return Bits<T, V::size()>([&](auto i) { return __builtin_bit_cast(I, T(a[i])); });
+// Reinterpretation of the floating-point elements as integers, and back
+template<class VEC>
+inline IntVec<typename VEC::value_type, VEC::size()> asInt (const VEC& a) {
+  typedef typename VEC::value_type RealType;
+  typedef typename vr_bits<RealType>::Int Int;
+  return IntVec<RealType, VEC::size()>([&](auto i) { return vr_bitCast<Int>(RealType(a[i])); });
 }
 
-template<class T, int N>
-inline Vec<T, N> fromBits (const Bits<T, N>& a) {
-  typedef typename vr_bits<T>::Int I;
-  return Vec<T, N>([&](auto i) { return __builtin_bit_cast(T, I(a[i])); });
+template<class REALTYPE, int N>
+inline Vec<REALTYPE, N> asReal (const IntVec<REALTYPE, N>& a) {
+  typedef typename vr_bits<REALTYPE>::Int Int;
+  return Vec<REALTYPE, N>([&](auto i) { return vr_bitCast<REALTYPE>(Int(a[i])); });
 }
 
 // Index of the lanes: 0, 1, ... N-1
-template<class I, int N>
-inline Vec<I, N> laneIndex () {
-  return Vec<I, N>([](auto i) { return I(int(i)); });
+template<class INT, int N>
+inline Vec<INT, N> laneIndex () {
+  return Vec<INT, N>([](auto i) { return INT(int(i)); });
 }
 
-// Integer whose bit i is the lane i of the mask of integers m.
+// Lane bits of the mask of integers m: integer whose bit i is the lane i.
 // x86_64 with a native register: movmskpd or movmskps (the lanes of the
 // mask are 0 or -1) ; otherwise a reduction of the bits of the lanes.
-template<class I, int N>
-inline uint32_t maskToBits (const typename Vec<I, N>::mask_type& m) {
+template<class INT, int N>
+inline uint32_t maskToLaneBits (const Mask<INT, N>& m) {
 #if defined(__x86_64__) && !defined(VR_SIMD_FIXED_SIZE)
 #ifdef __AVX2__
-  if constexpr (sizeof(I) * N == 32) {
-    Vec<I, N> v(0);
-    stdx::where(m, v) = I(-1);
+  if constexpr (sizeof(INT) * N == 32) {
+    Vec<INT, N> v(0);
+    stdx::where(m, v) = INT(-1);
     const __m256i r = static_cast<__m256i>(v);
-    if constexpr (sizeof(I) == 8) {
+    if constexpr (sizeof(INT) == 8) {
       return uint32_t(_mm256_movemask_pd(_mm256_castsi256_pd(r)));
     } else {
       return uint32_t(_mm256_movemask_ps(_mm256_castsi256_ps(r)));
@@ -168,11 +175,11 @@ inline uint32_t maskToBits (const typename Vec<I, N>::mask_type& m) {
   }
 #endif
 #ifdef __SSE2__
-  if constexpr (sizeof(I) * N == 16) {
-    Vec<I, N> v(0);
-    stdx::where(m, v) = I(-1);
+  if constexpr (sizeof(INT) * N == 16) {
+    Vec<INT, N> v(0);
+    stdx::where(m, v) = INT(-1);
     const __m128i r = static_cast<__m128i>(v);
-    if constexpr (sizeof(I) == 8) {
+    if constexpr (sizeof(INT) == 8) {
       return uint32_t(_mm_movemask_pd(_mm_castsi128_pd(r)));
     } else {
       return uint32_t(_mm_movemask_ps(_mm_castsi128_ps(r)));
@@ -180,21 +187,21 @@ inline uint32_t maskToBits (const typename Vec<I, N>::mask_type& m) {
   }
 #endif
 #endif
-  Vec<I, N> v(0);
-  stdx::where(m, v) = Vec<I, N>(I(1)) << laneIndex<I, N>();
+  Vec<INT, N> v(0);
+  stdx::where(m, v) = Vec<INT, N>(INT(1)) << laneIndex<INT, N>();
   return uint32_t(stdx::reduce(v, std::bit_or<>()));
 }
 
-// Mask of integers whose lane i is the bit i of b
-template<class I, int N>
-inline typename Vec<I, N>::mask_type bitsToMask (uint32_t b) {
-  return ((Vec<I, N>(I(b)) >> laneIndex<I, N>()) & I(1)) != I(0);
+// Mask of integers whose lane i is the bit i of laneBits
+template<class INT, int N>
+inline Mask<INT, N> laneBitsToMask (uint32_t laneBits) {
+  return ((Vec<INT, N>(INT(laneBits)) >> laneIndex<INT, N>()) & INT(1)) != INT(0);
 }
 
 // min(max(a, low), high)
-template<class V>
-inline V clamp (const V& a, typename V::value_type low, typename V::value_type high) {
-  return stdx::min(stdx::max(a, V(low)), V(high));
+template<class VEC>
+inline VEC clamp (const VEC& a, typename VEC::value_type low, typename VEC::value_type high) {
+  return stdx::min(stdx::max(a, VEC(low)), VEC(high));
 }
 
 } // namespace vr_simd

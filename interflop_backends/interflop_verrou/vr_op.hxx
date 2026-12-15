@@ -85,8 +85,8 @@ inline REALTYPE absOf(const REALTYPE& x){
 }
 
 // -1, 0 or 1 in REALTYPE: sign of an error which may underflow in REALTYPE
-template<class REALTYPE, class T>
-inline REALTYPE signOf(const T& e){
+template<class REALTYPE, class ERRORTYPE>
+inline REALTYPE signOf(const ERRORTYPE& e){
   return e>0 ? REALTYPE(1) : (e<0 ? REALTYPE(-1) : REALTYPE(0));
 }
 
@@ -96,8 +96,8 @@ inline REALTYPE signOf(const T& e){
 // the product is small. Returns the number of scaled factors.
 constexpr double vr_smallFactorShift = 0x1p600;
 
-template<class... T>
-inline int scaleUpSmallFactors(double& a, double& b, T&... others){
+template<class... OTHERS>
+inline int scaleUpSmallFactors(double& a, double& b, OTHERS&... others){
   int nbShift=0;
   if(a < 1. && a > -1.){
     a*=vr_smallFactorShift; ((others*=vr_smallFactorShift), ...); nbShift++;
@@ -755,8 +755,8 @@ public:
 
   // sign of the error from the remainder r of x/y: y (finite, non-zero) or
   // -y with the sign of r, 0 if it is zero (r*y could underflow)
-  template<class R>
-  static inline RealType signOfError (const R& r, const RealType& y) {
+  template<class REMAINDERTYPE>
+  static inline RealType signOfError (const REMAINDERTYPE& r, const RealType& y) {
     if(r>0){return y;}
     if(r<0){return -y;}
     return 0.;

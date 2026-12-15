@@ -60,7 +60,7 @@
    result have the same sign.
 
    The signs are read on the integer representations (the error s is
-   positive if bits(s) > 0, negative if bits(-s) > 0): the masks stay in
+   positive if asInt(s) > 0, negative if asInt(-s) > 0): the masks stay in
    vector registers, without branch on the lanes. */
 
 #pragma once
@@ -70,7 +70,7 @@
 
 namespace vr_simd {
 
-template<class T> struct Limits;
+template<class REALTYPE> struct Limits;
 template<> struct Limits<double> {
   static constexpr double high = 0x1p1000;    // far from the overflow
   static constexpr double mulDivLimit = 1e-270; // sameSignOfErrorFor{Mul,Div}<double>
@@ -80,189 +80,188 @@ template<> struct Limits<float> {
 };
 
 // |v| in [low, high]
-template<class V>
-inline typename V::mask_type inRange (const V& v, typename V::value_type low, typename V::value_type high) {
+template<class REALVEC>
+inline typename REALVEC::mask_type inRange (const REALVEC& v, typename REALVEC::value_type low, typename REALVEC::value_type high) {
   return (v >= low && v <= high) || (v <= -low && v >= -high);
 }
 
 // |v| <= high (false for NaN)
-template<class V>
-inline typename V::mask_type bounded (const V& v) {
-  typedef typename V::value_type T;
-  return v <= Limits<T>::high && v >= -Limits<T>::high;
+template<class REALVEC>
+inline typename REALVEC::mask_type bounded (const REALVEC& v) {
+  typedef typename REALVEC::value_type RealType;
+  return v <= Limits<RealType>::high && v >= -Limits<RealType>::high;
 }
 
 // Normal result far from the overflow: the neighbours are the next integers
-template<class V>
-inline typename V::mask_type regularResult (const V& x) {
-  typedef typename V::value_type T;
-  return inRange(x, std::numeric_limits<T>::min(), Limits<T>::high);
+template<class REALVEC>
+inline typename REALVEC::mask_type regularResult (const REALVEC& x) {
+  typedef typename REALVEC::value_type RealType;
+  return inRange(x, std::numeric_limits<RealType>::min(), Limits<RealType>::high);
 }
 
 // Float with the sign of e (finite), zero if e is zero, not flushed to zero:
 // e scaled up then clamped to [-1, 1]
-template<class D>
-inline Vec<float, D::size()> signToFloat (const D& e) {
+template<class DOUBLEVEC>
+inline Vec<float, DOUBLEVEC::size()> signToFloat (const DOUBLEVEC& e) {
   return convert<float>(clamp(e * 0x1p1000, -1., 1.));
 }
 
 
-
 /*--- Operations: nearest result, regular lanes, (sign of the) error ---*/
-// OPV::Scalar: the scalar operator ; OPV::pack: arguments of a lane for the
-// scalar classes (vr_packArg keeps references: a and b must outlive it) ;
-// OPV::error: the error (nearness), OPV::signError: a value with its sign.
+// Scalar: the scalar operator ; pack: arguments of a lane for the scalar
+// classes (vr_packArg keeps references: a and b must outlive it) ;
+// error: the error (nearness), signError: a value with its sign.
 
 // Common part of the operations. DERIVED: the operation (CRTP)
-template<class DERIVED, class T, int N, class SCALAR>
+template<class DERIVED, class REALTYPE, int N, class SCALAR>
 struct OpBase {
-  typedef Vec<T, N> V;
+  typedef Vec<REALTYPE, N> RealVec;
   typedef SCALAR Scalar;
-  static typename Scalar::PackArgs pack (const T& a, const T& b) { return typename Scalar::PackArgs(a, b); }
+  static typename Scalar::PackArgs pack (const REALTYPE& a, const REALTYPE& b) { return typename Scalar::PackArgs(a, b); }
   // the value with the sign of the error is the error itself
-  static V error (const V& a, const V& b, const V& x) { return DERIVED::signError(a, b, x); }
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return DERIVED::signError(a, b, x); }
 };
 
 // a - x*b, exact for the regular lanes of the division
-template<class V>
-inline V divRemainder (const V& a, const V& b, const V& x) {
-  return -fusedMulAdd(x, b, V(-a));
+template<class REALVEC>
+inline REALVEC divRemainder (const REALVEC& a, const REALVEC& b, const REALVEC& x) {
+  return -fusedMulAdd(x, b, REALVEC(-a));
 }
 
 // a - x*x, exact for the regular lanes of the square root
-template<class V>
-inline V sqrtRemainder (const V& a, const V& x) {
-  return fusedMulAdd(V(-x), x, a);
+template<class REALVEC>
+inline REALVEC sqrtRemainder (const REALVEC& a, const REALVEC& x) {
+  return fusedMulAdd(REALVEC(-x), x, a);
 }
 
-template<class T, int N>
-struct OpAdd : OpBase<OpAdd<T, N>, T, N, AddOp<T>> {
-  typedef Vec<T, N> V;
-  static V nearest (const V& a, const V& b) { return a + b; }
-  static Mask<T, N> regular (const V& a, const V& b, const V& x) {
+template<class REALTYPE, int N>
+struct OpAdd : OpBase<OpAdd<REALTYPE, N>, REALTYPE, N, AddOp<REALTYPE>> {
+  typedef Vec<REALTYPE, N> RealVec;
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return a + b; }
+  static Mask<REALTYPE, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return bounded(a) && bounded(b) && regularResult(x);
   }
-  static V signError (const V& a, const V& b, const V& x) {
-    const V z = x - a; // AddOp::error (TwoSum)
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+    const RealVec z = x - a; // AddOp::error (TwoSum)
     return (a - (x - z)) + (b - z);
   }
 };
 
-template<class T, int N>
-struct OpSub : OpBase<OpSub<T, N>, T, N, SubOp<T>> {
-  typedef Vec<T, N> V;
-  static V nearest (const V& a, const V& b) { return a - b; }
-  static Mask<T, N> regular (const V& a, const V& b, const V& x) {
+template<class REALTYPE, int N>
+struct OpSub : OpBase<OpSub<REALTYPE, N>, REALTYPE, N, SubOp<REALTYPE>> {
+  typedef Vec<REALTYPE, N> RealVec;
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return a - b; }
+  static Mask<REALTYPE, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return bounded(a) && bounded(b) && regularResult(x);
   }
-  static V signError (const V& a, const V& b, const V& x) {
-    const V mb = -b; // SubOp::error
-    const V z = x - a;
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+    const RealVec mb = -b; // SubOp::error
+    const RealVec z = x - a;
     return (a - (x - z)) + (mb - z);
   }
 };
 
-template<class T, int N> struct OpMul;
+template<class REALTYPE, int N> struct OpMul;
 
 template<int N>
 struct OpMul<double, N> : OpBase<OpMul<double, N>, double, N, MulOp<double>> {
-  typedef Vec<double, N> V;
-  static V nearest (const V& a, const V& b) { return a * b; }
-  static Mask<double, N> regular (const V& a, const V& b, const V& x) {
+  typedef Vec<double, N> RealVec;
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return a * b; }
+  static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return inRange(x, Limits<double>::mulDivLimit, Limits<double>::high);
   }
-  static V signError (const V& a, const V& b, const V& x) {
-    return fusedMulAdd(a, b, V(-x)); // ErrorForMul (FMA)
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+    return fusedMulAdd(a, b, RealVec(-x)); // ErrorForMul (FMA)
   }
 };
 
 template<int N>
 struct OpMul<float, N> : OpBase<OpMul<float, N>, float, N, MulOp<float>> {
-  typedef Vec<float, N> V;
-  typedef Vec<double, N> D;
-  static V nearest (const V& a, const V& b) { return a * b; }
-  static Mask<float, N> regular (const V& a, const V& b, const V& x) {
+  typedef Vec<float, N> RealVec;
+  typedef Vec<double, N> DoubleVec;
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return a * b; }
+  static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return regularResult(x);
   }
-  static V signError (const V& a, const V& b, const V& x) {
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForMul<float>: exact error in double. Unlike div and
     // sqrt, faster in AVX than the error in float above
     // floatExactRemainderLimit (scalar operator), measured with vecBench.sh
-    return signToFloat(fusedMulAdd(convert<double>(a), convert<double>(b), D(-convert<double>(x))));
+    return signToFloat(fusedMulAdd(convert<double>(a), convert<double>(b), DoubleVec(-convert<double>(x))));
   }
   // MulOp<float>::error: ErrorForMul<float>, in float
-  static V error (const V& a, const V& b, const V& x) { return fusedMulAdd(a, b, V(-x)); }
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return fusedMulAdd(a, b, RealVec(-x)); }
 };
 
-template<class T, int N> struct OpDiv;
+template<class REALTYPE, int N> struct OpDiv;
 
 template<int N>
 struct OpDiv<double, N> : OpBase<OpDiv<double, N>, double, N, DivOp<double>> {
-  typedef Vec<double, N> V;
-  static V nearest (const V& a, const V& b) { return a / b; }
-  static Mask<double, N> regular (const V& a, const V& b, const V& x) {
+  typedef Vec<double, N> RealVec;
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return a / b; }
+  static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return regularResult(x) && (a >= Limits<double>::mulDivLimit || a <= -Limits<double>::mulDivLimit);
   }
-  static V signError (const V& a, const V& b, const V& x) {
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForDiv<double>: remainder of the division, with the sign of b
-    const V r = divRemainder(a, b, x);
-    V res = r;
+    const RealVec r = divRemainder(a, b, x);
+    RealVec res = r;
     stdx::where(b <= 0, res) = -r;
     return res;
   }
-  static V error (const V& a, const V& b, const V& x) { return divRemainder(a, b, x) / b; }
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return divRemainder(a, b, x) / b; }
 };
 
 template<int N>
 struct OpDiv<float, N> : OpBase<OpDiv<float, N>, float, N, DivOp<float>> {
-  typedef Vec<float, N> V;
-  static V nearest (const V& a, const V& b) { return a / b; }
-  static Mask<float, N> regular (const V& a, const V& b, const V& x) {
+  typedef Vec<float, N> RealVec;
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return a / b; }
+  static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
     // smaller dividends: scalar operators (remainder in double)
     return regularResult(x) && inRange(a, floatExactRemainderLimit, Limits<float>::high);
   }
-  static V signError (const V& a, const V& b, const V& x) {
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
     // 0 if it is zero (only the sign is used: sign of the remainder times
     // the sign of b, b being finite and non-zero)
-    const V r = clamp(divRemainder(a, b, x) * 0x1p100f, -1.f, 1.f);
+    const RealVec r = clamp(divRemainder(a, b, x) * 0x1p100f, -1.f, 1.f);
     return r * clamp(b * 0x1p100f, -1.f, 1.f);
   }
-  static V error (const V& a, const V& b, const V& x) { return divRemainder(a, b, x) / b; }
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return divRemainder(a, b, x) / b; }
 };
 
-template<class T, int N> struct OpSqrt;
+template<class REALTYPE, int N> struct OpSqrt;
 
 template<int N>
 struct OpSqrt<double, N> : OpBase<OpSqrt<double, N>, double, N, SqrtOp<double>> {
-  typedef Vec<double, N> V;
+  typedef Vec<double, N> RealVec;
   static typename SqrtOp<double>::PackArgs pack (const double& a, const double& b) { return typename SqrtOp<double>::PackArgs(a); }
-  static V nearest (const V& a, const V& b) { return squareRoot(a); }
-  static Mask<double, N> regular (const V& a, const V& b, const V& x) {
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return squareRoot(a); }
+  static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return a >= std::numeric_limits<double>::min() && a <= Limits<double>::high;
   }
-  static V signError (const V& a, const V& b, const V& x) {
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<double>
   }
-  static V error (const V& a, const V& b, const V& x) { return sqrtRemainder(a, x) / (2. * x); }
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return sqrtRemainder(a, x) / (2. * x); }
 };
 
 template<int N>
 struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
-  typedef Vec<float, N> V;
+  typedef Vec<float, N> RealVec;
   static typename SqrtOp<float>::PackArgs pack (const float& a, const float& b) { return typename SqrtOp<float>::PackArgs(a); }
-  static V nearest (const V& a, const V& b) { return squareRoot(a); }
-  static Mask<float, N> regular (const V& a, const V& b, const V& x) {
+  static RealVec nearest (const RealVec& a, const RealVec& b) { return squareRoot(a); }
+  static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
     // smaller arguments: scalar operators (remainder in double)
     return a >= floatExactRemainderLimit && a <= Limits<float>::high;
   }
-  static V signError (const V& a, const V& b, const V& x) {
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<float>
   }
   // SqrtOp<float>::error: the remainder in float, divided by 2*x in double
-  static V error (const V& a, const V& b, const V& x) {
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) {
     return convert<float>(convert<double>(sqrtRemainder(a, x)) / (2. * convert<double>(x)));
   }
 };
@@ -273,60 +272,63 @@ struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
 // MODE::draws: the mode draws random bits for the inexact lanes; apply
 // calls move only if one lane is inexact (no draw for exact operations).
 
-// What a mode reads, for the N lanes of the operation OPV
-template<class OPV, class V, class M>
+// What a mode reads, for the N lanes of the vector operation VECOP
+template<class VECOP, class REALTYPE, int NB>
 struct Lanes {
-  typedef OPV Op;
-  typedef V Values;  // vector of floating-point values
-  typedef M IntMask; // mask of the integer representations
-  const V& a;
-  const V& b;
-  const V& x;  // nearest result
-  const V& e;  // error, or a value with its sign
-  M pos;       // positive error
-  M neg;       // negative error
-  M resPos;    // positive result
-  M inexact () const { return pos || neg; }
+  typedef VECOP VecOp;
+  typedef REALTYPE RealType;
+  typedef Vec<REALTYPE, NB> RealVec;
+  typedef typename vr_bits<REALTYPE>::Int Int;
+  typedef Mask<Int, NB> IntMask; // mask of the integer representations
+  static constexpr int N = NB;
+  const RealVec& a;
+  const RealVec& b;
+  const RealVec& x;  // nearest result
+  const RealVec& e;  // error, or a value with its sign
+  IntMask pos;       // positive error
+  IntMask neg;       // negative error
+  IntMask resPos;    // positive result
+  IntMask inexact () const { return pos || neg; }
 };
 
 // Step to the neighbour of x on the side of the error: +1 on the
 // representation (away from zero) when the error has the sign of the
 // result, -1 (toward zero) otherwise
-template<class M>
-inline typename M::simd_type neighbourStep (const M& pos, const M& resPos) {
-  typedef typename M::simd_type B;
-  typedef typename B::value_type I;
-  B step(I(-1));
-  stdx::where(resPos == pos, step) = I(1);
+template<class REALTYPE, int N>
+inline IntVec<REALTYPE, N> neighbourStep (const Mask<typename vr_bits<REALTYPE>::Int, N>& pos,
+                                          const Mask<typename vr_bits<REALTYPE>::Int, N>& resPos) {
+  typedef typename vr_bits<REALTYPE>::Int Int;
+  IntVec<REALTYPE, N> step(Int(-1));
+  stdx::where(resPos == pos, step) = Int(1);
   return step;
 }
 
 struct ModeUpward {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
-  template<class L>
-  static typename L::IntMask move (const L& l) { return l.pos; }
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) { return l.pos; }
 };
 
 struct ModeDownward {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
-  template<class L>
-  static typename L::IntMask move (const L& l) { return l.neg; }
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) { return l.neg; }
 };
 
 struct ModeZero {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
-  template<class L>
-  static typename L::IntMask move (const L& l) { return (l.pos && !l.resPos) || (l.neg && l.resPos); }
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) { return (l.pos && !l.resPos) || (l.neg && l.resPos); }
 };
 
 struct ModeAwayZero {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
-  template<class L>
-  static typename L::IntMask move (const L& l) { return (l.pos && l.resPos) || (l.neg && !l.resPos); }
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) { return (l.pos && l.resPos) || (l.neg && !l.resPos); }
 };
 
 // One bit of vr_rand_bool per inexact lane, in the order of the lanes;
@@ -334,14 +336,13 @@ struct ModeAwayZero {
 struct ModeRandom {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
-  template<class L>
-  static typename L::IntMask move (const L& l) {
-    typedef typename L::IntMask::simd_type B;
-    typedef typename B::value_type I;
-    constexpr int N = B::size();
-    const typename L::IntMask inexact = l.inexact();
-    const uint32_t keep = vr_rand_mask(&vr_rand, maskToBits<I, N>(inexact));
-    return inexact && !bitsToMask<I, N>(keep);
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) {
+    typedef typename LANES::Int Int;
+    constexpr int N = LANES::N;
+    const typename LANES::IntMask inexact = l.inexact();
+    const uint32_t keep = vr_rand_mask(&vr_rand, maskToLaneBits<Int, N>(inexact));
+    return inexact && !laneBitsToMask<Int, N>(keep);
   }
 };
 
@@ -354,26 +355,25 @@ template<class DECIDE>
 struct LaneMode {
   static constexpr bool needsError = DECIDE::needsError;
   static constexpr bool draws = true;
-  template<class L>
-  static typename L::IntMask move (const L& l) {
-    typedef typename L::Op OPV;
-    typedef typename L::IntMask::simd_type B;
-    typedef typename B::value_type I;
-    typedef typename L::Values::value_type T;
-    constexpr int N = B::size();
-    T av[N], bv[N], xv[N], ev[N];
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) {
+    typedef typename LANES::VecOp VecOp;
+    typedef typename LANES::RealType RealType;
+    typedef typename LANES::Int Int;
+    constexpr int N = LANES::N;
+    RealType av[N], bv[N], xv[N], ev[N];
     store(l.a, av);
     store(l.b, bv);
     store(l.x, xv);
     store(l.e, ev);
     uint32_t res = 0;
-    for (uint32_t inexact = maskToBits<I, N>(l.inexact()); inexact != 0; inexact &= inexact - 1) {
+    for (uint32_t inexact = maskToLaneBits<Int, N>(l.inexact()); inexact != 0; inexact &= inexact - 1) {
       const int lane = __builtin_ctz(inexact);
-      if (DECIDE::template move<typename OPV::Scalar>(OPV::pack(av[lane], bv[lane]), xv[lane], ev[lane])) {
+      if (DECIDE::template move<typename VecOp::Scalar>(VecOp::pack(av[lane], bv[lane]), xv[lane], ev[lane])) {
         res |= 1u << lane;
       }
     }
-    return bitsToMask<I, N>(res);
+    return laneBitsToMask<Int, N>(res);
   }
 };
 
@@ -382,8 +382,8 @@ struct LaneMode {
 template<template<class> class RAND>
 struct DecideRandom {
   static constexpr bool needsError = false;
-  template<class OP, class P, class T>
-  static bool move (const P& p, T x, T e) {
+  template<class OP, class PACKARGS, class REALTYPE>
+  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE e) {
     return !RAND<OP>::randBool(&vr_rand, p);
   }
 };
@@ -393,8 +393,8 @@ struct DecideRandom {
 template<template<class> class RAND>
 struct DecidePRandom {
   static constexpr bool needsError = false;
-  template<class OP, class P, class T>
-  static bool move (const P& p, T x, T e) {
+  template<class OP, class PACKARGS, class REALTYPE>
+  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE e) {
     const bool bit = RAND<OP>::randBool(&vr_rand, p);
     return e > 0 ? !bit : bit;
   }
@@ -408,15 +408,15 @@ template<class OP> using RandP_comdet = vr_rand_p<OP, vr_rand_comdet>;
 template<template<class> class RAND>
 struct DecideNearness {
   static constexpr bool needsError = true;
-  template<class OP, class P, class T>
-  static bool move (const P& p, T x, T error) {
+  template<class OP, class PACKARGS, class REALTYPE>
+  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE error) {
     if (error > 0) {
-      const T nextRes(nextAfter<T>(x));
-      const T u(nextRes - x);
+      const REALTYPE nextRes(nextAfter<REALTYPE>(x));
+      const REALTYPE u(nextRes - x);
       return !((RAND<OP>::randRatio(&vr_rand, p) * u) > error);
     }
-    const T prevRes(nextPrev<T>(x));
-    const T mu(prevRes - x);
+    const REALTYPE prevRes(nextPrev<REALTYPE>(x));
+    const REALTYPE mu(prevRes - x);
     return !((RAND<OP>::randRatio(&vr_rand, p) * mu) < error);
   }
 };
@@ -425,15 +425,15 @@ struct DecideNearness {
 template<template<class> class RAND>
 struct DecideSNearness {
   static constexpr bool needsError = true;
-  template<class OP, class P, class T>
-  static bool move (const P& p, T x, T error) {
+  template<class OP, class PACKARGS, class REALTYPE>
+  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE error) {
     if (error > 0) {
-      const T nextRes(nextAfter<T>(x));
-      const T u(nextRes - x);
+      const REALTYPE nextRes(nextAfter<REALTYPE>(x));
+      const REALTYPE u(nextRes - x);
       return !(((1. - RAND<OP>::randRatio(&vr_rand, p)) * u) > error);
     }
-    const T prevRes(nextPrev<T>(x));
-    const T mu(prevRes - x);
+    const REALTYPE prevRes(nextPrev<REALTYPE>(x));
+    const REALTYPE mu(prevRes - x);
     return !((RAND<OP>::randRatio(&vr_rand, p) * mu) < error);
   }
 };
@@ -474,50 +474,49 @@ inline RngWords vectorRandom () {
   return result;
 }
 
-// N random integers (the first N*sizeof(I) bytes of one step)
-template<class I, int N>
-inline Vec<I, N> randomLanes () {
-  static_assert(N * sizeof(I) <= 32, "one step of the vector generator: 32 bytes");
+// N random integers (the first N*sizeof(INT) bytes of one step)
+template<class INT, int N>
+inline Vec<INT, N> randomLanes () {
+  static_assert(N * sizeof(INT) <= 32, "one step of the vector generator: 32 bytes");
   uint64_t words[4] __attribute__((aligned(32)));
   vectorRandom().copy_to(words, stdx::vector_aligned);
-  I lanes[N];
+  INT lanes[N];
   __builtin_memcpy(lanes, words, sizeof(lanes));
-  return load<I, N>(lanes);
+  return load<INT, N>(lanes);
 }
 
 // N random ratios in [0, 1): random mantissa of [1, 2), minus 1
-template<class T, int N>
-inline Vec<T, N> randomRatios () {
-  typedef typename vr_bits<T>::Int I;
-  const Vec<I, N> r = randomLanes<I, N>();
-  if constexpr (sizeof(T) == 8) {
-    const Vec<I, N> mantissa = (r >> 12) & I(0x000fffffffffffffLL);
-    return fromBits<T, N>(mantissa | toBits(Vec<double, N>(1.))) - 1.;
+template<class REALTYPE, int N>
+inline Vec<REALTYPE, N> randomRatios () {
+  typedef typename vr_bits<REALTYPE>::Int Int;
+  const IntVec<REALTYPE, N> r = randomLanes<Int, N>();
+  if constexpr (sizeof(REALTYPE) == 8) {
+    const IntVec<REALTYPE, N> mantissa = (r >> 12) & Int(0x000fffffffffffffLL);
+    return asReal<REALTYPE, N>(mantissa | asInt(Vec<double, N>(1.))) - 1.;
   } else {
-    const Vec<I, N> mantissa = (r >> 9) & I(0x007fffff);
-    return fromBits<T, N>(mantissa | toBits(Vec<float, N>(1.f))) - 1.f;
+    const IntVec<REALTYPE, N> mantissa = (r >> 9) & Int(0x007fffff);
+    return asReal<REALTYPE, N>(mantissa | asInt(Vec<float, N>(1.f))) - 1.f;
   }
 }
 
 // Mask of the integer representations from a mask m of the vector of
-// floating-point values V (the ABI of their masks differ)
-template<class V>
-inline Mask<typename vr_bits<typename V::value_type>::Int, V::size()> intMask (const typename V::mask_type& m) {
-  typedef typename V::value_type T;
-  V v(T(0));
-  stdx::where(m, v) = T(1);
-  return toBits(v) != typename vr_bits<T>::Int(0);
+// floating-point values REALVEC (the ABI of their masks differ)
+template<class REALVEC>
+inline Mask<typename vr_bits<typename REALVEC::value_type>::Int, REALVEC::size()> intMask (const typename REALVEC::mask_type& m) {
+  typedef typename REALVEC::value_type RealType;
+  REALVEC v(RealType(0));
+  stdx::where(m, v) = RealType(1);
+  return asInt(v) != typename vr_bits<RealType>::Int(0);
 }
 
 // random: the inexact lanes whose random bit (sign of the integer) is 0 move
 struct ModeRandomVec {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
-  template<class L>
-  static typename L::IntMask move (const L& l) {
-    typedef typename L::IntMask::simd_type B;
-    typedef typename B::value_type I;
-    return l.inexact() && (randomLanes<I, B::size()>() >= I(0));
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) {
+    typedef typename LANES::Int Int;
+    return l.inexact() && (randomLanes<Int, LANES::N>() >= Int(0));
   }
 };
 
@@ -526,33 +525,32 @@ struct ModeRandomVec {
 struct ModeNearnessVec {
   static constexpr bool needsError = true;
   static constexpr bool draws = true;
-  template<class L>
-  static typename L::IntMask move (const L& l) {
-    typedef typename L::Values V;
-    typedef typename V::value_type T;
-    constexpr int N = V::size();
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) {
+    typedef typename LANES::RealVec RealVec;
+    typedef typename LANES::RealType RealType;
+    constexpr int N = LANES::N;
     // neighbour on the side of the error
-    const V u = fromBits<T, N>(toBits(l.x) + neighbourStep(l.pos, l.resPos)) - l.x; // has the sign of the error
-    const V ratio = randomRatios<T, N>();
+    const RealVec u = asReal<RealType, N>(asInt(l.x) + neighbourStep<RealType, N>(l.pos, l.resPos)) - l.x; // has the sign of the error
+    const RealVec ratio = randomRatios<RealType, N>();
     // keep x if ratio * |u| > |error|
-    const auto keep = (l.e > T(0) && ratio * u > l.e) || (l.e < T(0) && ratio * u < l.e);
-    return l.inexact() && !intMask<V>(keep);
+    const auto keep = (l.e > RealType(0) && ratio * u > l.e) || (l.e < RealType(0) && ratio * u < l.e);
+    return l.inexact() && !intMask<RealVec>(keep);
   }
 };
 
-
-// Threshold t of type T with (ratio < t) == (ratio < p) for every ratio of
-// type T, as vr_rand_p compares a ratio to the double p: p itself for
-// double, the smallest float >= p for float (p in [0, 1], no float lies in
-// [p, t)): exact, without converting the ratios to double.
-template<class T>
-inline T ratioThreshold (double p) {
-  if constexpr (sizeof(T) == sizeof(double)) {
+// Threshold t of type REALTYPE with (ratio < t) == (ratio < p) for every
+// ratio of type REALTYPE, as vr_rand_p compares a ratio to the double p: p
+// itself for double, the smallest float >= p for float (p in [0, 1], no
+// float lies in [p, t)): exact, without converting the ratios to double.
+template<class REALTYPE>
+inline REALTYPE ratioThreshold (double p) {
+  if constexpr (sizeof(REALTYPE) == sizeof(double)) {
     return p;
   } else {
     const float t = float(p);
     if (double(t) < p) {
-      return __builtin_bit_cast(float, __builtin_bit_cast(uint32_t, t) + 1u); // t >= 0
+      return vr_bitCast<float>(vr_bitCast<uint32_t>(t) + 1u); // t >= 0
     }
     return t;
   }
@@ -563,38 +561,38 @@ inline T ratioThreshold (double p) {
 struct ModePRandomVec {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
-  template<class L>
-  static typename L::IntMask move (const L& l) {
-    typedef typename L::Values V;
-    typedef typename V::value_type T;
-    const auto bit = intMask<V>(randomRatios<T, V::size()>() < ratioThreshold<T>(vr_rand.p));
+  template<class LANES>
+  static typename LANES::IntMask move (const LANES& l) {
+    typedef typename LANES::RealVec RealVec;
+    typedef typename LANES::RealType RealType;
+    const auto bit = intMask<RealVec>(randomRatios<RealType, LANES::N>() < ratioThreshold<RealType>(vr_rand.p));
     return (l.pos && !bit) || (l.neg && bit);
   }
 };
 #endif // VERROU_VECTOR_RNG
 
-/* res = OP(a, b) rounded with MODE, for N lanes (b is not read by sqrt).
+/* res = VECOP(a, b) rounded with MODE, for N lanes (b is not read by sqrt).
    Returns false without writing res if a lane is not regular. */
-template<template<class, int> class OP, class MODE, class T, int N>
-inline bool apply (const T* pa, const T* pb, T* pres) {
-  typedef Vec<T, N> V;
-  typedef Bits<T, N> B;
-  typedef typename B::value_type I;
-  typedef typename B::mask_type BM;
-  const V a = load<T, N>(pa);
-  const V b = load<T, N>(pb);
-  const V x = OP<T, N>::nearest(a, b);
-  if (!stdx::all_of(OP<T, N>::regular(a, b, x))) {
+template<template<class, int> class VECOP, class MODE, class REALTYPE, int N>
+inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
+  typedef VECOP<REALTYPE, N> VecOp;
+  typedef Lanes<VecOp, REALTYPE, N> LanesN;
+  typedef typename LanesN::RealVec RealVec;
+  typedef typename LanesN::Int Int;
+  const RealVec a = load<REALTYPE, N>(pa);
+  const RealVec b = load<REALTYPE, N>(pb);
+  const RealVec x = VecOp::nearest(a, b);
+  if (!stdx::all_of(VecOp::regular(a, b, x))) {
     return false;
   }
-  V e;
+  RealVec e;
   if constexpr (MODE::needsError) {
-    e = OP<T, N>::error(a, b, x);
+    e = VecOp::error(a, b, x);
   } else {
-    e = OP<T, N>::signError(a, b, x);
+    e = VecOp::signError(a, b, x);
   }
-  const B xBits = toBits(x);
-  const Lanes<OP<T, N>, V, BM> lanes{a, b, x, e, toBits(e) > I(0), toBits(V(-e)) > I(0), xBits > I(0)};
+  const IntVec<REALTYPE, N> xInt = asInt(x);
+  const LanesN lanes{a, b, x, e, asInt(e) > Int(0), asInt(RealVec(-e)) > Int(0), xInt > Int(0)};
 #ifdef PROFILING_EXACT
   vr_NumOp += N;
   vr_NumExactOp += N - stdx::popcount(lanes.inexact());
@@ -605,9 +603,9 @@ inline bool apply (const T* pa, const T* pb, T* pres) {
       return true;
     }
   }
-  B step(I(0));
-  stdx::where(MODE::move(lanes), step) = neighbourStep(lanes.pos, lanes.resPos);
-  store(fromBits<T, N>(xBits + step), pres);
+  IntVec<REALTYPE, N> step(Int(0));
+  stdx::where(MODE::move(lanes), step) = neighbourStep<REALTYPE, N>(lanes.pos, lanes.resPos);
+  store(asReal<REALTYPE, N>(xInt + step), pres);
   return true;
 }
 
