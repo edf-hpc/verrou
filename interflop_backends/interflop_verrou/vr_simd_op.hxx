@@ -125,7 +125,7 @@ struct OpBase {
 // a - x*b, exact for the regular lanes of the division
 template<class REALVEC>
 inline REALVEC divRemainder (const REALVEC& a, const REALVEC& b, const REALVEC& x) {
-  return -fusedMulAdd(x, b, REALVEC(-a));
+  return fusedMulAdd(REALVEC(-x), b, a);
 }
 
 // a - x*x, exact for the regular lanes of the square root

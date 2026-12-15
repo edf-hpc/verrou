@@ -694,7 +694,7 @@ public:
 
   static inline RealType remainder (const RealType& x,const RealType& y,const RealType& c) {
     if constexpr (vr_useFma){
-      return -vr_fma(c,y,-x);
+      return vr_fma(-c,y,x);
     }else{
       constexpr RealType limit(vr_split<RealType>::limit);
       if(x > limit || x < -limit){
@@ -741,14 +741,14 @@ public:
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
     const RealType x(p.arg1);
     const RealType y(p.arg2);
-    return signOfError(-vr_fma(c,y,-x), y);
+    return signOfError(vr_fma(-c,y,x), y);
   };
 
   static inline RealType apply_double (const PackArgs& p,const RealType& c) {
     const double x((double)p.arg1);
     const double y((double) p.arg2);
     double r;
-    if constexpr (vr_useFma) r=-vr_fma((double)c,y,-x);
+    if constexpr (vr_useFma) r=vr_fma(-(double)c,y,x);
     else r=x-(double)c*y; // c*y is exact in double
     return signOfError(r, p.arg2);
   };
@@ -789,7 +789,7 @@ public:
     const RealType & x(p.arg1);
     const RealType & y(p.arg2);
     if constexpr (vr_useFma){
-      const RealType r=-vr_fma(c,y,-x);
+      const RealType r=vr_fma(-c,y,x);
       return r/y;
     }else{
       const auto [u, uu] = MulOp<RealType>::twoProd(c,y);
