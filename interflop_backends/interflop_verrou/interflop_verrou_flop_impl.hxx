@@ -3597,6 +3597,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS) (c
   if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeNearnessVec, double, 2>(a, a, res)) {
     return;
   }
+#else
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>(a, a, res)) {
+    return;
+  }
 #endif
 #endif
   for (int i = 0; i < 2; i++) {
@@ -3610,6 +3614,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS) (c
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
 #ifdef VERROU_VECTOR_RNG
   if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::ModeNearnessVec, double, 4>(a, a, res)) {
+    return;
+  }
+#else
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>(a, a, res)) {
     return;
   }
 #endif
@@ -3664,6 +3672,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS) (co
   if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeNearnessVec, double, 2>(a, b, res)) {
     return;
   }
+#else
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>(a, b, res)) {
+    return;
+  }
 #endif
 #endif
   for (int i = 0; i < 2; i++) {
@@ -3676,6 +3688,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS) (co
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
 #ifdef VERROU_VECTOR_RNG
   if (vr_simd::apply<vr_simd::OpAdd, vr_simd::ModeNearnessVec, double, 4>(a, b, res)) {
+    return;
+  }
+#else
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>(a, b, res)) {
     return;
   }
 #endif
@@ -3728,6 +3744,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS) (co
   if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeNearnessVec, double, 2>(a, b, res)) {
     return;
   }
+#else
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>(a, b, res)) {
+    return;
+  }
 #endif
 #endif
   for (int i = 0; i < 2; i++) {
@@ -3740,6 +3760,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS) (co
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
 #ifdef VERROU_VECTOR_RNG
   if (vr_simd::apply<vr_simd::OpSub, vr_simd::ModeNearnessVec, double, 4>(a, b, res)) {
+    return;
+  }
+#else
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>(a, b, res)) {
     return;
   }
 #endif
@@ -3792,6 +3816,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS) (co
   if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeNearnessVec, double, 2>(a, b, res)) {
     return;
   }
+#else
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>(a, b, res)) {
+    return;
+  }
 #endif
 #endif
   for (int i = 0; i < 2; i++) {
@@ -3804,6 +3832,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS) (co
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
 #ifdef VERROU_VECTOR_RNG
   if (vr_simd::apply<vr_simd::OpMul, vr_simd::ModeNearnessVec, double, 4>(a, b, res)) {
+    return;
+  }
+#else
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>(a, b, res)) {
     return;
   }
 #endif
@@ -3856,6 +3888,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS) (co
   if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeNearnessVec, double, 2>(a, b, res)) {
     return;
   }
+#else
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>(a, b, res)) {
+    return;
+  }
 #endif
 #endif
   for (int i = 0; i < 2; i++) {
@@ -3868,6 +3904,10 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS) (co
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
 #ifdef VERROU_VECTOR_RNG
   if (vr_simd::apply<vr_simd::OpDiv, vr_simd::ModeNearnessVec, double, 4>(a, b, res)) {
+    return;
+  }
+#else
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>(a, b, res)) {
     return;
   }
 #endif
@@ -3996,6 +4036,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_DET) (double a, float*
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_DET) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_NEARNESS_DET) (a[i], res + i, context);
   }
@@ -4004,6 +4049,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_DET
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_DET) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_NEARNESS_DET) (a[i], res + i, context);
   }
@@ -4037,6 +4087,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_DET)
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4044,6 +4099,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_DET)
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4075,6 +4135,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_DET) 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4082,6 +4147,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_DET)
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4113,6 +4183,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_DET) 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4120,6 +4195,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_DET)
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4151,6 +4231,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_DET) 
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4158,6 +4243,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_DET)
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_det>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_NEARNESS_DET) (a[i], b[i], res + i, context);
   }
@@ -4270,6 +4360,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_COMDET) (double a, flo
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_COMDET) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_NEARNESS_COMDET) (a[i], res + i, context);
   }
@@ -4278,6 +4373,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_COM
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_COMDET) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_NEARNESS_COMDET) (a[i], res + i, context);
   }
@@ -4311,6 +4411,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_COMD
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4318,6 +4423,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_COMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4349,6 +4459,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_COMDE
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4356,6 +4471,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_COMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4387,6 +4507,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_COMDE
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4394,6 +4519,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_COMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4425,6 +4555,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_COMDE
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4432,6 +4567,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_COMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_NEARNESS_COMDET) (a[i], b[i], res + i, context);
   }
@@ -4544,6 +4684,11 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_SCOMDET) (double a, fl
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_SCOMDET) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sqrt_double_NEARNESS_SCOMDET) (a[i], res + i, context);
   }
@@ -4552,6 +4697,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_SCO
 #ifdef USE_VERROU_SQRT
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_SCOMDET) (const double* a, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSqrt, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>(a, a, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sqrt_double_NEARNESS_SCOMDET) (a[i], res + i, context);
   }
@@ -4585,6 +4735,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_SCOM
 #endif
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(add_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4592,6 +4747,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_SCOM
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpAdd, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(add_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4623,6 +4783,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_SCOMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(sub_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4630,6 +4795,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_SCOM
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpSub, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(sub_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4661,6 +4831,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_SCOMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(mul_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4668,6 +4843,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_SCOM
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpMul, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(mul_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4699,6 +4879,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_SCOMD
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 2; i++) {
     IFV_FCTNAME(div_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }
@@ -4706,6 +4891,11 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_SCOM
 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
+#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
+  if (vr_simd::apply<vr_simd::OpDiv, vr_simd::LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>(a, b, res)) {
+    return;
+  }
+#endif
   for (int i = 0; i < 4; i++) {
     IFV_FCTNAME(div_double_NEARNESS_SCOMDET) (a[i], b[i], res + i, context);
   }

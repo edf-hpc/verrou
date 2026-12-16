@@ -35,13 +35,17 @@ simdRoundings={"UPWARD":"ModeUpward", "DOWNWARD":"ModeDownward", "ZERO":"ModeZer
                "NEARNESS_DET":"LaneMode<vr_simd::DecideNearness<vr_rand_det>>",
                "NEARNESS_COMDET":"LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>",
                "NEARNESS_SCOMDET":"LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>"}
-# Modes whose SIMD version is only used for float: in double, the hash or the
-# draw of each lane dominates and the loop over the scalar operator is as
-# fast or faster (measured with unitTest/testPerf/vecBench.sh). sr_monotonic
-# and sr_smonotonic always loop: a LaneMode path (hash of the neighbour lane
-# by lane) was slower, double +5 to +40%, float mul +10 to +20%, other float
-# operations -15 to +30% (vecBench, December 2026); a vector hash is needed.
-simdFloatOnly=["RANDOM_DET", "RANDOM_COMDET", "NEARNESS", "NEARNESS_DET", "NEARNESS_COMDET", "NEARNESS_SCOMDET"]
+# Modes whose SIMD version is only used for float: in double, the hash of
+# each lane dominates and the loop over the scalar operator is as fast or
+# faster (measured with unitTest/testPerf/vecBench.sh). The nearness modes
+# use it in double too since their lane decisions have no branch on random
+# values: double nearness 11 to 31% faster than the loop, nearness_det and
+# nearness_comdet from +9% to -20% (vecBench AVX and SSE, December 2026).
+# sr_monotonic and sr_smonotonic always loop: a LaneMode path (hash of the
+# neighbour lane by lane) was slower, double +5 to +40%, float mul +10 to
+# +20%, other float operations -15 to +30% (vecBench, December 2026); a
+# vector hash is needed.
+simdFloatOnly=["RANDOM_DET", "RANDOM_COMDET"]
 
 # --enable-verrou-vector-rng (VERROU_VECTOR_RNG): own draws in vector registers
 simdVectorRngRoundings={"RANDOM":"ModeRandomVec", "NEARNESS":"ModeNearnessVec", "PRANDOM":"ModePRandomVec"}
