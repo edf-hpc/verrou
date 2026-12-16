@@ -50,14 +50,14 @@
    On a regular lane, the neighbour of the result is the next integer of its
    representation (+1 away from zero, -1 toward zero): this is what
    nextAwayFromZero and nextTowardZero do (vr_nextUlp.hxx). The rounding
-   mode only decides which lanes move:
+   mode only decides which lanes take this neighbour:
    - upward: positive error ; downward: negative error ;
    - zero: error of the opposite sign of the result ; away_zero: error of
      the same sign ;
    - random: inexact lane whose random bit is 0 (vr_rand_bool: the scalar
      operator keeps the nearest result when the bit is 1).
-   The direction of the move is away from zero when the error and the
-   result have the same sign.
+   The neighbour is away from zero when the error and the result have the
+   same sign.
 
    The signs are read on the integer representations (the error s is
    positive if asInt(s) > 0, negative if asInt(-s) > 0): the masks stay in
@@ -266,11 +266,13 @@ struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
   }
 };
 
-/*--- Rounding modes: lanes which move to their neighbour ---*/
-// MODE::move(lanes) returns the mask of the lanes which move.
+/*--- Rounding modes: lanes which take their neighbour ---*/
+// MODE::takesNeighbour(lanes) returns the mask of the lanes which take the
+// neighbour of x on the side of the error.
 // MODE::needsError: lanes.e is the error, a value with its sign otherwise.
 // MODE::draws: the mode draws random bits for the inexact lanes; apply
-// calls move only if one lane is inexact (no draw for exact operations).
+// calls takesNeighbour only if one lane is inexact (no draw for exact
+// operations).
 
 // What a mode reads, for the N lanes of the vector operation VECOP
 template<class VECOP>
@@ -310,25 +312,34 @@ inline IntVec<REALTYPE, N> neighbourStep (const Mask<typename vr_bits<REALTYPE>:
   return step;
 }
 
+// Difference between the neighbour of x on the side of the error and x:
+// exact, with the sign of the error
+template<class LANES>
+inline typename LANES::RealVec neighbourGap (const LANES& l) {
+  typedef typename LANES::RealType RealType;
+  constexpr int N = LANES::N;
+  return asReal<RealType, N>(l.xInt + neighbourStep<RealType, N>(l.positiveError, l.positiveResult)) - l.x;
+}
+
 struct ModeUpward {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) { return l.positiveError; }
+  static typename LANES::IntMask takesNeighbour (const LANES& l) { return l.positiveError; }
 };
 
 struct ModeDownward {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) { return l.negativeError; }
+  static typename LANES::IntMask takesNeighbour (const LANES& l) { return l.negativeError; }
 };
 
 struct ModeZero {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     return (l.positiveError && !l.positiveResult) || (l.negativeError && l.positiveResult);
   }
 };
@@ -337,7 +348,7 @@ struct ModeAwayZero {
   static constexpr bool needsError = false;
   static constexpr bool draws = false;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     return (l.positiveError && l.positiveResult) || (l.negativeError && !l.positiveResult);
   }
 };
@@ -348,7 +359,7 @@ struct ModeRandom {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     typedef typename LANES::Int Int;
     constexpr int N = LANES::N;
     const typename LANES::IntMask inexact = l.inexact();
@@ -358,31 +369,34 @@ struct ModeRandom {
 };
 
 /* Modes whose decision is taken lane by lane, in the order of the lanes,
-   for the inexact lanes only (as the scalar operators draw): DECIDE::move
-   returns whether the lane moves, with the same random draw and the same
-   expression as the scalar rounding (vr_roundingOp.hxx). The arguments,
-   the nearest result and the error come from the vector computation. */
+   for the inexact lanes only (as the scalar operators draw):
+   DECIDE::takesNeighbour returns whether the lane takes its neighbour,
+   with the same random draw and the same expression as the scalar
+   rounding (vr_roundingOp.hxx). The arguments, the error and u
+   (neighbourGap) come from the vector computation.
+   Neither the decisions nor the loop branch on the sign of the error or
+   on the decision: both are random, and the mispredictions of such
+   branches cost up to 40% of the nearness mode (perf stat, Haswell). */
 template<class DECIDE>
 struct LaneMode {
   static constexpr bool needsError = DECIDE::needsError;
   static constexpr bool draws = true;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     typedef typename LANES::VecOp VecOp;
     typedef typename LANES::RealType RealType;
     typedef typename LANES::Int Int;
     constexpr int N = LANES::N;
-    RealType av[N], bv[N], xv[N], ev[N];
+    RealType av[N], bv[N], uv[N], ev[N];
     store(l.a, av);
     store(l.b, bv);
-    store(l.x, xv);
+    store(neighbourGap(l), uv);
     store(l.e, ev);
     uint32_t res = 0;
     for (uint32_t inexact = maskToLaneBits<Int, N>(l.inexact()); inexact != 0; inexact &= inexact - 1) {
       const int lane = __builtin_ctz(inexact);
-      if (DECIDE::template move<typename VecOp::Scalar>(VecOp::pack(av[lane], bv[lane]), xv[lane], ev[lane])) {
-        res |= 1u << lane;
-      }
+      // without branch on the decision (random)
+      res |= uint32_t(DECIDE::template takesNeighbour<typename VecOp::Scalar>(VecOp::pack(av[lane], bv[lane]), uv[lane], ev[lane])) << lane;
     }
     return laneBitsToMask<Int, N>(res);
   }
@@ -394,7 +408,7 @@ template<template<class> class RAND>
 struct DecideRandom {
   static constexpr bool needsError = false;
   template<class OP, class PACKARGS, class REALTYPE>
-  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE e) {
+  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE e) {
     return !RAND<OP>::randBool(&vr_rand, p);
   }
 };
@@ -405,7 +419,7 @@ template<template<class> class RAND>
 struct DecidePRandom {
   static constexpr bool needsError = false;
   template<class OP, class PACKARGS, class REALTYPE>
-  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE e) {
+  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE e) {
     const bool bit = RAND<OP>::randBool(&vr_rand, p);
     return e > 0 ? !bit : bit;
   }
@@ -415,20 +429,16 @@ template<class OP> using RandP_prng = vr_rand_p<OP, vr_rand_prng>;
 template<class OP> using RandP_det = vr_rand_p<OP, vr_rand_det>;
 template<class OP> using RandP_comdet = vr_rand_p<OP, vr_rand_comdet>;
 
-// RoundingNearness: probability of the move proportional to the error
+// RoundingNearness: probability of the neighbour proportional to the error
 template<template<class> class RAND>
 struct DecideNearness {
   static constexpr bool needsError = true;
   template<class OP, class PACKARGS, class REALTYPE>
-  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE error) {
-    if (error > 0) {
-      const REALTYPE nextRes(nextAfter<REALTYPE>(x));
-      const REALTYPE u(nextRes - x);
-      return !((RAND<OP>::randRatio(&vr_rand, p) * u) > error);
-    }
-    const REALTYPE prevRes(nextPrev<REALTYPE>(x));
-    const REALTYPE mu(prevRes - x);
-    return !((RAND<OP>::randRatio(&vr_rand, p) * mu) < error);
+  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
+    // ratio*u and error have the same sign: !(ratio*u > error) for a
+    // positive error, !(ratio*u < error) for a negative one
+    const auto r = RAND<OP>::randRatio(&vr_rand, p) * u;
+    return !(__builtin_fabs(r) > __builtin_fabs(error));
   }
 };
 
@@ -437,15 +447,14 @@ template<template<class> class RAND>
 struct DecideSNearness {
   static constexpr bool needsError = true;
   template<class OP, class PACKARGS, class REALTYPE>
-  static bool move (const PACKARGS& p, REALTYPE x, REALTYPE error) {
-    if (error > 0) {
-      const REALTYPE nextRes(nextAfter<REALTYPE>(x));
-      const REALTYPE u(nextRes - x);
-      return !(((1. - RAND<OP>::randRatio(&vr_rand, p)) * u) > error);
-    }
-    const REALTYPE prevRes(nextPrev<REALTYPE>(x));
-    const REALTYPE mu(prevRes - x);
-    return !((RAND<OP>::randRatio(&vr_rand, p) * mu) < error);
+  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
+    // both products, in their precisions (double for the positive error),
+    // then a selection: same sign comparison as DecideNearness
+    const auto ratio = RAND<OP>::randRatio(&vr_rand, p);
+    const double positive = (1. - ratio) * u;
+    const auto negative = ratio * u;
+    const double r = error > 0 ? positive : negative;
+    return !(__builtin_fabs(r) > __builtin_fabs(error));
   }
 };
 
@@ -520,30 +529,29 @@ inline Mask<typename vr_bits<typename REALVEC::value_type>::Int, REALVEC::size()
   return asInt(v) != typename vr_bits<RealType>::Int(0);
 }
 
-// random: the inexact lanes whose random bit (sign of the integer) is 0 move
+// random: the inexact lanes whose random bit (sign of the integer) is 0
+// take their neighbour
 struct ModeRandomVec {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     typedef typename LANES::Int Int;
     return l.inexact() && (randomLanes<Int, LANES::N>() >= Int(0));
   }
 };
 
-// nearness: the lane moves toward the neighbour nb with the probability
+// nearness: the lane takes the neighbour nb with the probability
 // |error| / |nb - x| (RoundingNearness)
 struct ModeNearnessVec {
   static constexpr bool needsError = true;
   static constexpr bool draws = true;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     typedef typename LANES::RealVec RealVec;
     typedef typename LANES::RealType RealType;
     constexpr int N = LANES::N;
-    // neighbour on the side of the error
-    // u has the sign of the error
-    const RealVec u = asReal<RealType, N>(l.xInt + neighbourStep<RealType, N>(l.positiveError, l.positiveResult)) - l.x;
+    const RealVec u = neighbourGap(l);
     const RealVec ratio = randomRatios<RealType, N>();
     // keep x if ratio * |u| > |error|
     const auto keep = (l.e > RealType(0) && ratio * u > l.e) || (l.e < RealType(0) && ratio * u < l.e);
@@ -568,13 +576,13 @@ inline REALTYPE ratioThreshold (double p) {
   }
 }
 
-// prandom: bit = ratio < p ; positive error: moves if the bit is 0,
-// negative error: moves if the bit is 1 (RoundingPRandom)
+// prandom: bit = ratio < p ; positive error: neighbour if the bit is 0,
+// negative error: neighbour if the bit is 1 (RoundingPRandom)
 struct ModePRandomVec {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
   template<class LANES>
-  static typename LANES::IntMask move (const LANES& l) {
+  static typename LANES::IntMask takesNeighbour (const LANES& l) {
     typedef typename LANES::RealVec RealVec;
     typedef typename LANES::RealType RealType;
     const auto bit = intMask<RealVec>(randomRatios<RealType, LANES::N>() < ratioThreshold<RealType>(vr_rand.p));
@@ -614,7 +622,7 @@ inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
     }
   }
   IntVec<REALTYPE, N> step(Int(0));
-  stdx::where(MODE::move(lanes), step) = neighbourStep<REALTYPE, N>(lanes.positiveError, lanes.positiveResult);
+  stdx::where(MODE::takesNeighbour(lanes), step) = neighbourStep<REALTYPE, N>(lanes.positiveError, lanes.positiveResult);
   store(asReal<REALTYPE, N>(lanes.xInt + step), pres);
   return true;
 }
