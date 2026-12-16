@@ -273,22 +273,28 @@ struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
 // calls move only if one lane is inexact (no draw for exact operations).
 
 // What a mode reads, for the N lanes of the vector operation VECOP
-template<class VECOP, class REALTYPE, int NB>
+template<class VECOP>
 struct Lanes {
   typedef VECOP VecOp;
-  typedef REALTYPE RealType;
-  typedef Vec<REALTYPE, NB> RealVec;
-  typedef typename vr_bits<REALTYPE>::Int Int;
-  typedef Mask<Int, NB> IntMask; // mask of the integer representations
-  static constexpr int N = NB;
+  typedef typename VecOp::RealVec RealVec;
+  typedef typename RealVec::value_type RealType;
+  static constexpr int N = RealVec::size();
+  typedef typename vr_bits<RealType>::Int Int;
+  typedef Mask<Int, N> IntMask; // mask of the integer representations
   const RealVec& a;
   const RealVec& b;
   const RealVec& x;  // nearest result
   const RealVec& e;  // error, or a value with its sign
+  const IntVec<RealType, N> xInt; // integer representation of x
   // Masks of the lanes (read on the integer representations, see above):
   IntMask positiveError;  // error > 0 (asInt(e) > 0)
   IntMask negativeError;  // error < 0 (asInt(-e) > 0); both false: exact lane
   IntMask positiveResult; // x > 0 ; false: x < 0 (x is not zero on a regular lane)
+  Lanes (const RealVec& va, const RealVec& vb, const RealVec& vx, const RealVec& ve)
+    : a(va), b(vb), x(vx), e(ve), xInt(asInt(vx)),
+      positiveError(asInt(ve) > Int(0)),
+      negativeError(asInt(RealVec(-ve)) > Int(0)),
+      positiveResult(xInt > Int(0)) {}
   IntMask inexact () const { return positiveError || negativeError; }
 };
 
@@ -537,7 +543,7 @@ struct ModeNearnessVec {
     constexpr int N = LANES::N;
     // neighbour on the side of the error
     // u has the sign of the error
-    const RealVec u = asReal<RealType, N>(asInt(l.x) + neighbourStep<RealType, N>(l.positiveError, l.positiveResult)) - l.x;
+    const RealVec u = asReal<RealType, N>(l.xInt + neighbourStep<RealType, N>(l.positiveError, l.positiveResult)) - l.x;
     const RealVec ratio = randomRatios<RealType, N>();
     // keep x if ratio * |u| > |error|
     const auto keep = (l.e > RealType(0) && ratio * u > l.e) || (l.e < RealType(0) && ratio * u < l.e);
@@ -582,13 +588,12 @@ struct ModePRandomVec {
 template<template<class, int> class VECOP, class MODE, class REALTYPE, int N>
 inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
   typedef VECOP<REALTYPE, N> VecOp;
-  typedef Lanes<VecOp, REALTYPE, N> LanesN;
-  typedef typename LanesN::RealVec RealVec;
-  typedef typename LanesN::Int Int;
+  typedef typename VecOp::RealVec RealVec;
+  typedef typename vr_bits<REALTYPE>::Int Int;
   const RealVec a = load<REALTYPE, N>(pa);
   const RealVec b = load<REALTYPE, N>(pb);
   const RealVec x = VecOp::nearest(a, b);
-  if (!stdx::all_of(VecOp::regular(a, b, x))) {
+  if (__builtin_expect(!stdx::all_of(VecOp::regular(a, b, x)), 0)) { // rare: scalar fallback
     return false;
   }
   RealVec e;
@@ -597,8 +602,7 @@ inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
   } else {
     e = VecOp::signError(a, b, x);
   }
-  const IntVec<REALTYPE, N> xInt = asInt(x);
-  const LanesN lanes{a, b, x, e, asInt(e) > Int(0), asInt(RealVec(-e)) > Int(0), xInt > Int(0)};
+  const Lanes<VecOp> lanes(a, b, x, e);
 #ifdef PROFILING_EXACT
   vr_NumOp += N;
   vr_NumExactOp += N - stdx::popcount(lanes.inexact());
@@ -611,7 +615,7 @@ inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
   }
   IntVec<REALTYPE, N> step(Int(0));
   stdx::where(MODE::move(lanes), step) = neighbourStep<REALTYPE, N>(lanes.positiveError, lanes.positiveResult);
-  store(asReal<REALTYPE, N>(xInt + step), pres);
+  store(asReal<REALTYPE, N>(lanes.xInt + step), pres);
   return true;
 }
 
