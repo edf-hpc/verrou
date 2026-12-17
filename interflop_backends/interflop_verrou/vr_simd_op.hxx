@@ -66,7 +66,10 @@
 
 #pragma once
 
+#include <array>
 #include <limits>
+#include <tuple>   // std::apply
+#include <utility> // std::index_sequence
 #include "vr_simd.hxx"
 
 namespace vr_simd {
@@ -107,18 +110,33 @@ inline Vec<float, DOUBLEVEC::size()> signToFloat (const DOUBLEVEC& e) {
 
 
 /*--- Operations: nearest result, regular lanes, (sign of the) error ---*/
-// Scalar: the scalar operator ; pack: arguments of a lane for the scalar
-// classes (vr_packArg keeps references: a and b must outlive it) ;
-// error: the error (nearness), signError: a value with its sign.
+// The functions of an operation take its nbArgs arguments (a, b...), then
+// the nearest result x for regular, signError and error.
+// Scalar: the scalar operator ; nbArgs: its number of arguments ; pack:
+// arguments of a lane for the scalar classes (vr_packArg keeps references:
+// the arrays must outlive it) ; error: the error (nearness), signError: a
+// value with its sign.
 
 // Common part of the operations. DERIVED: the operation (CRTP)
 template<class DERIVED, class REALTYPE, int N, class SCALAR>
 struct OpBase {
   typedef Vec<REALTYPE, N> RealVec;
   typedef SCALAR Scalar;
-  static typename Scalar::PackArgs pack (const REALTYPE& a, const REALTYPE& b) { return typename Scalar::PackArgs(a, b); }
+  typedef typename Scalar::PackArgs PackArgs;
+  static constexpr int nbArgs = PackArgs::nb;
+  typedef std::array<RealVec, nbArgs> Args; // the arguments of the N lanes
+  // arguments of one lane, from the arrays of the arguments of the N lanes
+  static PackArgs pack (const REALTYPE (&args)[nbArgs][N], int lane) {
+    return packLane(args, lane, std::make_index_sequence<nbArgs>());
+  }
   // the value with the sign of the error is the error itself
-  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return DERIVED::signError(a, b, x); }
+  template<class... ARGS>
+  static RealVec error (const ARGS&... argsAndX) { return DERIVED::signError(argsAndX...); }
+private:
+  template<size_t... I>
+  static PackArgs packLane (const REALTYPE (&args)[nbArgs][N], int lane, std::index_sequence<I...>) {
+    return PackArgs(args[I][lane]...);
+  }
 };
 
 // a - x*b, exact for the regular lanes of the division
@@ -235,32 +253,30 @@ template<class REALTYPE, int N> struct OpSqrt;
 template<int N>
 struct OpSqrt<double, N> : OpBase<OpSqrt<double, N>, double, N, SqrtOp<double>> {
   typedef Vec<double, N> RealVec;
-  static typename SqrtOp<double>::PackArgs pack (const double& a, const double& b) { return typename SqrtOp<double>::PackArgs(a); }
-  static RealVec nearest (const RealVec& a, const RealVec& b) { return squareRoot(a); }
-  static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec nearest (const RealVec& a) { return squareRoot(a); }
+  static Mask<double, N> regular (const RealVec& a, const RealVec& x) {
     return a >= std::numeric_limits<double>::min() && a <= maxRegular<double>;
   }
-  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec signError (const RealVec& a, const RealVec& x) {
     return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<double>
   }
-  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return sqrtRemainder(a, x) / (2. * x); }
+  static RealVec error (const RealVec& a, const RealVec& x) { return sqrtRemainder(a, x) / (2. * x); }
 };
 
 template<int N>
 struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
   typedef Vec<float, N> RealVec;
-  static typename SqrtOp<float>::PackArgs pack (const float& a, const float& b) { return typename SqrtOp<float>::PackArgs(a); }
-  static RealVec nearest (const RealVec& a, const RealVec& b) { return squareRoot(a); }
-  static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec nearest (const RealVec& a) { return squareRoot(a); }
+  static Mask<float, N> regular (const RealVec& a, const RealVec& x) {
     // remainder exact in float (exactErrorLimit<float>, vr_op.hxx);
     // smaller arguments: scalar operators (remainder in double)
     return a >= exactErrorLimit<float> && a <= maxRegular<float>;
   }
-  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec signError (const RealVec& a, const RealVec& x) {
     return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<float>
   }
   // SqrtOp<float>::error: the remainder in float, divided by 2*x in double
-  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec error (const RealVec& a, const RealVec& x) {
     return convert<float>(convert<double>(sqrtRemainder(a, x)) / (2. * convert<double>(x)));
   }
 };
@@ -282,8 +298,7 @@ struct Lanes {
   static constexpr int N = RealVec::size();
   typedef typename vr_bits<RealType>::Int Int;
   typedef Mask<Int, N> IntMask; // mask of the integer representations
-  const RealVec& a;
-  const RealVec& b;
+  const typename VecOp::Args& args; // arguments
   const RealVec& x;  // nearest result
   const RealVec& e;  // error, or a value with its sign
   const IntVec<RealType, N> xInt; // integer representation of x
@@ -291,8 +306,8 @@ struct Lanes {
   IntMask positiveError;  // error > 0 (asInt(e) > 0)
   IntMask negativeError;  // error < 0 (asInt(-e) > 0); both false: exact lane
   IntMask positiveResult; // x > 0 ; false: x < 0 (x is not zero on a regular lane)
-  Lanes (const RealVec& va, const RealVec& vb, const RealVec& vx, const RealVec& ve)
-    : a(va), b(vb), x(vx), e(ve), xInt(asInt(vx)),
+  Lanes (const typename VecOp::Args& vargs, const RealVec& vx, const RealVec& ve)
+    : args(vargs), x(vx), e(ve), xInt(asInt(vx)),
       positiveError(asInt(ve) > Int(0)),
       negativeError(asInt(RealVec(-ve)) > Int(0)),
       positiveResult(xInt > Int(0)) {}
@@ -386,16 +401,17 @@ struct LaneMode {
     typedef typename LANES::RealType RealType;
     typedef typename LANES::Int Int;
     constexpr int N = LANES::N;
-    RealType av[N], bv[N], uv[N], ev[N];
-    store(l.a, av);
-    store(l.b, bv);
+    RealType argsv[VecOp::nbArgs][N], uv[N], ev[N];
+    for (int k = 0; k < VecOp::nbArgs; ++k) {
+      store(l.args[k], argsv[k]);
+    }
     store(neighbourGap(l), uv);
     store(l.e, ev);
     uint32_t res = 0;
     for (uint32_t inexact = maskToLaneBits<Int, N>(l.inexact()); inexact != 0; inexact &= inexact - 1) {
       const int lane = __builtin_ctz(inexact);
       // without branch on the decision (random)
-      res |= uint32_t(DECIDE::template takesNeighbour<typename VecOp::Scalar>(VecOp::pack(av[lane], bv[lane]), uv[lane], ev[lane])) << lane;
+      res |= uint32_t(DECIDE::template takesNeighbour<typename VecOp::Scalar>(VecOp::pack(argsv, lane), uv[lane], ev[lane])) << lane;
     }
     return laneBitsToMask<Int, N>(res);
   }
@@ -590,26 +606,33 @@ struct ModePRandomVec {
 };
 #endif // VERROU_VECTOR_RNG
 
-/* res = VECOP(a, b) rounded with MODE, for N lanes (b is not read by sqrt).
-   Returns false without writing res if a lane is not regular. */
-template<template<class, int> class VECOP, class MODE, class REALTYPE, int N>
-inline bool apply (const REALTYPE* pa, const REALTYPE* pb, REALTYPE* pres) {
+/* res = VECOP(args) rounded with MODE, for N lanes: one pointer per
+   argument of the operation, apply<...>({a, b}, res) ; apply<...>({a}, res)
+   for sqrt. Returns false without writing res if a lane is not regular. */
+template<template<class, int> class VECOP, class MODE, class REALTYPE, int N, size_t NB>
+inline bool apply (const REALTYPE* const (&pargs)[NB], REALTYPE* pres) {
   typedef VECOP<REALTYPE, N> VecOp;
   typedef typename VecOp::RealVec RealVec;
   typedef typename vr_bits<REALTYPE>::Int Int;
-  const RealVec a = load<REALTYPE, N>(pa);
-  const RealVec b = load<REALTYPE, N>(pb);
-  const RealVec x = VecOp::nearest(a, b);
-  if (__builtin_expect(!stdx::all_of(VecOp::regular(a, b, x)), 0)) { // rare: scalar fallback
+  static_assert(NB == VecOp::nbArgs, "one pointer per argument of the operation");
+  typename VecOp::Args args;
+  for (size_t k = 0; k < NB; ++k) {
+    args[k] = load<REALTYPE, N>(pargs[k]);
+  }
+  // the functions of VecOp, called with the arguments (then x)
+  const RealVec x = std::apply([](const auto&... a) { return VecOp::nearest(a...); }, args);
+  const auto regular = std::apply([&x](const auto&... a) { return VecOp::regular(a..., x); }, args);
+  if (__builtin_expect(!stdx::all_of(regular), 0)) { // rare: scalar fallback
     return false;
   }
-  RealVec e;
-  if constexpr (MODE::needsError) {
-    e = VecOp::error(a, b, x);
-  } else {
-    e = VecOp::signError(a, b, x);
-  }
-  const Lanes<VecOp> lanes(a, b, x, e);
+  const RealVec e = std::apply([&x](const auto&... a) {
+      if constexpr (MODE::needsError) {
+        return VecOp::error(a..., x);
+      } else {
+        return VecOp::signError(a..., x);
+      }
+    }, args);
+  const Lanes<VecOp> lanes(args, x, e);
 #ifdef PROFILING_EXACT
   vr_NumOp += N;
   vr_NumExactOp += N - stdx::popcount(lanes.inexact());

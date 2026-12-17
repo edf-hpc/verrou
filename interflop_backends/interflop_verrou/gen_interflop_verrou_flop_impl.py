@@ -146,7 +146,7 @@ def genVectorImpl(handler, roundingmode):
             for width in vectorWidths[fpType]:
                 res=(protoVectorUnary if op=="sqrt" else protoVectorBinary)
                 simd=""
-                call="  if (vr_simd::apply<vr_simd::%s, vr_simd::%%s, %s, %d>(a, %s, res)) {\n    return;\n  }\n"%(simdOps[op], fpType, width, "a" if op=="sqrt" else "b")
+                call="  if (vr_simd::apply<vr_simd::%s, vr_simd::%%s, %s, %d>({%s}, res)) {\n    return;\n  }\n"%(simdOps[op], fpType, width, "a" if op=="sqrt" else "a, b")
                 if roundingmode in simdVectorRngRoundings:
                     simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n#ifdef VERROU_VECTOR_RNG\n"
                     simd+=call%(simdVectorRngRoundings[roundingmode])
