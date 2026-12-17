@@ -297,7 +297,7 @@ public:
   typedef AddOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
 
-  // zero_result_may_be_inexact (each operation): sameSignOfError may be
+  // zero_result_may_be_inexact (each operation): signError may be
   // non-zero with a zero result (rounded to zero), the rounding modes then use
   // the safe versions of nextAfter, nextPrev (vr_nextUlp.hxx) and nextTool
   // (vr_roundingOp.hxx), which move the zero to the denormal on the side of
@@ -321,7 +321,7 @@ public:
     return ((a-(x-z)) + (b-z)); //algo TwoSum
   }
 
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
     return AddOp<RealType>::error(p,c);
   }
 
@@ -418,7 +418,7 @@ public:
     return p.isOneArgNanInf();
   }
 
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
     return SubOp<RealType>::error(p,c);
   }
 
@@ -488,7 +488,7 @@ public:
     if(x < small && x > -small){
       // near the underflow (and zero results), the partial products of
       // dekker underflow: the arguments below 1 and x are scaled up
-      // exactly (as in sameSignOfErrorForMul<double>), then the error is
+      // exactly (as in SignErrorForMul<double>), then the error is
       // scaled down (rounded, its sign kept or zero)
       double as=a, bs=b, xs=x;
       const int nbShift=scaleUpSmallFactors(as,bs,xs);
@@ -547,10 +547,10 @@ template<> constexpr float exactErrorLimit<float> = 0x1p-100f;
 template<> constexpr double exactErrorLimit<double> = 0x1p-967;
 
 template<class REALTYPE>
-class sameSignOfErrorForMul;
+class SignErrorForMul;
 
 template<>
-class sameSignOfErrorForMul<double>{
+class SignErrorForMul<double>{
 public:
   typedef double RealType;
   typedef vr_packArg<RealType,2> PackArgs;
@@ -573,7 +573,7 @@ public:
 
 
 template<>
-class sameSignOfErrorForMul<float>{
+class SignErrorForMul<float>{
 public:
   typedef float RealType;
   typedef vr_packArg<RealType,2> PackArgs;
@@ -624,8 +624,8 @@ public:
     return ErrorForMul<RealType>::apply(a,b,x);
   };
 
-  static inline RealType sameSignOfError(const PackArgs& p,const RealType& c) {
-    return sameSignOfErrorForMul<RealType>::apply(p,c);
+  static inline RealType signError(const PackArgs& p,const RealType& c) {
+    return SignErrorForMul<RealType>::apply(p,c);
   }
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -685,7 +685,7 @@ public:
 
 
 template<class REALTYPE>
-class sameSignOfErrorForDiv{
+class SignErrorForDiv{
 public:
   typedef REALTYPE RealType;
   typedef vr_packArg<RealType,2> PackArgs;
@@ -725,7 +725,7 @@ public:
 
 
 template<>
-class sameSignOfErrorForDiv<float>{
+class SignErrorForDiv<float>{
 public:
   typedef float RealType;
   typedef vr_packArg<RealType,2> PackArgs;
@@ -804,8 +804,8 @@ public:
     }
   };
 
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
-    return sameSignOfErrorForDiv<RealType>::apply(p,c);
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
+    return SignErrorForDiv<RealType>::apply(p,c);
   };
 
   static inline void check(const PackArgs& p,const RealType & c){
@@ -902,16 +902,16 @@ public:
 
   // The error of the FMA may underflow (result rounded to zero or near the
   // underflow): only its sign is kept, computed without underflow
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& z) {
+  static inline RealType signError (const PackArgs& p,const RealType& z) {
     if constexpr (std::is_same_v<RealType,float>){
       return signOf<float>(errorFloatInDouble(p,z));
     }else{
-      return sameSignOfErrorDouble(p,z);
+      return signErrorDouble(p,z);
     }
   };
 
   // double: pl of twoProd is exact while |a*b| >= 2^-860 (ulp(a)*ulp(b) >= 2^-1074)
-  static inline double sameSignOfErrorDouble (const PackArgs& p,const double& z) {
+  static inline double signErrorDouble (const PackArgs& p,const double& z) {
     constexpr double limit(0x1p-860);
     const double a(p.arg1), b(p.arg2), c(p.arg3);
     const double ph(a*b);
@@ -1058,7 +1058,7 @@ public:
 
   // sign of the error, exact in RealTypeIn: in RealTypeOut it may underflow
   // (result rounded to zero or near the underflow)
-  static inline RealTypeOut sameSignOfError (const PackArgs& p,const RealTypeOut& c) {
+  static inline RealTypeOut signError (const PackArgs& p,const RealTypeOut& c) {
     return signOf<RealTypeOut>(p.arg1 - (RealTypeIn)c);
   };
 
@@ -1093,7 +1093,7 @@ public:
 #ifdef    USE_VERROU_SQRT
 
 template<class REALTYPE>
-class sameSignOfErrorForSqrt{
+class SignErrorForSqrt{
 public:
   typedef REALTYPE RealType;
   typedef vr_packArg<RealType,1> PackArgs;
@@ -1113,7 +1113,7 @@ public:
 
 
 template<>
-class sameSignOfErrorForSqrt<float>{
+class SignErrorForSqrt<float>{
 public:
   typedef float RealType;
   typedef vr_packArg<RealType,1> PackArgs;
@@ -1184,8 +1184,8 @@ public:
     }
   };
 
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& z) {
-    return sameSignOfErrorForSqrt<RealType>::apply(p,z);
+  static inline RealType signError (const PackArgs& p,const RealType& z) {
+    return SignErrorForSqrt<RealType>::apply(p,z);
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){

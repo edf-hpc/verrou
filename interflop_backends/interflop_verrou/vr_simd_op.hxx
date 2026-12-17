@@ -119,10 +119,10 @@ inline Vec<float, DOUBLEVEC::size()> signToFloat (const DOUBLEVEC& e) {
 
 /*--- Operations: nearest result, regular lanes, (sign of the) error ---*/
 // The functions of an operation take its nbArgs arguments (a, b...), then
-// the nearest result x for regular, sameSignOfError and error.
+// the nearest result x for regular, signError and error.
 // Scalar: the scalar operator ; nbArgs: its number of arguments ; pack:
 // arguments of a lane for the scalar classes (vr_packArg keeps references:
-// the arrays must outlive it) ; error: the error (nearness) ; sameSignOfError: a
+// the arrays must outlive it) ; error: the error (nearness) ; signError: a
 // value with the sign of the error, defined only when it is cheaper than
 // the error (the error itself otherwise, BaseOp).
 
@@ -140,7 +140,7 @@ struct BaseOp {
   }
   // by default, the value with the sign of the error is the error itself
   template<class... ARGS>
-  static RealVec sameSignOfError (const ARGS&... argsAndX) { return DERIVED::error(argsAndX...); }
+  static RealVec signError (const ARGS&... argsAndX) { return DERIVED::error(argsAndX...); }
 private:
   template<size_t... I>
   static PackArgs packLane (const REALTYPE (&argsv)[nbArgs][N], int lane, std::index_sequence<I...>) {
@@ -209,8 +209,8 @@ struct MulOp<float, N> : BaseOp<MulOp<float, N>, float, N, ::MulOp<float>> {
   static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return regularResult(x);
   }
-  static RealVec sameSignOfError (const RealVec& a, const RealVec& b, const RealVec& x) {
-    // sameSignOfErrorForMul<float>: exact error in double, hence no limit
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+    // SignErrorForMul<float>: exact error in double, hence no limit
     // on the arguments ; faster in AVX than the error in float, which would
     // need exactErrorLimit<float> (vecBench.sh)
     return signToFloat(vecFma(convert<double>(a), convert<double>(b), DoubleVec(-convert<double>(x))));
@@ -230,8 +230,8 @@ struct DivOp<double, N> : BaseOp<DivOp<double, N>, double, N, ::DivOp<double>> {
     // smaller dividends: scalar operators (remainder of shifted values)
     return regularResult(x) && atLeast(a, exactErrorLimit<double>);
   }
-  static RealVec sameSignOfError (const RealVec& a, const RealVec& b, const RealVec& x) {
-    // sameSignOfErrorForDiv<double>: remainder of the division, with the sign of b
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+    // SignErrorForDiv<double>: remainder of the division, with the sign of b
     const RealVec r = divRemainder(a, b, x);
     RealVec res = r;
     stdx::where(b <= 0, res) = -r;
@@ -251,8 +251,8 @@ struct DivOp<float, N> : BaseOp<DivOp<float, N>, float, N, ::DivOp<float>> {
     // neither overflows nor is rounded
     return regularResult(x) && atLeast(a, exactErrorLimit<float>);
   }
-  static RealVec sameSignOfError (const RealVec& a, const RealVec& b, const RealVec& x) {
-    // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
+  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+    // SignErrorForDiv<float>: b or -b with the sign of the remainder,
     // 0 if it is zero (only the sign is used: sign of the remainder times
     // the sign of b, b being finite and non-zero)
     const RealVec r = clamp(divRemainder(a, b, x) * 0x1p100f, -1.f, 1.f);
@@ -270,8 +270,8 @@ struct SqrtOp<double, N> : BaseOp<SqrtOp<double, N>, double, N, ::SqrtOp<double>
   static Mask<double, N> regular (const RealVec& a, const RealVec& x) {
     return a >= std::numeric_limits<double>::min() && a <= maxRegular<double>;
   }
-  static RealVec sameSignOfError (const RealVec& a, const RealVec& x) {
-    return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<double>
+  static RealVec signError (const RealVec& a, const RealVec& x) {
+    return sqrtRemainder(a, x); // SignErrorForSqrt<double>
   }
   static RealVec error (const RealVec& a, const RealVec& x) { return sqrtRemainder(a, x) / (2. * x); }
 };
@@ -285,8 +285,8 @@ struct SqrtOp<float, N> : BaseOp<SqrtOp<float, N>, float, N, ::SqrtOp<float>> {
     // smaller arguments: scalar operators (remainder in double)
     return a >= exactErrorLimit<float> && a <= maxRegular<float>;
   }
-  static RealVec sameSignOfError (const RealVec& a, const RealVec& x) {
-    return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<float>
+  static RealVec signError (const RealVec& a, const RealVec& x) {
+    return sqrtRemainder(a, x); // SignErrorForSqrt<float>
   }
   // ::SqrtOp<float>::error: the remainder in float, divided by 2*x in double
   static RealVec error (const RealVec& a, const RealVec& x) {
@@ -645,7 +645,7 @@ inline bool apply (const REALTYPE* const (&pargs)[NB], REALTYPE* pres) {
       if constexpr (MODE::needsError) {
         return VecOp::error(arg..., x);
       } else {
-        return VecOp::sameSignOfError(arg..., x);
+        return VecOp::signError(arg..., x);
       }
     }, args);
   const Lanes<VecOp> lanes(args, x, e);

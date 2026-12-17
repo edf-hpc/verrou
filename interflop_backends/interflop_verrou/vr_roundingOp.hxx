@@ -165,7 +165,7 @@ public:
     }
 #endif
     OP::check(p,res);
-    const RealType signError=OP::sameSignOfError(p,res);
+    const RealType signError=OP::signError(p,res);
 
 
     if(isExactError(signError)){
@@ -199,7 +199,7 @@ public:
     }
 #endif
     OP::check(p,res);
-    const RealType signError=OP::sameSignOfError(p,res);
+    const RealType signError=OP::signError(p,res);
 
     if(isExactError(signError)){
       INC_EXACTOP;
@@ -490,7 +490,7 @@ public:
       }
     }
 #endif
-    const RealType signError=OP::sameSignOfError(p,res);
+    const RealType signError=OP::signError(p,res);
 #ifdef PROFILING_EXACT
     if(isExactError(signError)){
       INC_EXACTOP;
@@ -521,7 +521,7 @@ public:
       return res;
     }
 #endif
-    const RealType signError=OP::sameSignOfError(p,res);
+    const RealType signError=OP::signError(p,res);
 #ifdef PROFILING_EXACT
     if(isExactError(signError)){
       INC_EXACTOP;
@@ -556,7 +556,7 @@ public:
       }
     }
 #endif
-    const RealType signError=OP::sameSignOfError(p,res);
+    const RealType signError=OP::signError(p,res);
 #ifdef PROFILING_EXACT
     if(isExactError(signError)){
       INC_EXACTOP;
@@ -601,7 +601,7 @@ public:
     }
 #endif
 
-    const RealType signError=OP::sameSignOfError(p,res);
+    const RealType signError=OP::signError(p,res);
 #ifdef PROFILING_EXACT
     if(signError==0){
       INC_EXACTOP;

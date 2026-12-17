@@ -847,7 +847,7 @@ public:
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
     return signOf<RealType>(errorHigh(p,c));
   };
 
@@ -929,7 +929,7 @@ public:
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
     return signOf<RealType>(errorHigh(p,c));
   };
 
@@ -1023,7 +1023,7 @@ public:
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
     return signOf<RealType>(errorHigh(p,c));
   };
 
@@ -1089,7 +1089,7 @@ public:
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType sameSignOfError (const PackArgs& p,const RealType& c) {
+  static inline RealType signError (const PackArgs& p,const RealType& c) {
     return signOf<RealType>(errorHigh(p,c));
   };
 
