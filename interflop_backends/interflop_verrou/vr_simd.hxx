@@ -36,8 +36,14 @@
 
    The tool is compiled without libc nor libm (-fno-builtin): stdx::fma
    would call the fma function of the libm for each element. The helpers
-   below use the builtins of gcc and clang element by element, which the
-   compiler turns into one vector instruction. */
+   below avoid the libm: the instructions of the native vectors of the
+   target through their intrinsics when they exist (Native...), the builtins
+   of gcc and clang element by element otherwise.
+
+   The simd types of the native ABI convert explicitly to and from the
+   intrinsic types (recommended by the Parallelism TS, provided by
+   libstdc++); the fixed_size ones do not: convertsToNative selects the
+   intrinsics only for the vectors which convert. */
 
 #pragma once
 
@@ -54,7 +60,8 @@
 
 /* Names: REALTYPE is a floating-point type (float or double), ELEMTYPE the
    type of the elements of any vector, N the number of lanes ; VEC is a
-   vector, INT the signed integer of the size of REALTYPE (vr_bits). */
+   vector, INT the signed integer of the size of REALTYPE (vr_bits) ; BYTES
+   the size of a vector in bytes. */
 
 namespace vr_simd {
 
@@ -98,33 +105,42 @@ inline void store (const VEC& v, typename VEC::value_type* p) {
   v.copy_to(p, stdx::element_aligned);
 }
 
+// The intrinsic types: the vectors of gcc, as libstdc++ defines them, not
+// __m128...: their attribute may_alias would be ignored in the template
+// arguments (-Wignored-attributes)
+#if defined(__x86_64__)
+namespace gcc {
+typedef float     Float4    __attribute__((vector_size(16)));
+typedef double    Double2   __attribute__((vector_size(16)));
+typedef long long LongLong2 __attribute__((vector_size(16))); // any integer
+typedef float     Float8    __attribute__((vector_size(32)));
+typedef double    Double4   __attribute__((vector_size(32)));
+typedef long long LongLong4 __attribute__((vector_size(32))); // any integer
+} // namespace gcc
+#endif
+
+// VEC converts to and from INTRIN (void: no native instruction)
+template<class VEC, class INTRIN>
+constexpr bool convertsToNative = std::is_constructible_v<VEC, INTRIN> && std::is_constructible_v<INTRIN, VEC>;
+
 // a*b+c with one rounding. Element by element, the vectorizer of gcc (SLP)
 // makes one instruction of it, but not in every context (size of the
 // function, register pressure): N scalar FMA and shuffles. NativeFma: the
-// instruction for the native vectors of the target, called on the intrinsic
-// types, to and from which the simd types of the native ABI convert
-// explicitly (recommended by the Parallelism TS, provided by libstdc++);
-// fixed_size: no conversion, element by element.
+// instruction for the native vectors of the target.
 template<class REALTYPE, size_t BYTES>
 struct NativeFma { typedef void Intrin; }; // none: element by element
 
-#define VR_SIMD_NATIVE_FMA(REALTYPE, INTRIN, CALL)                       \
-  template<>                                                             \
-  struct NativeFma<REALTYPE, sizeof(INTRIN)> {                           \
-    typedef INTRIN Intrin;                                               \
-    static Intrin apply (Intrin a, Intrin b, Intrin c) { return CALL; }  \
+#define VR_SIMD_NATIVE_FMA(REALTYPE, INTRIN, CALL)                    \
+  template<>                                                          \
+  struct NativeFma<REALTYPE, sizeof(INTRIN)> {                        \
+    typedef INTRIN Intrin;                                            \
+    static Intrin fma (Intrin a, Intrin b, Intrin c) { return CALL; } \
   };
 #if defined(__x86_64__) && defined(__FMA__)
-// The vectors of gcc, not __m128...: their attribute may_alias would be
-// ignored in the template arguments (-Wignored-attributes)
-typedef float  Float4  __attribute__((vector_size(16)));
-typedef double Double2 __attribute__((vector_size(16)));
-typedef float  Float8  __attribute__((vector_size(32)));
-typedef double Double4 __attribute__((vector_size(32)));
-VR_SIMD_NATIVE_FMA(float,  Float4,  _mm_fmadd_ps(a, b, c))
-VR_SIMD_NATIVE_FMA(double, Double2, _mm_fmadd_pd(a, b, c))
-VR_SIMD_NATIVE_FMA(float,  Float8,  _mm256_fmadd_ps(a, b, c))
-VR_SIMD_NATIVE_FMA(double, Double4, _mm256_fmadd_pd(a, b, c))
+VR_SIMD_NATIVE_FMA(float,  gcc::Float4,  _mm_fmadd_ps(a, b, c))
+VR_SIMD_NATIVE_FMA(double, gcc::Double2, _mm_fmadd_pd(a, b, c))
+VR_SIMD_NATIVE_FMA(float,  gcc::Float8,  _mm256_fmadd_ps(a, b, c))
+VR_SIMD_NATIVE_FMA(double, gcc::Double4, _mm256_fmadd_pd(a, b, c))
 #elif defined(__aarch64__)
 VR_SIMD_NATIVE_FMA(float,  float32x4_t, vfmaq_f32(c, a, b)) // addend first
 VR_SIMD_NATIVE_FMA(double, float64x2_t, vfmaq_f64(c, a, b))
@@ -135,12 +151,12 @@ inline float scalarFma (float a, float b, float c) { return __builtin_fmaf(a, b,
 inline double scalarFma (double a, double b, double c) { return __builtin_fma(a, b, c); }
 
 template<class VEC>
-inline VEC fusedMulAdd (const VEC& a, const VEC& b, const VEC& c) {
+inline VEC vecFma (const VEC& a, const VEC& b, const VEC& c) {
   typedef typename VEC::value_type RealType;
   typedef NativeFma<RealType, sizeof(VEC)> Native;
   typedef typename Native::Intrin Intrin;
-  if constexpr (std::is_constructible_v<VEC, Intrin> && std::is_constructible_v<Intrin, VEC>) {
-    return VEC(Native::apply(static_cast<Intrin>(a), static_cast<Intrin>(b), static_cast<Intrin>(c)));
+  if constexpr (convertsToNative<VEC, Intrin>) {
+    return VEC(Native::fma(static_cast<Intrin>(a), static_cast<Intrin>(b), static_cast<Intrin>(c)));
   } else {
     return VEC([&](auto i) { return scalarFma(RealType(a[i]), RealType(b[i]), RealType(c[i])); });
   }
@@ -178,40 +194,44 @@ inline Vec<INT, N> laneIndex () {
   return Vec<INT, N>([](auto i) { return INT(int(i)); });
 }
 
+// Lane bits of a vector of integers whose lanes are 0 or -1: movmskpd or
+// movmskps on x86 (the sign bits of the lanes)
+template<class INT, size_t BYTES>
+struct NativeMoveMask { typedef void Intrin; }; // none: reduction
+
+#define VR_SIMD_NATIVE_MOVEMASK(INT, INTRIN, CALL)                             \
+  template<>                                                                   \
+  struct NativeMoveMask<INT, sizeof(INTRIN)> {                                 \
+    typedef INTRIN Intrin;                                                     \
+    static uint32_t moveMask (Intrin v) { return uint32_t(CALL); }             \
+  };
+#if defined(__x86_64__)
+#ifdef __SSE2__
+VR_SIMD_NATIVE_MOVEMASK(int32_t, gcc::LongLong2, _mm_movemask_ps(_mm_castsi128_ps(v)))
+VR_SIMD_NATIVE_MOVEMASK(int64_t, gcc::LongLong2, _mm_movemask_pd(_mm_castsi128_pd(v)))
+#endif
+#ifdef __AVX__
+VR_SIMD_NATIVE_MOVEMASK(int32_t, gcc::LongLong4, _mm256_movemask_ps(_mm256_castsi256_ps(v)))
+VR_SIMD_NATIVE_MOVEMASK(int64_t, gcc::LongLong4, _mm256_movemask_pd(_mm256_castsi256_pd(v)))
+#endif
+#endif
+#undef VR_SIMD_NATIVE_MOVEMASK
+
 // Lane bits of the mask of integers m: integer whose bit i is the lane i.
-// x86_64 with a native register: movmskpd or movmskps (the lanes of the
-// mask are 0 or -1) ; otherwise a reduction of the bits of the lanes.
+// NativeMoveMask on the lanes 0 or -1 ; otherwise a reduction of the bits
+// of the lanes.
 template<class INT, int N>
 inline uint32_t maskToLaneBits (const Mask<INT, N>& m) {
-#if defined(__x86_64__) && !defined(VR_SIMD_FIXED_SIZE)
-#ifdef __AVX2__
-  if constexpr (sizeof(INT) * N == 32) {
-    Vec<INT, N> v(0);
-    stdx::where(m, v) = INT(-1);
-    const __m256i r = static_cast<__m256i>(v);
-    if constexpr (sizeof(INT) == 8) {
-      return uint32_t(_mm256_movemask_pd(_mm256_castsi256_pd(r)));
-    } else {
-      return uint32_t(_mm256_movemask_ps(_mm256_castsi256_ps(r)));
-    }
-  }
-#endif
-#ifdef __SSE2__
-  if constexpr (sizeof(INT) * N == 16) {
-    Vec<INT, N> v(0);
-    stdx::where(m, v) = INT(-1);
-    const __m128i r = static_cast<__m128i>(v);
-    if constexpr (sizeof(INT) == 8) {
-      return uint32_t(_mm_movemask_pd(_mm_castsi128_pd(r)));
-    } else {
-      return uint32_t(_mm_movemask_ps(_mm_castsi128_ps(r)));
-    }
-  }
-#endif
-#endif
+  typedef NativeMoveMask<INT, sizeof(Vec<INT, N>)> Native;
+  typedef typename Native::Intrin Intrin;
   Vec<INT, N> v(0);
-  stdx::where(m, v) = Vec<INT, N>(INT(1)) << laneIndex<INT, N>();
-  return uint32_t(stdx::reduce(v, std::bit_or<>()));
+  if constexpr (convertsToNative<Vec<INT, N>, Intrin>) {
+    stdx::where(m, v) = INT(-1);
+    return Native::moveMask(static_cast<Intrin>(v));
+  } else {
+    stdx::where(m, v) = Vec<INT, N>(INT(1)) << laneIndex<INT, N>();
+    return uint32_t(stdx::reduce(v, std::bit_or<>()));
+  }
 }
 
 // Mask of integers whose lane i is the bit i of laneBits

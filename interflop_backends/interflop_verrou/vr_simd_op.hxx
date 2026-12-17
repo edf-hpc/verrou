@@ -41,10 +41,12 @@
    - the sign of the error is computed with the same IEEE operations as the
      scalar operators (same values, lane by lane) ;
    - the fast path only treats regular lanes: normal result of absolute
-     value at most maxRegular (half the largest value), arguments in the
-     range where the scalar operators take their common branch (at most
-     maxRegular for add, sub and sqrt ; at least exactErrorLimit, vr_op.hxx,
-     for mul, div and the float sqrt: error or remainder exact in the type) ;
+     value at most maxRegular (half the largest value), and values in the
+     range where the scalar operators take their common branch: arguments
+     at most maxRegular for add, sub and sqrt ; at least exactErrorLimit
+     (vr_op.hxx: error or remainder exact in the type) for the result of
+     the double mul, the dividend of div and the argument of the float sqrt
+     (no limit for the float mul: its error is computed exactly in double) ;
    - if one lane is not regular, apply returns false and the caller runs the
      scalar operators on all the lanes (same order of the random draws).
 
@@ -86,6 +88,12 @@ inline typename REALVEC::mask_type inRange (const REALVEC& v, typename REALVEC::
   return (v >= low && v <= high) || (v <= -low && v >= -high);
 }
 
+// |v| >= low (false for NaN)
+template<class REALVEC>
+inline typename REALVEC::mask_type atLeast (const REALVEC& v, typename REALVEC::value_type low) {
+  return v >= low || v <= -low;
+}
+
 // |v| <= maxRegular (false for NaN)
 template<class REALVEC>
 inline typename REALVEC::mask_type bounded (const REALVEC& v) {
@@ -114,8 +122,9 @@ inline Vec<float, DOUBLEVEC::size()> signToFloat (const DOUBLEVEC& e) {
 // the nearest result x for regular, signError and error.
 // Scalar: the scalar operator ; nbArgs: its number of arguments ; pack:
 // arguments of a lane for the scalar classes (vr_packArg keeps references:
-// the arrays must outlive it) ; error: the error (nearness), signError: a
-// value with its sign.
+// the arrays must outlive it) ; error: the error (nearness) ; signError: a
+// value with the sign of the error, defined only when it is cheaper than
+// the error (the error itself otherwise, OpBase).
 
 // Common part of the operations. DERIVED: the operation (CRTP)
 template<class DERIVED, class REALTYPE, int N, class SCALAR>
@@ -126,29 +135,29 @@ struct OpBase {
   static constexpr int nbArgs = PackArgs::nb;
   typedef std::array<RealVec, nbArgs> Args; // the arguments of the N lanes
   // arguments of one lane, from the arrays of the arguments of the N lanes
-  static PackArgs pack (const REALTYPE (&args)[nbArgs][N], int lane) {
-    return packLane(args, lane, std::make_index_sequence<nbArgs>());
+  static PackArgs pack (const REALTYPE (&argsv)[nbArgs][N], int lane) {
+    return packLane(argsv, lane, std::make_index_sequence<nbArgs>());
   }
-  // the value with the sign of the error is the error itself
+  // by default, the value with the sign of the error is the error itself
   template<class... ARGS>
-  static RealVec error (const ARGS&... argsAndX) { return DERIVED::signError(argsAndX...); }
+  static RealVec signError (const ARGS&... argsAndX) { return DERIVED::error(argsAndX...); }
 private:
   template<size_t... I>
-  static PackArgs packLane (const REALTYPE (&args)[nbArgs][N], int lane, std::index_sequence<I...>) {
-    return PackArgs(args[I][lane]...);
+  static PackArgs packLane (const REALTYPE (&argsv)[nbArgs][N], int lane, std::index_sequence<I...>) {
+    return PackArgs(argsv[I][lane]...);
   }
 };
 
 // a - x*b, exact for the regular lanes of the division
 template<class REALVEC>
 inline REALVEC divRemainder (const REALVEC& a, const REALVEC& b, const REALVEC& x) {
-  return fusedMulAdd(REALVEC(-x), b, a);
+  return vecFma(REALVEC(-x), b, a);
 }
 
 // a - x*x, exact for the regular lanes of the square root
 template<class REALVEC>
 inline REALVEC sqrtRemainder (const REALVEC& a, const REALVEC& x) {
-  return fusedMulAdd(REALVEC(-x), x, a);
+  return vecFma(REALVEC(-x), x, a);
 }
 
 template<class REALTYPE, int N>
@@ -158,7 +167,7 @@ struct OpAdd : OpBase<OpAdd<REALTYPE, N>, REALTYPE, N, AddOp<REALTYPE>> {
   static Mask<REALTYPE, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return bounded(a) && bounded(b) && regularResult(x);
   }
-  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) {
     const RealVec z = x - a; // AddOp::error (TwoSum)
     return (a - (x - z)) + (b - z);
   }
@@ -171,7 +180,7 @@ struct OpSub : OpBase<OpSub<REALTYPE, N>, REALTYPE, N, SubOp<REALTYPE>> {
   static Mask<REALTYPE, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return bounded(a) && bounded(b) && regularResult(x);
   }
-  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) {
     const RealVec mb = -b; // SubOp::error
     const RealVec z = x - a;
     return (a - (x - z)) + (mb - z);
@@ -187,8 +196,8 @@ struct OpMul<double, N> : OpBase<OpMul<double, N>, double, N, MulOp<double>> {
   static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     return inRange(x, exactErrorLimit<double>, maxRegular<double>);
   }
-  static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
-    return fusedMulAdd(a, b, RealVec(-x)); // ErrorForMul (FMA)
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) {
+    return vecFma(a, b, RealVec(-x)); // ErrorForMul (FMA)
   }
 };
 
@@ -201,13 +210,13 @@ struct OpMul<float, N> : OpBase<OpMul<float, N>, float, N, MulOp<float>> {
     return regularResult(x);
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
-    // sameSignOfErrorForMul<float>: exact error in double. Unlike div and
-    // sqrt, faster in AVX than the error in float above
-    // exactErrorLimit<float> (scalar operator), measured with vecBench.sh
-    return signToFloat(fusedMulAdd(convert<double>(a), convert<double>(b), DoubleVec(-convert<double>(x))));
+    // sameSignOfErrorForMul<float>: exact error in double, hence no limit
+    // on the arguments ; faster in AVX than the error in float, which would
+    // need exactErrorLimit<float> (vecBench.sh)
+    return signToFloat(vecFma(convert<double>(a), convert<double>(b), DoubleVec(-convert<double>(x))));
   }
   // MulOp<float>::error: ErrorForMul<float>, in float
-  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return fusedMulAdd(a, b, RealVec(-x)); }
+  static RealVec error (const RealVec& a, const RealVec& b, const RealVec& x) { return vecFma(a, b, RealVec(-x)); }
 };
 
 template<class REALTYPE, int N> struct OpDiv;
@@ -217,7 +226,9 @@ struct OpDiv<double, N> : OpBase<OpDiv<double, N>, double, N, DivOp<double>> {
   typedef Vec<double, N> RealVec;
   static RealVec nearest (const RealVec& a, const RealVec& b) { return a / b; }
   static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
-    return regularResult(x) && (a >= exactErrorLimit<double> || a <= -exactErrorLimit<double>);
+    // remainder exact in double (exactErrorLimit<double>, vr_op.hxx);
+    // smaller dividends: scalar operators (remainder of shifted values)
+    return regularResult(x) && atLeast(a, exactErrorLimit<double>);
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForDiv<double>: remainder of the division, with the sign of b
@@ -235,8 +246,10 @@ struct OpDiv<float, N> : OpBase<OpDiv<float, N>, float, N, DivOp<float>> {
   static RealVec nearest (const RealVec& a, const RealVec& b) { return a / b; }
   static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
     // remainder exact in float (exactErrorLimit<float>, vr_op.hxx);
-    // smaller dividends: scalar operators (remainder in double)
-    return regularResult(x) && inRange(a, exactErrorLimit<float>, maxRegular<float>);
+    // smaller dividends: scalar operators (remainder in double). No upper
+    // bound: with a regular quotient, the remainder computed with a FMA
+    // neither overflows nor is rounded
+    return regularResult(x) && atLeast(a, exactErrorLimit<float>);
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
@@ -298,7 +311,9 @@ struct Lanes {
   static constexpr int N = RealVec::size();
   typedef typename vr_bits<RealType>::Int Int;
   typedef Mask<Int, N> IntMask; // mask of the integer representations
-  const typename VecOp::Args& args; // arguments
+  // arguments of the operation: read by LaneMode only, to rebuild the
+  // arguments of a lane for the scalar draw (hash of the _det modes)
+  const typename VecOp::Args& args;
   const RealVec& x;  // nearest result
   const RealVec& e;  // error, or a value with its sign
   const IntVec<RealType, N> xInt; // integer representation of x
@@ -401,7 +416,8 @@ struct LaneMode {
     typedef typename LANES::RealType RealType;
     typedef typename LANES::Int Int;
     constexpr int N = LANES::N;
-    RealType argsv[VecOp::nbArgs][N], uv[N], ev[N];
+    RealType argsv[VecOp::nbArgs][N];
+    RealType uv[N], ev[N];
     for (int k = 0; k < VecOp::nbArgs; ++k) {
       store(l.args[k], argsv[k]);
     }
@@ -423,7 +439,7 @@ template<template<class> class RAND>
 struct DecideRandom {
   static constexpr bool needsError = false;
   template<class OP, class PACKARGS, class REALTYPE>
-  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE e) {
+  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
     return !RAND<OP>::randBool(&vr_rand, p);
   }
 };
@@ -434,9 +450,9 @@ template<template<class> class RAND>
 struct DecidePRandom {
   static constexpr bool needsError = false;
   template<class OP, class PACKARGS, class REALTYPE>
-  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE e) {
+  static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
     const bool bit = RAND<OP>::randBool(&vr_rand, p);
-    return e > 0 ? !bit : bit;
+    return error > 0 ? !bit : bit;
   }
 };
 
@@ -620,16 +636,16 @@ inline bool apply (const REALTYPE* const (&pargs)[NB], REALTYPE* pres) {
     args[k] = load<REALTYPE, N>(pargs[k]);
   }
   // the functions of VecOp, called with the arguments (then x)
-  const RealVec x = std::apply([](const auto&... a) { return VecOp::nearest(a...); }, args);
-  const auto regular = std::apply([&x](const auto&... a) { return VecOp::regular(a..., x); }, args);
+  const RealVec x = std::apply([](const auto&... arg) { return VecOp::nearest(arg...); }, args);
+  const auto regular = std::apply([&x](const auto&... arg) { return VecOp::regular(arg..., x); }, args);
   if (__builtin_expect(!stdx::all_of(regular), 0)) { // rare: scalar fallback
     return false;
   }
-  const RealVec e = std::apply([&x](const auto&... a) {
+  const RealVec e = std::apply([&x](const auto&... arg) {
       if constexpr (MODE::needsError) {
-        return VecOp::error(a..., x);
+        return VecOp::error(arg..., x);
       } else {
-        return VecOp::signError(a..., x);
+        return VecOp::signError(arg..., x);
       }
     }, args);
   const Lanes<VecOp> lanes(args, x, e);
