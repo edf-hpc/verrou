@@ -43,8 +43,8 @@
    - the fast path only treats regular lanes: normal result of absolute
      value at most maxRegular (half the largest value), arguments in the
      range where the scalar operators take their common branch (at most
-     maxRegular for add, sub and sqrt ; no shift of mul and div below
-     1e-270) ;
+     maxRegular for add, sub and sqrt ; at least exactErrorLimit, vr_op.hxx,
+     for mul, div and the float sqrt: error or remainder exact in the type) ;
    - if one lane is not regular, apply returns false and the caller runs the
      scalar operators on all the lanes (same order of the random draws).
 
@@ -76,11 +76,6 @@ namespace vr_simd {
 // neighbours of a regular result are finite
 template<class REALTYPE>
 constexpr REALTYPE maxRegular = std::numeric_limits<REALTYPE>::max() / 2;
-
-template<class REALTYPE> struct Limits;
-template<> struct Limits<double> {
-  static constexpr double mulDivLimit = 1e-270; // sameSignOfErrorFor{Mul,Div}<double>
-};
 
 // |v| in [low, high]
 template<class REALVEC>
@@ -172,7 +167,7 @@ struct OpMul<double, N> : OpBase<OpMul<double, N>, double, N, MulOp<double>> {
   typedef Vec<double, N> RealVec;
   static RealVec nearest (const RealVec& a, const RealVec& b) { return a * b; }
   static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
-    return inRange(x, Limits<double>::mulDivLimit, maxRegular<double>);
+    return inRange(x, exactErrorLimit<double>, maxRegular<double>);
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     return fusedMulAdd(a, b, RealVec(-x)); // ErrorForMul (FMA)
@@ -190,7 +185,7 @@ struct OpMul<float, N> : OpBase<OpMul<float, N>, float, N, MulOp<float>> {
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForMul<float>: exact error in double. Unlike div and
     // sqrt, faster in AVX than the error in float above
-    // floatExactRemainderLimit (scalar operator), measured with vecBench.sh
+    // exactErrorLimit<float> (scalar operator), measured with vecBench.sh
     return signToFloat(fusedMulAdd(convert<double>(a), convert<double>(b), DoubleVec(-convert<double>(x))));
   }
   // MulOp<float>::error: ErrorForMul<float>, in float
@@ -204,7 +199,7 @@ struct OpDiv<double, N> : OpBase<OpDiv<double, N>, double, N, DivOp<double>> {
   typedef Vec<double, N> RealVec;
   static RealVec nearest (const RealVec& a, const RealVec& b) { return a / b; }
   static Mask<double, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
-    return regularResult(x) && (a >= Limits<double>::mulDivLimit || a <= -Limits<double>::mulDivLimit);
+    return regularResult(x) && (a >= exactErrorLimit<double> || a <= -exactErrorLimit<double>);
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForDiv<double>: remainder of the division, with the sign of b
@@ -221,9 +216,9 @@ struct OpDiv<float, N> : OpBase<OpDiv<float, N>, float, N, DivOp<float>> {
   typedef Vec<float, N> RealVec;
   static RealVec nearest (const RealVec& a, const RealVec& b) { return a / b; }
   static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
-    // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
+    // remainder exact in float (exactErrorLimit<float>, vr_op.hxx);
     // smaller dividends: scalar operators (remainder in double)
-    return regularResult(x) && inRange(a, floatExactRemainderLimit, maxRegular<float>);
+    return regularResult(x) && inRange(a, exactErrorLimit<float>, maxRegular<float>);
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     // sameSignOfErrorForDiv<float>: b or -b with the sign of the remainder,
@@ -257,9 +252,9 @@ struct OpSqrt<float, N> : OpBase<OpSqrt<float, N>, float, N, SqrtOp<float>> {
   static typename SqrtOp<float>::PackArgs pack (const float& a, const float& b) { return typename SqrtOp<float>::PackArgs(a); }
   static RealVec nearest (const RealVec& a, const RealVec& b) { return squareRoot(a); }
   static Mask<float, N> regular (const RealVec& a, const RealVec& b, const RealVec& x) {
-    // remainder exact in float (floatExactRemainderLimit, vr_op.hxx);
+    // remainder exact in float (exactErrorLimit<float>, vr_op.hxx);
     // smaller arguments: scalar operators (remainder in double)
-    return a >= floatExactRemainderLimit && a <= maxRegular<float>;
+    return a >= exactErrorLimit<float> && a <= maxRegular<float>;
   }
   static RealVec signError (const RealVec& a, const RealVec& b, const RealVec& x) {
     return sqrtRemainder(a, x); // sameSignOfErrorForSqrt<float>

@@ -8,7 +8,7 @@
    changes sign, and the operation is not perturbed: the backend computes
    it in double (with the error in float: 43% of mul, 5% of div, 16% of
    sqrt wrong in these ranges). The results cover both sides of
-   floatExactRemainderLimit (2^-100: error in float above, in double below).
+   exactErrorLimit<float> (2^-100: error in float above, in double below).
 
    The cast and the FMA rounded to zero or to a denormal kept the nearest
    result when the error underflowed in the output type.

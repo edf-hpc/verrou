@@ -531,13 +531,20 @@ public:
 };
 
 
-// Float multiplication, division and square root: above this result,
-// dividend or argument, the error (remainder) computed in float with a FMA
-// does not underflow, hence is exact. Below, it is computed in double,
-// where it is exact, and only its sign is kept (unitTest/specialValues/
-// test_directed.cxx: without it, the operations rounded near the underflow
-// are not perturbed)
-constexpr float floatExactRemainderLimit = 0x1p-100f;
+// Multiplication, division and square root: above this absolute value of
+// the result, the dividend or the argument, the error (remainder) computed
+// in REALTYPE with a FMA does not underflow, hence is exact. The error of
+// a*b is a multiple of ulp(a)*ulp(b) = 2^(e_a+e_b-2(p-1)) with e_a+e_b >=
+// e_c-1, hence of 2^(k-2p+1) for |c| >= 2^k: 2^-147 in float, 2^-1072 in
+// double, 4 times the smallest denormal (same bound for the remainders).
+// Below, the float operators compute the error in double, where it is
+// exact, and keep its sign only (unitTest/specialValues/test_directed.cxx:
+// without it, the operations rounded near the underflow are not
+// perturbed); the double ones shift the arguments. The SIMD operators
+// (vr_simd_op.hxx) use the same limits for their regular lanes.
+template<class REALTYPE> extern const REALTYPE exactErrorLimit;
+template<> constexpr float exactErrorLimit<float> = 0x1p-100f;
+template<> constexpr double exactErrorLimit<double> = 0x1p-967;
 
 template<class REALTYPE>
 class sameSignOfErrorForMul;
@@ -549,9 +556,9 @@ public:
   typedef vr_packArg<RealType,2> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-    // Above this limit the sign of the error is not affected by the underflow. Below it, the product
-    // is small so the shifted values can not overflow.
-    constexpr RealType limit(1e-270);
+    // Above exactErrorLimit the error does not underflow. Below it, the
+    // product is small so the shifted values can not overflow.
+    constexpr RealType limit(exactErrorLimit<RealType>);
     if(c >= limit || c <= -limit){
       return ErrorForMul<RealType>::apply(p.arg1,p.arg2,c);
     }
@@ -575,7 +582,7 @@ public:
     if constexpr (vr_useFma){
       // |c| >= 2^-100: the error is a multiple of 2^(e_a+e_b-46) >= 2^-147,
       // exact in float (vr_simd_op.hxx: same limit)
-      if(absOf(c) >= floatExactRemainderLimit){
+      if(absOf(c) >= exactErrorLimit<float>){
 	return vr_fma(p.arg1,p.arg2,-c);
       }
     }
@@ -684,8 +691,8 @@ public:
   typedef vr_packArg<RealType,2> PackArgs;
 
   static inline RealType apply (const PackArgs& p,const RealType& c) {
-    // Below this limit the remainder may underflow : x and c are shifted
-    constexpr RealType limit(1e-270);
+    // Below exactErrorLimit the remainder may underflow : x and c are shifted
+    constexpr RealType limit(exactErrorLimit<RealType>);
     constexpr RealType shift(0x1p500);
     const RealType & x(p.arg1);
     const RealType r= (x >= limit || x <= -limit) ? remainder(x,p.arg2,c) : remainder(x*shift,p.arg2,c*shift);
@@ -728,14 +735,14 @@ public:
       // |x| >= 2^-100: c*y is a multiple of 2^(e_x-47) >= 2^-149, the remainder
       // computed in float is exact (vr_simd_op.hxx: same limit). Test and float
       // FMA: 3 to 4% faster than apply_double alone (vecBench, scalar div)
-      if(absOf(p.arg1) >= floatExactRemainderLimit){
+      if(absOf(p.arg1) >= exactErrorLimit<float>){
 	return apply_float(p,c);
       }
     }
     return apply_double(p,c); // the remainder may underflow in float
   }
 
-  // only above floatExactRemainderLimit (exact remainder), with FMA (template:
+  // only above exactErrorLimit<float> (exact remainder), with FMA (template:
   // not instantiated without FMA, where vr_fma is not defined)
   template<bool FMA=vr_useFma>
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {
@@ -1115,7 +1122,7 @@ public:
     if constexpr (vr_useFma){
       // a >= 2^-100: x*x is a multiple of 2^(e_a-47) >= 2^-149, the remainder
       // computed in float is exact (vr_simd_op.hxx: same limit)
-      if(p.arg1 >= floatExactRemainderLimit){
+      if(p.arg1 >= exactErrorLimit<float>){
 	return apply_float(p,c);
       }
     }
@@ -1137,7 +1144,7 @@ public:
     return 1.; //to avoid flush to zero during double to float cast
   };
 
-  // only above floatExactRemainderLimit (exact remainder), with FMA (template:
+  // only above exactErrorLimit<float> (exact remainder), with FMA (template:
   // not instantiated without FMA, where vr_fma is not defined)
   template<bool FMA=vr_useFma>
   static inline RealType apply_float (const PackArgs& p,const RealType& c) {

@@ -5,7 +5,7 @@
 
    For each operator, many vectors of arguments: regular lanes (the SIMD
    fast path) and lanes of every special kind (zero, subnormal, infinity,
-   NaN, overflow, mul and div below 1e-270, exact and cancelled
+   NaN, overflow, around exactErrorLimit, exact and cancelled
    operations), alone or mixed with regular lanes. */
 
 #include "interflop_verrou.h"
@@ -34,8 +34,9 @@ static void panic (const char* msg) {
 static uint64_t randU (uint64_t n) { return gen() % n; }
 
 template<class T> struct Info;
-template<> struct Info<double> { typedef uint64_t U; static const int mant = 52; static const int bias = 1023; static const int emax = 1023; };
-template<> struct Info<float>  { typedef uint32_t U; static const int mant = 23; static const int bias = 127; static const int emax = 127; };
+// limit: exponent of exactErrorLimit (vr_op.hxx)
+template<> struct Info<double> { typedef uint64_t U; static const int mant = 52; static const int bias = 1023; static const int emax = 1023; static const int limit = -967; };
+template<> struct Info<float>  { typedef uint32_t U; static const int mant = 23; static const int bias = 127; static const int emax = 127; static const int limit = -100; };
 
 // random number with an exponent in [emin, emax]
 template<class T>
@@ -72,7 +73,7 @@ static void lane (int kind, T& a, T& b) {
   case 4: a = special<T>(); b = randExp<T>(-5, 5); break;
   case 5: a = randExp<T>(-5, 5); b = special<T>(); break;
   case 6: a = special<T>(); b = special<T>(); break;
-  case 7: a = randExp<T>(-900 * Info<T>::emax / 1023, -880 * Info<T>::emax / 1023); b = randExp<T>(-5, 5); break; // near 1e-270
+  case 7: a = randExp<T>(Info<T>::limit - 10, Info<T>::limit + 10); b = randExp<T>(-5, 5); break; // around exactErrorLimit
   case 8: a = randExp<T>(Info<T>::emax - 30, Info<T>::emax); b = randExp<T>(-2, 30); break;       // near overflow
   case 9: a = randExp<T>(-Info<T>::emax + 20, -Info<T>::emax + 40); b = randExp<T>(-30, 2); break; // near underflow
   default: a = b = 0;
