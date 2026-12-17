@@ -22,38 +22,38 @@ vectorWidths={"double":[2,4], "float":[4,8]}
 
 # Rounding modes with a SIMD implementation (vr_simd_op.hxx, VERROU_SIMD): the other ones loop
 # over the scalar operator
-simdRoundings={"UPWARD":"ModeUpward", "DOWNWARD":"ModeDownward", "ZERO":"ModeZero",
-               "AWAY_ZERO":"ModeAwayZero", "RANDOM":"ModeRandom",
+simdRoundings={"UPWARD":"RoundingUpward", "DOWNWARD":"RoundingDownward", "ZERO":"RoundingZero",
+               "AWAY_ZERO":"RoundingAwayZero", "RANDOM":"RoundingRandom",
                # decision lane by lane (draws or hashes of the scalar operators)
-               "RANDOM_SCOMDET":"LaneMode<vr_simd::DecidePRandom<vr_rand_scomdet>>",
-               "PRANDOM":"LaneMode<vr_simd::DecidePRandom<vr_simd::RandP_prng>>",
-               "PRANDOM_DET":"LaneMode<vr_simd::DecidePRandom<vr_simd::RandP_det>>",
-               "PRANDOM_COMDET":"LaneMode<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>",
-               "RANDOM_DET":"LaneMode<vr_simd::DecideRandom<vr_rand_det>>",
-               "RANDOM_COMDET":"LaneMode<vr_simd::DecideRandom<vr_rand_comdet>>",
-               "NEARNESS":"LaneMode<vr_simd::DecideNearness<vr_rand_prng>>",
-               "NEARNESS_DET":"LaneMode<vr_simd::DecideNearness<vr_rand_det>>",
-               "NEARNESS_COMDET":"LaneMode<vr_simd::DecideNearness<vr_rand_comdet>>",
-               "NEARNESS_SCOMDET":"LaneMode<vr_simd::DecideSNearness<vr_rand_scomdet>>"}
+               "RANDOM_SCOMDET":"LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>",
+               "PRANDOM":"LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>",
+               "PRANDOM_DET":"LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>",
+               "PRANDOM_COMDET":"LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>",
+               "RANDOM_DET":"LaneRounding<vr_simd::DecideRandom<vr_rand_det>>",
+               "RANDOM_COMDET":"LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>",
+               "NEARNESS":"LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>",
+               "NEARNESS_DET":"LaneRounding<vr_simd::DecideNearness<vr_rand_det>>",
+               "NEARNESS_COMDET":"LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>",
+               "NEARNESS_SCOMDET":"LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>"}
 # Modes whose SIMD version is only used for float: in double, the hash of
 # each lane dominates and the loop over the scalar operator is as fast or
 # faster (measured with unitTest/testPerf/vecBench.sh). The nearness modes
 # use it in double too since their lane decisions have no branch on random
 # values: double nearness 11 to 31% faster than the loop, nearness_det and
 # nearness_comdet from +9% to -20% (vecBench AVX and SSE, December 2026).
-# sr_monotonic and sr_smonotonic always loop: a LaneMode path (hash of the
+# sr_monotonic and sr_smonotonic always loop: a LaneRounding path (hash of the
 # neighbour lane by lane) was slower, double +5 to +40%, float mul +10 to
 # +20%, other float operations -15 to +30% (vecBench, December 2026); a
 # vector hash is needed.
 simdFloatOnly=["RANDOM_DET", "RANDOM_COMDET"]
 
 # --enable-verrou-vector-rng (VERROU_VECTOR_RNG): own draws in vector registers
-simdVectorRngRoundings={"RANDOM":"ModeRandomVec", "NEARNESS":"ModeNearnessVec", "PRANDOM":"ModePRandomVec"}
+simdVectorRngRoundings={"RANDOM":"RoundingRandomVecRng", "NEARNESS":"RoundingNearnessVecRng", "PRANDOM":"RoundingPRandomVecRng"}
 
 def hasSimdOperator(fpType, rounding):
     return rounding in simdRoundings and (fpType=="float" or rounding not in simdFloatOnly)
 
-simdOps={"add":"OpAdd", "sub":"OpSub", "mul":"OpMul", "div":"OpDiv", "sqrt":"OpSqrt"}
+simdOps={"add":"AddOp", "sub":"SubOp", "mul":"MulOp", "div":"DivOp", "sqrt":"SqrtOp"}
 
 def hasVectorOperator(op, fpType, width, rounding):
     """Whether IFV_FCTNAME(<op>_<fpType>_x<width>[_<rounding>]) exists (rounding None: the

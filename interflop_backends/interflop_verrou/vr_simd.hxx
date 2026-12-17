@@ -163,7 +163,7 @@ inline VEC vecFma (const VEC& a, const VEC& b, const VEC& c) {
 }
 
 template<class VEC>
-inline VEC squareRoot (const VEC& a) {
+inline VEC vecSqrt (const VEC& a) {
   return stdx::sqrt(a);
 }
 
