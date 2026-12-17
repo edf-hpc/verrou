@@ -44,9 +44,12 @@
 #include <experimental/simd>
 #include <cstdint>
 #include <functional>
+#include <type_traits>
 #include "vr_isNan.hxx" // vr_bits, vr_bitCast
 #if defined(__x86_64__)
 #include <immintrin.h>
+#elif defined(__aarch64__)
+#include <arm_neon.h>
 #endif
 
 /* Names: REALTYPE is a floating-point type (float or double), ELEMTYPE the
@@ -97,31 +100,50 @@ inline void store (const VEC& v, typename VEC::value_type* p) {
 
 // a*b+c with one rounding. Element by element, the vectorizer of gcc (SLP)
 // makes one instruction of it, but not in every context (size of the
-// function, register pressure): N scalar FMA and shuffles. The intrinsics
-// for the native vectors of x86 (__builtin_bit_cast: vr_bitCast falls back
-// on a union, impossible with the simd types; the vector backend requires
-// __builtin_bit_cast, checked by configure).
+// function, register pressure): N scalar FMA and shuffles. NativeFma: the
+// instruction for the native vectors of the target, called on the intrinsic
+// types, to and from which the simd types of the native ABI convert
+// explicitly (recommended by the Parallelism TS, provided by libstdc++);
+// fixed_size: no conversion, element by element.
+template<class REALTYPE, size_t BYTES>
+struct NativeFma { typedef void Intrin; }; // none: element by element
+
+#define VR_SIMD_NATIVE_FMA(REALTYPE, INTRIN, CALL)                       \
+  template<>                                                             \
+  struct NativeFma<REALTYPE, sizeof(INTRIN)> {                           \
+    typedef INTRIN Intrin;                                               \
+    static Intrin apply (Intrin a, Intrin b, Intrin c) { return CALL; }  \
+  };
+#if defined(__x86_64__) && defined(__FMA__)
+// The vectors of gcc, not __m128...: their attribute may_alias would be
+// ignored in the template arguments (-Wignored-attributes)
+typedef float  Float4  __attribute__((vector_size(16)));
+typedef double Double2 __attribute__((vector_size(16)));
+typedef float  Float8  __attribute__((vector_size(32)));
+typedef double Double4 __attribute__((vector_size(32)));
+VR_SIMD_NATIVE_FMA(float,  Float4,  _mm_fmadd_ps(a, b, c))
+VR_SIMD_NATIVE_FMA(double, Double2, _mm_fmadd_pd(a, b, c))
+VR_SIMD_NATIVE_FMA(float,  Float8,  _mm256_fmadd_ps(a, b, c))
+VR_SIMD_NATIVE_FMA(double, Double4, _mm256_fmadd_pd(a, b, c))
+#elif defined(__aarch64__)
+VR_SIMD_NATIVE_FMA(float,  float32x4_t, vfmaq_f32(c, a, b)) // addend first
+VR_SIMD_NATIVE_FMA(double, float64x2_t, vfmaq_f64(c, a, b))
+#endif
+#undef VR_SIMD_NATIVE_FMA
+
+inline float scalarFma (float a, float b, float c) { return __builtin_fmaf(a, b, c); }
+inline double scalarFma (double a, double b, double c) { return __builtin_fma(a, b, c); }
+
 template<class VEC>
 inline VEC fusedMulAdd (const VEC& a, const VEC& b, const VEC& c) {
   typedef typename VEC::value_type RealType;
-#if defined(__x86_64__) && defined(__FMA__) && !defined(VR_SIMD_FIXED_SIZE)
-  if constexpr (sizeof(VEC) == 32 && sizeof(RealType) == sizeof(float)) {
-    return __builtin_bit_cast(VEC, _mm256_fmadd_ps(__builtin_bit_cast(__m256, a), __builtin_bit_cast(__m256, b), __builtin_bit_cast(__m256, c)));
-  } else if constexpr (sizeof(VEC) == 32 && sizeof(RealType) == sizeof(double)) {
-    return __builtin_bit_cast(VEC, _mm256_fmadd_pd(__builtin_bit_cast(__m256d, a), __builtin_bit_cast(__m256d, b), __builtin_bit_cast(__m256d, c)));
-  } else if constexpr (sizeof(VEC) == 16 && sizeof(RealType) == sizeof(float)) {
-    return __builtin_bit_cast(VEC, _mm_fmadd_ps(__builtin_bit_cast(__m128, a), __builtin_bit_cast(__m128, b), __builtin_bit_cast(__m128, c)));
-  } else if constexpr (sizeof(VEC) == 16 && sizeof(RealType) == sizeof(double)) {
-    return __builtin_bit_cast(VEC, _mm_fmadd_pd(__builtin_bit_cast(__m128d, a), __builtin_bit_cast(__m128d, b), __builtin_bit_cast(__m128d, c)));
+  typedef NativeFma<RealType, sizeof(VEC)> Native;
+  typedef typename Native::Intrin Intrin;
+  if constexpr (std::is_constructible_v<VEC, Intrin> && std::is_constructible_v<Intrin, VEC>) {
+    return VEC(Native::apply(static_cast<Intrin>(a), static_cast<Intrin>(b), static_cast<Intrin>(c)));
+  } else {
+    return VEC([&](auto i) { return scalarFma(RealType(a[i]), RealType(b[i]), RealType(c[i])); });
   }
-#endif
-  return VEC([&](auto i) {
-      if constexpr (sizeof(RealType) == sizeof(float)) {
-        return __builtin_fmaf(RealType(a[i]), RealType(b[i]), RealType(c[i]));
-      } else {
-        return __builtin_fma(RealType(a[i]), RealType(b[i]), RealType(c[i]));
-      }
-    });
 }
 
 template<class VEC>
