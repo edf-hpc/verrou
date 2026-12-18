@@ -832,23 +832,23 @@ public:
     return (RealType)ref;
   };
 
-  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& x) {
 #ifdef INTERLIBM_STAND_ALONE
     const myFloat128 a(p.arg1);
     myFloat128 ref=LIBMQ::apply(a);
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    return ref -(myFloat128)z;
+    return ref -(myFloat128)x;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
-    return (RealType)errorHigh(p,z);
+  static inline RealType error (const PackArgs& p, const RealType& x) {
+    return (RealType)errorHigh(p,x);
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType signError (const PackArgs& p,const RealType& c) {
-    return signOf<RealType>(errorHigh(p,c));
+  static inline RealType signError (const PackArgs& p,const RealType& x) {
+    return signOf<RealType>(errorHigh(p,x));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -910,7 +910,7 @@ public:
     return (RealType)ref;
   };
 
-  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& x) {
 #ifdef INTERLIBM_STAND_ALONE
     const myFloat128 a(p.arg1);
     const myFloat128 b(p.arg2);
@@ -918,16 +918,16 @@ public:
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    return ref -(myFloat128)z;
+    return ref -(myFloat128)x;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
-    return (RealType)errorHigh(p,z);
+  static inline RealType error (const PackArgs& p, const RealType& x) {
+    return (RealType)errorHigh(p,x);
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType signError (const PackArgs& p,const RealType& c) {
-    return signOf<RealType>(errorHigh(p,c));
+  static inline RealType signError (const PackArgs& p,const RealType& x) {
+    return signOf<RealType>(errorHigh(p,x));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -1001,7 +1001,7 @@ public:
     return (RealType)ref;
   };
 
-  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& x) {
 #ifdef INTERLIBM_STAND_ALONE
     const int & a(p.arg1);
     const myFloat128  b(p.arg2);
@@ -1009,16 +1009,16 @@ public:
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    return ref -(myFloat128)z;
+    return ref -(myFloat128)x;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
-    return (RealType)errorHigh(p,z);
+  static inline RealType error (const PackArgs& p, const RealType& x) {
+    return (RealType)errorHigh(p,x);
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType signError (const PackArgs& p,const RealType& c) {
-    return signOf<RealType>(errorHigh(p,c));
+  static inline RealType signError (const PackArgs& p,const RealType& x) {
+    return signOf<RealType>(errorHigh(p,x));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -1063,7 +1063,7 @@ public:
     return (RealType)ref;
   };
 
-  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& z) {
+  static inline myFloat128 errorHigh (const PackArgs& p, const RealType& x) {
 #ifdef INTERLIBM_STAND_ALONE
     const myFloat128 a(p.arg1);
     const myFloat128 b(p.arg2);
@@ -1072,16 +1072,16 @@ public:
 #else
     myFloat128 ref=verrou_libm_res_ref;
 #endif
-    return ref -(myFloat128)z;
+    return ref -(myFloat128)x;
   };
 
-  static inline RealType error (const PackArgs& p, const RealType& z) {
-    return (RealType)errorHigh(p,z);
+  static inline RealType error (const PackArgs& p, const RealType& x) {
+    return (RealType)errorHigh(p,x);
   };
 
   // sign only: the error may underflow in RealType (result rounded to zero)
-  static inline RealType signError (const PackArgs& p,const RealType& c) {
-    return signOf<RealType>(errorHigh(p,c));
+  static inline RealType signError (const PackArgs& p,const RealType& x) {
+    return signOf<RealType>(errorHigh(p,x));
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
