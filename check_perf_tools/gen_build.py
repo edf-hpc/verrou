@@ -12,6 +12,7 @@ gitRepository="origin/"
 gitRepository=""
 
 branch="master"
+branch="bl/vectorBackend"
 valgrind_version="valgrind-3.28.0"
 
 verrouConfigListHash={
@@ -108,7 +109,7 @@ def buildConfig(name):
             )
         if "tag" in verrouConfigParam:
             runCmd("./buildTag.sh %s %s \"%s\""%(
-                buildRep,
+                buildRep.relative_to(Path.cwd()),
                 valgrindArchive,
                 verrouConfigParam["flags"])
             )

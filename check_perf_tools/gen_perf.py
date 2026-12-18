@@ -10,7 +10,7 @@ from gen_build import workDirectory
 from pathlib import Path
 
 fastAnalyze=False
-#fastAnalyze=True
+fastAnalyze=True
 
 what="cmpBranch"
 if len(sys.argv)==2:
@@ -98,9 +98,9 @@ def runPerfConfig(name):
             for rounding in roundingTab:
                 cmd="verrou --rounding-mode=%s %s %s %s "%(rounding, optName, pathPerfBin / binName,perfCmdParam)
                 if rounding=="exclude_all":
-                    cmd="verrou --rounding-mode=nearest --exclude=exclude.all.%s.ex %s %s %s "%(binName, optName, pathPerfBin / binName,perfCmdParam)
+                    cmd="verrou --rounding-mode=nearest --exclude=exclude.all.ex %s %s %s "%(optName, pathPerfBin / binName,perfCmdParam)
                 if rounding=="exclude_all-nc":
-                    cmd="verrou --rounding-mode=nearest --exclude=exclude.all.%s.ex --count-op=no %s %s %s "%(binName, optName, pathPerfBin / binName,perfCmdParam)
+                    cmd="verrou --rounding-mode=nearest --exclude=exclude.all.ex --count-op=no %s %s %s "%(optName, pathPerfBin / binName,perfCmdParam)
                 if rounding=="nearest-nc":
                     cmd="verrou --rounding-mode=nearest --count-op=no %s %s %s "%(optName, pathPerfBin / binName,perfCmdParam)
                 if rounding=="tool_none":
@@ -124,6 +124,9 @@ def runPerfConfig(name):
 
                 if rounding=="vprec_float":
                     cmd="verrou --backend=vprec --vprec-preset=fp32  %s %s %s "%(optName, pathPerfBin / binName,perfCmdParam)
+
+                if name=="stable":
+                    cmd=cmd.replace("verrou", "valgrind --tool=verrou")
 
                 toPrint=True
                 for i in range(nbRunTuple[1]):
