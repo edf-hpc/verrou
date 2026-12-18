@@ -287,12 +287,12 @@ struct vr_storeFloat<packargsIntReal<REALTYPE> >{
 
 
 
-template<typename REAL> class SubOp;
+template<typename REALTYPE> class SubOp;
 
-template<typename REAL>
+template<typename REALTYPE>
 class AddOp{
 public:
-  typedef REAL RealType;
+  typedef REALTYPE RealType;
   typedef vr_packArg<RealType,2> PackArgs;
   typedef AddOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
@@ -331,8 +331,8 @@ public:
 
   static inline vr_twoTerms<RealType> twoSum(const RealType& a,const RealType& b){
     const PackArgs p(a,b);
-    const RealType x=AddOp<REAL>::nearestOp(p);
-    return {x, AddOp<REAL>::error(p,x)};
+    const RealType x=AddOp<REALTYPE>::nearestOp(p);
+    return {x, AddOp<REALTYPE>::error(p,x)};
   }
 
 
@@ -385,10 +385,10 @@ public:
 };
 
 
-template<typename REAL>
+template<typename REALTYPE>
 class SubOp{
 public:
-  typedef REAL RealType;
+  typedef REALTYPE RealType;
   typedef vr_packArg<RealType,2> PackArgs;
   typedef SubOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
@@ -591,10 +591,10 @@ public:
 };
 
 
-template<typename REAL>
+template<typename REALTYPE>
 class MulOp{
 public:
-  typedef REAL RealType;
+  typedef REALTYPE RealType;
   typedef vr_packArg<RealType,2> PackArgs;
   typedef MulOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
@@ -628,8 +628,8 @@ public:
 
   static inline vr_twoTerms<RealType> twoProd(const RealType& a,const RealType& b){
     const PackArgs p(a,b);
-    const RealType x=MulOp<REAL>::nearestOp(p);
-    return {x, MulOp<REAL>::error(p,x)};
+    const RealType x=MulOp<REALTYPE>::nearestOp(p);
+    return {x, MulOp<REALTYPE>::error(p,x)};
   }
 
   template<class RANDSCOM>
@@ -763,10 +763,10 @@ public:
 
 
 
-template<typename REAL>
+template<typename REALTYPE>
 class DivOp{
 public:
-  typedef REAL RealType;
+  typedef REALTYPE RealType;
   typedef vr_packArg<RealType,2> PackArgs;
   typedef DivOp<float> FloatOp;
   typedef vr_packArg<float,2> FloatPackArgs;
@@ -839,10 +839,10 @@ public:
 
 
 
-template<typename REAL>
+template<typename REALTYPE>
 class MAddOp{
 public:
-  typedef REAL RealType;
+  typedef REALTYPE RealType;
   typedef vr_packArg<RealType,3> PackArgs;
   typedef MAddOp<float> FloatOp;
   typedef vr_packArg<float,3> FloatPackArgs;
@@ -1139,10 +1139,10 @@ public:
 
 
 
-template<typename REAL>
+template<typename REALTYPE>
 class SqrtOp{
 public:
-  typedef REAL RealType;
+  typedef REALTYPE RealType;
   typedef vr_packArg<RealType,1> PackArgs;
   typedef SqrtOp<float> FloatOp;
   typedef vr_packArg<float,1> FloatPackArgs;

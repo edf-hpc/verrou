@@ -170,8 +170,8 @@ public:
       INC_EXACTOP;
       return res;
     }else{
-      const bool doNoChange = RAND::randBool(&vr_rand,p);
-      if(doNoChange){
+      const bool doNotChange = RAND::randBool(&vr_rand,p);
+      if(doNotChange){
 	return res;
       }else{
 	return nextTool<RealType>::template next<OP::zero_result_may_be_inexact>(res,signError);
@@ -203,15 +203,15 @@ public:
       return res;
     }else{
       if( signError > 0){
-	const bool doNoChange = RAND::randBool(&vr_rand, p);
-	if(doNoChange){
+	const bool doNotChange = RAND::randBool(&vr_rand, p);
+	if(doNotChange){
 	  return res;
 	}else{
 	  return nextAfter<RealType,OP::zero_result_may_be_inexact>(res);
 	}
       }
-      const bool doNoChange = !RAND::randBool(&vr_rand, p);
-      if(doNoChange){
+      const bool doNotChange = !RAND::randBool(&vr_rand, p);
+      if(doNotChange){
 	return res;
       }else{
 	return nextPrev<RealType,OP::zero_result_may_be_inexact>(res);
