@@ -329,9 +329,6 @@ public:
     return p.isOneArgNanInf();
   }
 
-  static inline void check(const PackArgs& p,const RealType & c){
-  }
-
   static inline vr_twoTerms<RealType> twoSum(const RealType& a,const RealType& b){
     const PackArgs p(a,b);
     const RealType x=AddOp<REAL>::nearestOp(p);
@@ -422,9 +419,6 @@ public:
     return SubOp<RealType>::error(p,c);
   }
 
-
-  static inline void check(const PackArgs& p,const RealType & c){
-  }
 
   template<class RANDSCOM>
   static inline typename RANDSCOM::TypeOut hashCom(const RANDSCOM& r,const PackArgs& p){
@@ -632,9 +626,6 @@ public:
     return p.isOneArgNanInf();
   }
 
-  static inline void check(const PackArgs& p,const RealType & c){
-  };
-
   static inline vr_twoTerms<RealType> twoProd(const RealType& a,const RealType& b){
     const PackArgs p(a,b);
     const RealType x=MulOp<REAL>::nearestOp(p);
@@ -808,9 +799,6 @@ public:
     return SignErrorForDiv<RealType>::apply(p,c);
   };
 
-  static inline void check(const PackArgs& p,const RealType & c){
-  };
-
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
     return (isNanInf<RealType>(p.arg1))||(p.arg2==RealType(0.));
   }
@@ -928,9 +916,6 @@ public:
     double as(a), bs(b), cs(c), zs(z);
     scaleUpSmallFactors(as,bs,cs,zs);
     return errorFma(as,bs,cs,zs);
-  };
-
-  static inline void check(const PackArgs& p, const RealType& d){
   };
 
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
@@ -1066,9 +1051,6 @@ public:
     return p.isOneArgNanInf();
   }
 
-  static inline void check(const PackArgs& p, const RealTypeOut& d){
-  };
-
   template<class RANDSCOM>
   static inline typename RANDSCOM::TypeOut hashCom(const RANDSCOM& r,const PackArgs& p){
     const uint32_t hashOp(CastOp::getHash());
@@ -1191,9 +1173,6 @@ public:
   static inline bool isInfNotSpecificToNearest(const PackArgs&p){
     return p.isOneArgNanInf();
   }
-
-  static inline void check(const PackArgs& p, const RealType& d){
-  };
 
   template<class RANDSCOM>
   static inline typename RANDSCOM::TypeOut hashCom(const RANDSCOM& r,const PackArgs& p){

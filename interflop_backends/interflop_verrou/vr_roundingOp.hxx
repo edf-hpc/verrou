@@ -70,7 +70,6 @@ public:
 
   static inline RealType apply(const PackArgs& p){
     const RealType res=OP::nearestOp(p) ;
-    OP::check(p,res);
     return res;
   } ;
 
@@ -164,7 +163,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType signError=OP::signError(p,res);
 
 
@@ -198,7 +196,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType signError=OP::signError(p,res);
 
     if(isExactError(signError)){
@@ -239,7 +236,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType error=OP::error(p,res);
 
     if(isExactError(error)){
@@ -308,7 +304,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType error=OP::error(p,res);
 
     if(isExactError(error)){
@@ -374,7 +369,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType error=OP::error(p,res);
     if(isExactError(error)){
       INC_EXACTOP;
@@ -425,7 +419,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType error=OP::error(p,res);
     if(isExactError(error)){
       INC_EXACTOP;
@@ -471,7 +464,6 @@ public:
   static inline RealType apply(const PackArgs& p){
     const RealType res=OP::nearestOp(p) ;
     INC_OP;
-    OP::check(p,res);
 
 #ifndef VERROU_IGNORE_NANINF_CHECK
     if(isNanInf<RealType>(res)){
@@ -515,7 +507,6 @@ public:
   static inline RealType apply(const PackArgs& p){
     const RealType res=OP::nearestOp(p) ;
     INC_OP;
-    OP::check(p,res);
 #ifndef VERROU_IGNORE_NANINF_CHECK
     if(isNanInf<RealType>(res)){
       return res;
@@ -541,7 +532,6 @@ public:
 
   static inline RealType apply(const PackArgs& p){
     const RealType res=OP::nearestOp(p) ;
-    OP::check(p,res);
     INC_OP;
 #ifndef VERROU_IGNORE_NANINF_CHECK
     if(isNanInf<RealType>(res)){
@@ -585,7 +575,6 @@ public:
 
   static inline RealType apply(const PackArgs& p){
     const RealType res=OP::nearestOp(p) ;
-    OP::check(p,res);
     INC_OP;
 #ifndef VERROU_IGNORE_NANINF_CHECK
     if(isNanInf<RealType>(res)){
@@ -636,7 +625,6 @@ public:
       return res;
     }
 #endif
-    OP::check(p,res);
     const RealType error=OP::error(p,res);
     if(isExactError(error)){
       INC_EXACTOP;

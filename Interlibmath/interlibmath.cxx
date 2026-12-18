@@ -885,9 +885,6 @@ public:
     return r.hash(p, hashOp);
   };
 
-  static inline void check(const PackArgs& p, const RealType& d){
-  };
-
 };
 
 template<class LIBMQ, typename REALTYPE >
@@ -937,9 +934,6 @@ public:
     return p.isOneArgNanInf();
   }
 
-
-  static inline void check(const PackArgs& p, const RealType& d){
-  };
 
   template<class RANDCOM>
   static inline typename RANDCOM::TypeOut hashCom(const RANDCOM& r,const PackArgs& p){
@@ -1031,9 +1025,6 @@ public:
     return p.isOneArgNanInf();
   }
 
-  static inline void check(const PackArgs& p, const RealType& d){
-  };
-
   template<class RANDCOM>
   static inline typename RANDCOM::TypeOut hashCom(const RANDCOM& r,const PackArgs& p){
     const uint32_t hashOp(getHash());
@@ -1097,9 +1088,6 @@ public:
     return p.isOneArgNanInf();
   }
 
-
-  static inline void check(const PackArgs& p, const RealType& d){
-  };
 
   template<class RANDCOM>
   static inline typename RANDCOM::TypeOut hashCom(const RANDCOM& r,const PackArgs& p){
