@@ -21,20 +21,12 @@ listOfVectorOp=["sqrt","add","sub","mul","div"]
 vectorWidths={"double":[2,4], "float":[4,8]}
 
 # Rounding modes with a SIMD implementation (vr_simd_op.hxx, VERROU_SIMD): the other ones loop
-# over the scalar operator
-simdRoundings={"UPWARD":"RoundingUpward", "DOWNWARD":"RoundingDownward", "ZERO":"RoundingZero",
-               "AWAY_ZERO":"RoundingAwayZero", "RANDOM":"RoundingRandom",
-               # decision lane by lane (draws or hashes of the scalar operators)
-               "RANDOM_SCOMDET":"LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>",
-               "PRANDOM":"LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>",
-               "PRANDOM_DET":"LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>",
-               "PRANDOM_COMDET":"LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>",
-               "RANDOM_DET":"LaneRounding<vr_simd::DecideRandom<vr_rand_det>>",
-               "RANDOM_COMDET":"LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>",
-               "NEARNESS":"LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>",
-               "NEARNESS_DET":"LaneRounding<vr_simd::DecideNearness<vr_rand_det>>",
-               "NEARNESS_COMDET":"LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>",
-               "NEARNESS_SCOMDET":"LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>"}
+# over the scalar operator. The SIMD classes have the names and the draw classes of the
+# scalar ones (simdRoundingClass): vr_simd::RoundingNearness<vr_rand_det<AddOp<double> > >
+simdRoundings=["UPWARD", "DOWNWARD", "ZERO", "AWAY_ZERO",
+               "RANDOM", "RANDOM_DET", "RANDOM_COMDET", "RANDOM_SCOMDET",
+               "PRANDOM", "PRANDOM_DET", "PRANDOM_COMDET",
+               "NEARNESS", "NEARNESS_DET", "NEARNESS_COMDET", "NEARNESS_SCOMDET"]
 # Modes whose SIMD version is only used for float: in double, the hash of
 # each lane dominates and the loop over the scalar operator is as fast or
 # faster (measured with unitTest/testPerf/vecBench.sh). The nearness modes
@@ -52,8 +44,6 @@ simdVectorRngRoundings={"RANDOM":"RoundingRandomVecRng", "NEARNESS":"RoundingNea
 
 def hasSimdOperator(fpType, rounding):
     return rounding in simdRoundings and (fpType=="float" or rounding not in simdFloatOnly)
-
-simdOps={"add":"AddOp", "sub":"SubOp", "mul":"MulOp", "div":"DivOp", "sqrt":"SqrtOp"}
 
 def hasVectorOperator(op, fpType, width, rounding):
     """Whether IFV_FCTNAME(<op>_<fpType>_x<width>[_<rounding>]) exists (rounding None: the
@@ -146,15 +136,15 @@ def genVectorImpl(handler, roundingmode):
             for width in vectorWidths[fpType]:
                 res=(protoVectorUnary if op=="sqrt" else protoVectorBinary)
                 simd=""
-                call="  if (vr_simd::apply<vr_simd::%s, vr_simd::%%s, %s, %d>({%s}, res)) {\n    return;\n  }\n"%(simdOps[op], fpType, width, "a" if op=="sqrt" else "a, b")
+                call="  if (vr_simd::apply<vr_simd::%s, vr_simd::%%s, %s, %d>({%s}, res)) {\n    return;\n  }\n"%(getOpClass(op), fpType, width, "a" if op=="sqrt" else "a, b")
                 if roundingmode in simdVectorRngRoundings:
                     simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n#ifdef VERROU_VECTOR_RNG\n"
                     simd+=call%(simdVectorRngRoundings[roundingmode])
                     if hasSimdOperator(fpType, roundingmode):
-                        simd+="#else\n"+call%(simdRoundings[roundingmode])
+                        simd+="#else\n"+call%(simdRoundingClass(op, fpType, roundingmode))
                     simd+="#endif\n#endif\n"
                 elif hasSimdOperator(fpType, roundingmode):
-                    simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n"+call%(simdRoundings[roundingmode])+"#endif\n"
+                    simd ="#if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)\n"+call%(simdRoundingClass(op, fpType, roundingmode))+"#endif\n"
                 res=res.replace("/SIMD/", simd)
                 res=res.replace("/OP/",op).replace("/TYPE/",fpType).replace("/WIDTH/",str(width)).replace("/ROUNDING/",suffix)
                 if op=="sqrt":
@@ -249,6 +239,15 @@ def getRandClass(rounding):
         return "vr_rand_p</OPCLASS/ </TYPE/>,vr_rand_comdet>"
     return None
 
+
+def simdRoundingClass(op, fpType, rounding):
+    """The SIMD class of the rounding mode (vr_simd_op.hxx): the name and the
+    draw class of the scalar one, without the operation"""
+    res=getRoundingClass(rounding)
+    rand=getRandClass(rounding)
+    if rand!=None:
+        res+="<"+rand.replace("/OPCLASS/", getOpClass(op)).replace("/TYPE/", fpType)+" >"
+    return res
 
 def specializePatternDyn(template, op, typeFp):
     res=template.replace("/OP/",op)

@@ -382,9 +382,31 @@ struct RoundingAwayZero {
   }
 };
 
-// One bit of vr_rand_bool per inexact lane, in the order of the lanes;
-// the lane keeps the nearest result when its bit is 1
-struct RoundingRandom {
+/* Modes with a draw: RAND is the class of the draw of the scalar rounding
+   mode (vr_rand_implem.h, vr_rand_p), the same as the generator gives it:
+   vr_simd::RoundingNearness<vr_rand_det<DivOp<double>>> draws as
+   ::RoundingNearness<DivOp<double>, vr_rand_det<DivOp<double>>>.
+   By default, the decision is taken lane by lane (LaneRounding, below). */
+template<class DECIDE> struct LaneRounding;
+template<class RAND> struct DecideRandom;
+template<class RAND> struct DecidePRandom;
+template<class RAND> struct DecideNearness;
+template<class RAND> struct DecideSNearness;
+
+template<class RAND>
+struct RoundingRandom : LaneRounding<DecideRandom<RAND>> {};
+template<class RAND>
+using RoundingPRandom = LaneRounding<DecidePRandom<RAND>>;
+template<class RAND>
+using RoundingNearness = LaneRounding<DecideNearness<RAND>>;
+template<class RAND>
+using RoundingSNearness = LaneRounding<DecideSNearness<RAND>>;
+
+// random with the generator: one bit of vr_rand_bool per inexact lane, in
+// the order of the lanes, drawn in one call (vr_rand_mask); the lane keeps
+// the nearest result when its bit is 1
+template<class OP>
+struct RoundingRandom<vr_rand_prng<OP>> {
   static constexpr bool needsError = false;
   static constexpr bool draws = true;
   template<class LANES>
@@ -427,7 +449,7 @@ struct LaneRounding {
     for (uint32_t inexact = maskToLaneBits<Int, N>(l.inexact()); inexact != 0; inexact &= inexact - 1) {
       const int lane = __builtin_ctz(inexact);
       // without branch on the decision (random)
-      res |= uint32_t(DECIDE::template takesNeighbour<typename VecOp::Scalar>(VecOp::pack(argsv, lane), uv[lane], ev[lane])) << lane;
+      res |= uint32_t(DECIDE::takesNeighbour(VecOp::pack(argsv, lane), uv[lane], ev[lane])) << lane;
     }
     return laneBitsToMask<Int, N>(res);
   }
@@ -435,53 +457,49 @@ struct LaneRounding {
 
 // ::RoundingRandom with a deterministic draw (vr_rand_det, vr_rand_comdet):
 // the nearest result is kept when the bit is 1
-template<template<class> class RAND>
+template<class RAND>
 struct DecideRandom {
   static constexpr bool needsError = false;
-  template<class OP, class PACKARGS, class REALTYPE>
+  template<class PACKARGS, class REALTYPE>
   static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
-    return !RAND<OP>::randBool(&vr_rand, p);
+    return !RAND::randBool(&vr_rand, p);
   }
 };
 
 // ::RoundingPRandom: nextAfter (positive error) if the bit is 0, nextPrev
 // (negative error) if the bit is 1
-template<template<class> class RAND>
+template<class RAND>
 struct DecidePRandom {
   static constexpr bool needsError = false;
-  template<class OP, class PACKARGS, class REALTYPE>
+  template<class PACKARGS, class REALTYPE>
   static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
-    const bool bit = RAND<OP>::randBool(&vr_rand, p);
+    const bool bit = RAND::randBool(&vr_rand, p);
     return error > 0 ? !bit : bit;
   }
 };
 
-template<class OP> using RandP_prng = vr_rand_p<OP, vr_rand_prng>;
-template<class OP> using RandP_det = vr_rand_p<OP, vr_rand_det>;
-template<class OP> using RandP_comdet = vr_rand_p<OP, vr_rand_comdet>;
-
 // ::RoundingNearness: probability of the neighbour proportional to the error
-template<template<class> class RAND>
+template<class RAND>
 struct DecideNearness {
   static constexpr bool needsError = true;
-  template<class OP, class PACKARGS, class REALTYPE>
+  template<class PACKARGS, class REALTYPE>
   static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
     // ratio*u and error have the same sign: !(ratio*u > error) for a
     // positive error, !(ratio*u < error) for a negative one
-    const auto r = RAND<OP>::randRatio(&vr_rand, p) * u;
+    const auto r = RAND::randRatio(&vr_rand, p) * u;
     return !(__builtin_fabs(r) > __builtin_fabs(error));
   }
 };
 
 // ::RoundingSNearness (scomdet: sign-symmetric draw)
-template<template<class> class RAND>
+template<class RAND>
 struct DecideSNearness {
   static constexpr bool needsError = true;
-  template<class OP, class PACKARGS, class REALTYPE>
+  template<class PACKARGS, class REALTYPE>
   static bool takesNeighbour (const PACKARGS& p, REALTYPE u, REALTYPE error) {
     // both products, in their precisions (double for the positive error),
     // then a selection: same sign comparison as DecideNearness
-    const auto ratio = RAND<OP>::randRatio(&vr_rand, p);
+    const auto ratio = RAND::randRatio(&vr_rand, p);
     const double positive = (1. - ratio) * u;
     const auto negative = ratio * u;
     const double r = error > 0 ? positive : negative;

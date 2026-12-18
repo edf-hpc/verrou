@@ -2282,7 +2282,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_prng<SqrtOp <double> > >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -2301,7 +2301,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_prng<SqrtOp <double> > >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -2320,7 +2320,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_prng<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -2339,7 +2339,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_prng<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -2357,7 +2357,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_prng<AddOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -2375,7 +2375,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_prng<AddOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2393,7 +2393,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_prng<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2411,7 +2411,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_prng<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2429,7 +2429,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_prng<SubOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -2447,7 +2447,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_prng<SubOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2465,7 +2465,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_prng<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2483,7 +2483,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_prng<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2501,7 +2501,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_prng<MulOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -2519,7 +2519,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_prng<MulOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2537,7 +2537,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_prng<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2555,7 +2555,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_prng<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2573,7 +2573,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_prng<DivOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -2591,7 +2591,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_prng<DivOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2609,7 +2609,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_prng<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2627,7 +2627,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM) (const
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_prng<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2737,7 +2737,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_DET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_det<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -2750,7 +2750,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_DET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_det<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -2776,7 +2776,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_det<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2788,7 +2788,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_DET) (c
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_det<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2814,7 +2814,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_det<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2826,7 +2826,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_DET) (c
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_det<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2852,7 +2852,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_det<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2864,7 +2864,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_DET) (c
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_det<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -2890,7 +2890,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_det<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -2902,7 +2902,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_DET) (c
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_det<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3011,7 +3011,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_COMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_comdet<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -3024,7 +3024,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_COMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingRandom<vr_rand_comdet<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -3050,7 +3050,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_comdet<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3062,7 +3062,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_COMDET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingRandom<vr_rand_comdet<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3088,7 +3088,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_comdet<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3100,7 +3100,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_COMDET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingRandom<vr_rand_comdet<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3126,7 +3126,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_comdet<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3138,7 +3138,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_COMDET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingRandom<vr_rand_comdet<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3164,7 +3164,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_comdet<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3176,7 +3176,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_COMDET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideRandom<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingRandom<vr_rand_comdet<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3269,7 +3269,7 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_RANDOM_SCOMDET) (double a, floa
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM_SCOMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SqrtOp <double> > >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -3282,7 +3282,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_RANDOM_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_SCOMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SqrtOp <double> > >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -3295,7 +3295,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_RANDOM_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_SCOMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -3308,7 +3308,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_SCOMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -3320,7 +3320,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_scomdet<AddOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3332,7 +3332,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_scomdet<AddOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3344,7 +3344,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_scomdet<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3356,7 +3356,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_scomdet<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3368,7 +3368,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SubOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3380,7 +3380,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SubOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3392,7 +3392,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3404,7 +3404,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_scomdet<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3416,7 +3416,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_scomdet<MulOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3428,7 +3428,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_scomdet<MulOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3440,7 +3440,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_scomdet<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3452,7 +3452,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_scomdet<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3464,7 +3464,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_scomdet<DivOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3476,7 +3476,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_scomdet<DivOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3488,7 +3488,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_RANDOM_SCOMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_scomdet<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3500,7 +3500,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_RANDOM_SCOMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_RANDOM_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_scomdet<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3598,7 +3598,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS) (c
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_prng<SqrtOp <double> > >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -3617,7 +3617,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS) (c
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_prng<SqrtOp <double> > >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -3636,7 +3636,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_prng<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -3655,7 +3655,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_prng<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -3673,7 +3673,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_prng<AddOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3691,7 +3691,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_prng<AddOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3709,7 +3709,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_prng<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3727,7 +3727,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_prng<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3745,7 +3745,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_prng<SubOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3763,7 +3763,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_prng<SubOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3781,7 +3781,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_prng<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3799,7 +3799,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_prng<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3817,7 +3817,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_prng<MulOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3835,7 +3835,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_prng<MulOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3853,7 +3853,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_prng<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3871,7 +3871,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_prng<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -3889,7 +3889,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_prng<DivOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -3907,7 +3907,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_prng<DivOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3925,7 +3925,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_prng<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -3943,7 +3943,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_prng<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4037,7 +4037,7 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_DET) (double a, float*
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_DET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_det<SqrtOp <double> > >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -4050,7 +4050,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_DET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_DET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_det<SqrtOp <double> > >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -4063,7 +4063,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_DET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_DET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_det<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -4076,7 +4076,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_DET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_det<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -4088,7 +4088,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_det<AddOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4100,7 +4100,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_det<AddOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4112,7 +4112,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_det<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4124,7 +4124,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_det<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4136,7 +4136,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_det<SubOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4148,7 +4148,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_det<SubOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4160,7 +4160,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_det<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4172,7 +4172,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_det<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4184,7 +4184,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_det<MulOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4196,7 +4196,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_det<MulOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4208,7 +4208,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_det<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4220,7 +4220,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_det<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4232,7 +4232,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_det<DivOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4244,7 +4244,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_det<DivOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4256,7 +4256,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_det<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4268,7 +4268,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_det<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4361,7 +4361,7 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_COMDET) (double a, flo
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_COMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_comdet<SqrtOp <double> > >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -4374,7 +4374,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_COM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_COMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_comdet<SqrtOp <double> > >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -4387,7 +4387,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_COM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_COMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_comdet<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -4400,7 +4400,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_COMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingNearness<vr_rand_comdet<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -4412,7 +4412,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_comdet<AddOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4424,7 +4424,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_comdet<AddOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4436,7 +4436,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_comdet<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4448,7 +4448,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingNearness<vr_rand_comdet<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4460,7 +4460,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_comdet<SubOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4472,7 +4472,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_comdet<SubOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4484,7 +4484,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_comdet<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4496,7 +4496,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingNearness<vr_rand_comdet<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4508,7 +4508,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_comdet<MulOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4520,7 +4520,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_comdet<MulOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4532,7 +4532,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_comdet<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4544,7 +4544,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingNearness<vr_rand_comdet<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4556,7 +4556,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_comdet<DivOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4568,7 +4568,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_comdet<DivOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4580,7 +4580,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_comdet<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4592,7 +4592,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideNearness<vr_rand_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingNearness<vr_rand_comdet<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4685,7 +4685,7 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_NEARNESS_SCOMDET) (double a, fl
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_SCOMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SqrtOp <double> > >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -4698,7 +4698,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_NEARNESS_SCO
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_SCOMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SqrtOp <double> > >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -4711,7 +4711,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_NEARNESS_SCO
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_SCOMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SqrtOp <float> > >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -4724,7 +4724,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_SCOMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SqrtOp <float> > >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -4736,7 +4736,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingSNearness<vr_rand_scomdet<AddOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4748,7 +4748,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingSNearness<vr_rand_scomdet<AddOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4760,7 +4760,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingSNearness<vr_rand_scomdet<AddOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4772,7 +4772,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingSNearness<vr_rand_scomdet<AddOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4784,7 +4784,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SubOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4796,7 +4796,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SubOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4808,7 +4808,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SubOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4820,7 +4820,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingSNearness<vr_rand_scomdet<SubOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4832,7 +4832,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingSNearness<vr_rand_scomdet<MulOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4844,7 +4844,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingSNearness<vr_rand_scomdet<MulOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4856,7 +4856,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingSNearness<vr_rand_scomdet<MulOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4868,7 +4868,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingSNearness<vr_rand_scomdet<MulOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -4880,7 +4880,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingSNearness<vr_rand_scomdet<DivOp <double> > >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -4892,7 +4892,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_SCOMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingSNearness<vr_rand_scomdet<DivOp <double> > >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4904,7 +4904,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_NEARNESS_SCOM
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingSNearness<vr_rand_scomdet<DivOp <float> > >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -4916,7 +4916,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_NEARNESS_SCOMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_NEARNESS_SCOMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecideSNearness<vr_rand_scomdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingSNearness<vr_rand_scomdet<DivOp <float> > >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5014,7 +5014,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <double>,vr_rand_prng> >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -5033,7 +5033,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM) (co
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <double>,vr_rand_prng> >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -5052,7 +5052,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <float>,vr_rand_prng> >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -5071,7 +5071,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <float>,vr_rand_prng> >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -5089,7 +5089,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <double>,vr_rand_prng> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5107,7 +5107,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <double>,vr_rand_prng> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5125,7 +5125,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <float>,vr_rand_prng> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5143,7 +5143,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <float>,vr_rand_prng> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5161,7 +5161,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <double>,vr_rand_prng> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5179,7 +5179,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <double>,vr_rand_prng> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5197,7 +5197,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <float>,vr_rand_prng> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5215,7 +5215,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <float>,vr_rand_prng> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5233,7 +5233,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <double>,vr_rand_prng> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5251,7 +5251,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <double>,vr_rand_prng> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5269,7 +5269,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <float>,vr_rand_prng> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5287,7 +5287,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <float>,vr_rand_prng> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5305,7 +5305,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <double>,vr_rand_prng> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5323,7 +5323,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM) (con
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <double>,vr_rand_prng> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5341,7 +5341,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <float>,vr_rand_prng> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5359,7 +5359,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_PRANDOM) (cons
     return;
   }
 #else
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_prng>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <float>,vr_rand_prng> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5453,7 +5453,7 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_PRANDOM_DET) (double a, float* 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM_DET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <double>,vr_rand_det> >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -5466,7 +5466,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM_DET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <double>,vr_rand_det> >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -5479,7 +5479,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM_DET)
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM_DET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <float>,vr_rand_det> >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -5492,7 +5492,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM_DET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <float>,vr_rand_det> >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -5504,7 +5504,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <double>,vr_rand_det> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5516,7 +5516,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <double>,vr_rand_det> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5528,7 +5528,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <float>,vr_rand_det> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5540,7 +5540,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <float>,vr_rand_det> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5552,7 +5552,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <double>,vr_rand_det> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5564,7 +5564,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <double>,vr_rand_det> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5576,7 +5576,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <float>,vr_rand_det> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5588,7 +5588,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <float>,vr_rand_det> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5600,7 +5600,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <double>,vr_rand_det> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5612,7 +5612,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <double>,vr_rand_det> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5624,7 +5624,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <float>,vr_rand_det> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5636,7 +5636,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <float>,vr_rand_det> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5648,7 +5648,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <double>,vr_rand_det> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5660,7 +5660,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM_DET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <double>,vr_rand_det> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5672,7 +5672,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM_DET) 
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <float>,vr_rand_det> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5684,7 +5684,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM_DET) (
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_PRANDOM_DET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_det>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <float>,vr_rand_det> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5777,7 +5777,7 @@ IFV_INLINE void IFV_FCTNAME(cast_double_to_float_PRANDOM_COMDET) (double a, floa
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM_COMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 2>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <double>,vr_rand_comdet> >, double, 2>({a}, res)) {
     return;
   }
 #endif
@@ -5790,7 +5790,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x2_PRANDOM_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM_COMDET) (const double* a, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <double>,vr_rand_comdet> >, double, 4>({a}, res)) {
     return;
   }
 #endif
@@ -5803,7 +5803,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_double_x4_PRANDOM_COMD
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM_COMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 4>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <float>,vr_rand_comdet> >, float, 4>({a}, res)) {
     return;
   }
 #endif
@@ -5816,7 +5816,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x4_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM_COMDET) (const float* a, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 8>({a}, res)) {
+  if (vr_simd::apply<vr_simd::SqrtOp, vr_simd::RoundingPRandom<vr_rand_p<SqrtOp <float>,vr_rand_comdet> >, float, 8>({a}, res)) {
     return;
   }
 #endif
@@ -5828,7 +5828,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sqrt_float_x8_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <double>,vr_rand_comdet> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5840,7 +5840,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x2_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <double>,vr_rand_comdet> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5852,7 +5852,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_double_x4_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <float>,vr_rand_comdet> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5864,7 +5864,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x4_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::AddOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::AddOp, vr_simd::RoundingPRandom<vr_rand_p<AddOp <float>,vr_rand_comdet> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5876,7 +5876,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(add_float_x8_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <double>,vr_rand_comdet> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5888,7 +5888,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x2_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <double>,vr_rand_comdet> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5900,7 +5900,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_double_x4_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <float>,vr_rand_comdet> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5912,7 +5912,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x4_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::SubOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::SubOp, vr_simd::RoundingPRandom<vr_rand_p<SubOp <float>,vr_rand_comdet> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5924,7 +5924,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(sub_float_x8_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <double>,vr_rand_comdet> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5936,7 +5936,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x2_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <double>,vr_rand_comdet> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5948,7 +5948,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_double_x4_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <float>,vr_rand_comdet> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5960,7 +5960,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x4_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::MulOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::MulOp, vr_simd::RoundingPRandom<vr_rand_p<MulOp <float>,vr_rand_comdet> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
@@ -5972,7 +5972,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(mul_float_x8_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 2>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <double>,vr_rand_comdet> >, double, 2>({a, b}, res)) {
     return;
   }
 #endif
@@ -5984,7 +5984,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x2_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM_COMDET) (const double* a, const double* b, double* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, double, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <double>,vr_rand_comdet> >, double, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -5996,7 +5996,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_double_x4_PRANDOM_COMDE
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 4>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <float>,vr_rand_comdet> >, float, 4>({a, b}, res)) {
     return;
   }
 #endif
@@ -6008,7 +6008,7 @@ IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x4_PRANDOM_COMDET
 
 IFV_INLINE __attribute__((flatten)) void IFV_FCTNAME(div_float_x8_PRANDOM_COMDET) (const float* a, const float* b, float* res, void* context) {
 #if defined(VERROU_SIMD) && defined(USE_VERROU_FMA)
-  if (vr_simd::apply<vr_simd::DivOp, vr_simd::LaneRounding<vr_simd::DecidePRandom<vr_simd::RandP_comdet>>, float, 8>({a, b}, res)) {
+  if (vr_simd::apply<vr_simd::DivOp, vr_simd::RoundingPRandom<vr_rand_p<DivOp <float>,vr_rand_comdet> >, float, 8>({a, b}, res)) {
     return;
   }
 #endif
